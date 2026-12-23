@@ -1,34 +1,43 @@
-// Paste into the browser console: await bot(60, .85) plays 60 cards and gets 85% right.
-window.bot = async (n = 60, skill = .85) => {
-  const wait = ms => new Promise(r => setTimeout(r, ms)), out = { kinds: {}, panels: [], problems: [] };
-  const wNew = document.getElementById('w-new');
-  if (wNew) { wNew.click(); await wait(30); }
+// Plays the app by itself. Paste into the browser console: await bot(60, .85) plays 60 cards and gets 85% right.
+// test/page.mjs runs it in a hidden Chrome. Stops early at the end of the daily run when stopAtEnd is set.
+window.bot = async (n = 60, skill = .85, stopAtEnd = false) => {
+  const wait = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), out = { kinds: {}, panels: [], stories: [], problems: [], finished: false };
+  const wide = what => { if (document.documentElement.scrollWidth > innerWidth) out.problems.push('too wide: ' + what); };
+  if ($('w-new')) { $('w-new').click(); await wait(30); }
   for (let i = 0; i < n; i++) {
     const me = GAME.card; if (!me) break;
     if (!me.card) {
-      const skip = document.getElementById('ds-skip'), mix = document.getElementById('dr-mix');
-      if (skip) { skip.click(); await wait(20); continue; }
-      if (me.making && !me.done) { // your own sentence: with the AI out of reach you compare with the example and move on
-        const box = document.getElementById('mk-in'); box.value = 'Ich trinke heute Kaffee.'; box.form.requestSubmit(); out.kinds.make = (out.kinds.make || 0) + 1;
-        for (let k = 0; k < 40 && GAME.card === me && !me.done && !me.root.querySelector('.back .go'); k++) await wait(25);
-        const go = me.root.querySelector('.back .go'); if (!go) { out.problems.push('no way on from the writing page'); break; } go.click(); await wait(20); continue;
+      if ($('ds-body')) { // a story: look, tap some words, fill the gaps, answer the questions
+        const story = GAME.state.daily.storyId, body = $('ds-body'), words = [...body.querySelectorAll('.sw')]; wide('story ' + story);
+        if ($('ds-show')) $('ds-show').click();
+        if (body.classList.contains('veiled')) out.problems.push('the text stays hidden: ' + story);
+        for (const w of words.filter((_, k) => k % 9 === 0)) { w.click(); if ($('ds-pop').hidden || !$('ds-pop').querySelector('.en')) out.problems.push(`no meaning in ${story}: ${w.textContent}`); }
+        if ($('dsm-check')) $('dsm-check').click();
+        me.root.querySelectorAll('.sq').forEach(q => q.querySelector('[data-qo]').click());
+        if (!$('ds-finish')) { out.problems.push('no way to finish the story ' + story); break; }
+        out.stories.push(story); $('ds-finish').click(); await wait(20);
+        if ($('rm-stop')) { out.panels.push('one more story?'); $(out.stories.length < 2 ? 'rm-go' : 'rm-stop').click(); await wait(20); }
+        continue;
       }
-      if (mix) { mix.click(); await wait(20); continue; }
+      if ($('ns-stop')) { $('ns-stop').click(); await wait(20); continue; }
+      if ($('dr-mix')) { out.finished = true; wide('results'); if (stopAtEnd) break; $('dr-mix').click(); await wait(20); continue; }
       out.panels.push((me.root.querySelector('h2')?.textContent || 'panel') + ': ' + (me.root.querySelector('p')?.textContent || ''));
-      me.next?.(); await wait(20); continue;
+      if (!me.next) { out.problems.push('no way on from: ' + out.panels.at(-1)); break; }
+      me.next(); await wait(20); continue;
     }
-    const c = me.card, good = Math.random() < skill; out.kinds[c.kind] = (out.kinds[c.kind] || 0) + 1;
+    const c = me.card, good = Math.random() < skill, kind = c.dlg ? 'conversation ' + c.kind : c.kind; out.kinds[kind] = (out.kinds[kind] || 0) + 1;
+    if (/undefined|\bnull\b|NaN|\[object/.test(me.root.textContent)) out.problems.push('broken text: ' + c.key);
     if (c.kind === 'pick' || c.kind === 'fix') me.choose(good ? c.opts.indexOf(c.a) : c.opts.findIndex(o => o !== c.a));
-    if (c.kind === 'type') { me.root.querySelector('input').value = good ? c.a[0] : 'xx'; me.root.querySelector('form').requestSubmit(); }
-    if (c.kind === 'speak') {
-      const spType = me.root.querySelector('#sp-type');
-      if (spType) { spType.click(); await wait(15); const m2 = GAME.card; m2.root.querySelector('input').value = good ? c.a[0] : 'xx'; m2.root.querySelector('form').requestSubmit(); }
+    if (c.kind === 'speak' && $('sp-type')) { $('sp-type').click(); await wait(15); }
+    if (c.kind === 'type' || c.kind === 'speak') { const m = GAME.card; m.root.querySelector('input').value = good ? c.a[0] : 'xx'; m.root.querySelector('form').requestSubmit(); }
+    if (c.kind === 'build') {
+      if (good) { let rest = c.a[0]; while (rest) { const k = c.toks.findIndex((t, j) => !me.used.includes(j) && (rest === t || rest.startsWith(t + ' '))); if (k < 0) { out.problems.push('cannot be built: ' + c.key); break; } me.put(k); rest = rest.slice(c.toks[k].length + 1); } }
+      else c.toks.forEach((_, k) => me.put(c.toks.length - 1 - k));
     }
-    if (c.kind === 'build') { const want = good ? c.a[0] : null; if (want) { let rest = want; while (rest) { const k = c.toks.findIndex((t, j) => !me.used.includes(j) && (rest === t || rest.startsWith(t + ' '))); me.put(k); rest = rest.slice(c.toks[k].length + 1); } } else c.toks.forEach((_, j) => me.put(j)); }
     const active = GAME.card;
-    if (!active.done) out.problems.push('not finished: ' + c.key); else if (good && !active.ok) out.problems.push('right answer refused: ' + c.key);
-    if (document.documentElement.scrollWidth > innerWidth) out.problems.push('too wide: ' + c.key);
-    await wait(15); if (GAME.card === active) active.next?.();
+    if (!active.done) out.problems.push('not finished: ' + c.key + ' ' + c.kind); else if (good && !active.ok) out.problems.push('right answer refused: ' + c.key + ' | ' + [].concat(c.a)[0]);
+    wide(c.key);
+    await wait(12); if (GAME.card === active) active.next?.();
   }
   return out;
 };

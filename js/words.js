@@ -22,7 +22,7 @@ suchen=to look for; warten=to wait; bleiben=to stay; fahren=to drive, ride; lauf
 # People and family | A1
 r Mann,Männer=man; e Frau,Frauen=woman; s Kind,Kinder=child; r Junge,Jungen=boy; s Mädchen,Mädchen=girl; r Freund,Freunde=friend; e Mutter,Mütter=mother; r Vater,Väter=father; p Eltern=parents; r Bruder,Brüder=brother
 e Schwester,Schwestern=sister; p Geschwister=siblings; r Sohn,Söhne=son; e Tochter,Töchter=daughter; e Oma,Omas=grandma; r Opa,Opas=grandpa; r Onkel,Onkel=uncle; e Tante,Tanten=aunt; e Familie,Familien=family; s Baby,Babys=baby
-r Mensch,Menschen=human being; p Leute=people; r Nachbar,Nachbarn=neighbour; r Name,Namen=name; r Herr,Herren=gentleman, Mr; r Gast,Gäste=guest; e Hochzeit,Hochzeiten=wedding; r Cousin,Cousins=cousin; s Paar,Paare=couple; r Enkel,Enkel=grandson
+r Mensch,Menschen=human being; p Leute=people; r Nachbar,Nachbarn=neighbour; r Name,Namen=name; r Herr,Herren=gentleman, Mr; r Gast,Gäste=guest; e Hochzeit,Hochzeiten=wedding; r Cousin,Cousins=cousin; s Paar,Paare=pair, couple; r Enkel,Enkel=grandson
 # Food and drink | A1
 s Wasser,-=water; s Brot,Brote=bread; e Milch,-=milk; r Kaffee,-=coffee; r Tee,Tees=tea; s Bier,Biere=beer; r Wein,Weine=wine; r Saft,Säfte=juice; s Ei,Eier=egg; r Käse,-=cheese
 s Fleisch,-=meat; r Fisch,Fische=fish; s Obst,-=fruit; s Gemüse,-=vegetables; r Apfel,Äpfel=apple; e Banane,Bananen=banana; e Kartoffel,Kartoffeln=potato; e Tomate,Tomaten=tomato; e Zwiebel,Zwiebeln=onion; r Reis,-=rice

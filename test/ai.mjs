@@ -47,6 +47,15 @@ assert.deepEqual(parts('aus unruhigen Träumen erwachte, fand er sich', 'aus unr
 assert.deepEqual(parts('Er ging nach Hause.', 'Er', 'something quite different and long', 'nach Hause.'), ['Er', 'nach Hause.']);
 assert.equal(tidy({ en: 'x', parts: [{ de: 'gehen', en: 'to go' }] }, { job: 'explain', text: 'Er ging.', word: 'ging' }).parts.length, 1); // but a word's dictionary form need not be in the sentence
 
+// a story: only a level and words go in, and what comes back is whole or nothing
+const w3 = [{ de: 'der Hund', en: 'dog' }, { de: 'laufen', en: 'to run' }, { de: 'x'.repeat(90), en: 'long' }];
+assert.equal(readBody({ job: 'story', level: 'A2', due: [] }), null); assert.equal(readBody({ job: 'story', level: 'Z9', due: w3 }), null);
+const so = readBody({ job: 'story', level: 'A2', due: w3, fresh: [{ de: 'e Leine' }], titles: ['Der Hund'], name: 'never sent' }); assert.equal(so.due[2].de.length, 40); assert.equal(so.fresh.length, 0); assert.ok(!('name' in so));
+const sp = prompts(so); assert.ok(sp.ms > 9000 && sp.input.includes('der Hund (dog)') && !sp.input.includes('never sent')); assert.ok(!/undefined/.test(sp.system + sp.input));
+const line = i => ({ de: `Der Hund läuft ${i}.`, en: `The dog runs ${i}.` }), whole = { title: 'Lauf!', summary: 's', lines: [1, 2, 3, 4, 5, 6].map(line), quiz: [{ q: 'Wer läuft?', right: 'Der Hund', wrong: ['der hund', 'Die Katze', 'Das Kind'], why: 'w' }, { q: 'Leer?', right: '', wrong: [] }], words: [{ de: 'läuft', base: 'laufen', en: 'runs' }, { de: 'Katze', base: 'die Katze', en: 'cat' }] };
+const st = tidy(whole, so); assert.equal(st.lines.length, 6); assert.deepEqual(st.quiz.map(q => q.wrong), [['Die Katze', 'Das Kind']]); assert.deepEqual(st.words.map(w => w.de), ['läuft']);
+assert.equal(tidy({ ...whole, lines: whole.lines.slice(0, 3) }, so), null); assert.equal(tidy({ ...whole, quiz: [] }, so), null); assert.equal(tidy(null, so), null);
+
 // only the site itself gets an answer
 const post = (headers, body) => POST(new Request('https://x.test/api/tutor', { method: 'POST', headers: { host: 'x.test', ...headers }, body: JSON.stringify(body) }));
 process.env.GEMINI_API_KEY = 'k'; fake(said({ right: true, why: 'Fine.' }));

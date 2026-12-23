@@ -7,12 +7,13 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 ## What's in it
 
 - **126 grammar patterns** across 10 worlds (Decoder, Gender, Plurals, Present, Cases, Past, Word order, Word building, Numbers & time, Advanced), A1 to C1 — every pattern includes a visual **Formula**, **Memory Hook**, and **Watch Out trap**.
-- **6,241 words and phrases** across 150 themes (A1–C1), introduced level by level.
+- **6,537 words and phrases** (A1–C1), the useful ones first. Every single word comes with a sentence of its own, and about 1,600 are met in two or more.
 - **Casual German** (`#casual`): 1,896 of those are texting, sweet talk, slang and everyday lines, with notes on literal meaning and tone, plus 12 text threads and 11 spoken chats. Text abbreviations (`hdl`, `vllt`) are read aloud in full, taken from a note that starts "Short for".
 - **129 strong & irregular verbs** grouped by vowel family.
-- **The daily run is built around sentences**: about two thirds of its cards are whole sentences, the rest single words and grammar. It ends with your own writing and a story or a page of a real book.
-- **15 real books** in **Read**, open from day one: eleven pieces by Kafka, with all of *Die Verwandlung*, and four Grimm tales, in the original German. Every word explains itself, every sentence has its English.
-- **28 graded interactive stories** (A1–C1, 5 to 22 sentences, longer as you go) in **Read** with live **Grammar Lens** toggles (Genders, Verbs, Cases, Connectors, English, Listen First), clickable words, audio, linked patterns, and comprehension checks.
+- **The daily run is built around sentences**: about two thirds of its cards are whole sentences, the rest single words and grammar. It ends with a conversation you speak your half of, and a story or a page of a real book. Nothing in it asks you to make up a text from nothing.
+- **30 conversations** (A1–B2) in **Speak**: say each of your lines after the other person, then answer from memory with their line as the cue.
+- **15 real books** in **Read**, open from day one: eleven pieces by Kafka, with all of *Die Verwandlung*, and four Grimm tales, in the original German. Every word explains itself, every sentence has its English. Ten of them have a real human voice (LibriVox).
+- **46 graded interactive stories** (A1–C1, up to 300 words) in **Read** with live **Grammar Lens** toggles (Genders, Verbs, Cases, Connectors, English, Listen First), clickable words, audio, linked patterns, and comprehension checks.
 - **8 landscapes** (*Die Alpen*, *Altstadt*, *Schwarzwald*, *Nordsee*, *Der Viadukt*, *Berliner Nacht*, *Weihnachtsmarkt*, *Neuschwanstein*) in three editions each, 20 colours each. The Christmas market opens at 8 cracked patterns, Neuschwanstein at 14. Finished ones hang under Progress and can be downloaded.
 - **Interactive Grammar Labs** in **Tables**: live **Declension Builder** and **Verb Lab + Sentence Slot Diagram**, plus click-to-highlight reference tables.
 - **Texting simulator** (`#texting`): a phone with six people who answer whatever you type, with feedback on your German beside it. Replies come from an AI model through `api/texting.mjs`; chats stay in the browser.
@@ -24,34 +25,43 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 
 ## How it decides what you learn (`js/learn.js`)
 
-- **Memory**: every word has its own strength (days until it starts to fade) and difficulty, updated with FSRS-5. It comes back when the chance of remembering it drops to 87%. A saved word is `[box, due, last, misses, strength, difficulty]`; the box is only for show and for picking card types.
+- **Memory**: every word has its own strength (days until it starts to fade) and difficulty, updated with FSRS-5. It comes back when the chance of remembering it drops to 85%. A saved word is `[box, due, last, misses, strength, difficulty]`; the box is only for show and for picking card types.
 - **Grades** come from correctness, speed and help: missed, slow or helped, good, quick. Picking from a list proves less than recalling, so it moves a word less.
 - **Your own memory** (`S.fit`, 1 = average) stretches or shrinks every gap as real reviews beat or miss the prediction.
-- **New words per day** is `Auto` by default (5 to 20 from your recent hit rate, fewer when reviews pile up). A fixed number can be set under Progress.
+- **New words per day** follow your daily goal (15, 30, 50 or 100 cards) and your hit rate: up to a third of the cards when you remember 9 of 10, fewer when reviews pile up. A fixed number can be set under Progress.
 - **Patterns** crack at 5 of 5, at 7 of the last 8, or sooner with quick answers. The first cards of a pattern show solved examples to work the rule out from, one of them from a `RIVALS` pattern when you have met one.
 - **Sentences** (`js/sentences.js`) are remembered like words, in `S.s`: `[box, due, last, misses, strength, difficulty, steps seen]`.
 - **Weak spots**: the tag you miss most (gender, cases...) gets up to a quarter of the cards in Mix.
 - **Ink**, counted in half colours: picking prints half a colour, recalling a whole one, recalling a word after three days half more, cracking a pattern two more. A spare half waits in `S.ink`.
 
+## The course (`js/course.js`)
+
+- **One order for all words** (`COURSE`): the most useful few hundred by hand, then the levels overlap and the themes are mixed. Every sixth new word is a casual line.
+- **Grammar opens a little with every few words you know** (`PATTERN_AT` in `js/engine.js`), so it never waits for months.
+- **A right sentence is also a review of the other words in it** (`creditSentence`): a lot when you typed or said it, a little when you only read it. That is what pays for more new words.
+- **The day is planned in parts** (`runPlan`): review, new, sentences, speaking, reading. Whatever had less than a fifth of your week so far gets half as much again.
+- **What you read** (`nextStory`) is the unread story you know the most words of. When all are read, the one read longest ago comes back after 12 days. Words you look up are due at once.
+- `node test/sim.js` runs this very code for a year at each daily goal with a learner who forgets like FSRS says, and fails when a promise breaks: words known, share remembered, days without new grammar, size of the backlog.
+
 ## How Play picks cards
 
 - After the first meeting, most word cards are **whole sentences** made from the word's example: build it from tiles, hear it and pick the meaning, hear it and type it, or fill the gap.
 - The **Decoder** sound shifts (th = d, d = t...) crack after 3 right in a row. Once 3 are cracked, the route skips the rest (spelling rules and false friends stay), and they no longer come back as random revisits.
-- A level's grammar opens once 40% of the level below's words are known, **capped at 120 words**.
 - Listening cards show nothing but the play button: no English, no hint.
 
 ## The daily run
 
 1. **Review**: due words, patterns and sentences, as before.
 2. **Meet**: new words arrive inside a sentence written for them (`js/meet.js`), never on their own.
-3. **Talk**: everyday German. **Bend** keeps one sentence and changes one thing at a time, so the pattern shows itself; **Make** asks for a sentence in German; **Reply** asks for an answer to what someone says.
-4. **Write**: a few sentences of your own, corrected by the model (`api/tutor.mjs`, job `check`).
-5. **Read**: the next story at your level, or a page of a book (`S.set.dailyBook`).
+3. **Sentences**: everyday German. **Bend** keeps one sentence and changes one thing at a time, so the pattern shows itself (`js/sentences.js`, and `js/forge.js` makes 333 more families of five); **Make** asks for a sentence in German; **Reply** asks for an answer to what someone says.
+4. **Speak**: a conversation (`js/dialogs.js`). First you say your lines after hearing them, then again with only the other person's line and the English. Without a microphone you type them.
+5. **Read**: the next story, heard before it is read, then as many as it takes to reach the day's words. Or a page of a book (`S.set.dailyBook`), or a story written by the AI from the words you are learning (`api/tutor.mjs`, job `story`).
 
 ## Real books (`js/books.js`, `books/`)
 
 - `books/<id>.json` holds the text: `de` one line per sentence, `en` the same lines in English (translated for this app), `p` where paragraphs start, `ch` where chapters start. A file loads when its book is opened, and the service worker keeps them all for offline.
 - `books/words.json` explains every word form the app's own dictionary does not know: `form: [base, gender, English]`. `node test/check.js` fails if one word anywhere has no meaning.
+- `voice` in `BOOKS` names the LibriVox recording (public domain) that `bookTape` plays straight from archive.org, one file for each chapter. It keeps playing while you turn pages, stops when you leave and remembers the place. Nothing is stored here, so it needs the internet.
 - Kafka and the Grimm tales are out of copyright. Kafka is as printed (daß, Türe); the Grimm spelling is modern.
 - To add a book: write the two files' worth of lines, add it to `BOOKS` and to `ASSETS` in `sw.js`, and run the tests.
 - `lookupIn(word, line, n, story)` in `js/engine.js` says what a word means **in its sentence**: "macht … auf" is aufmachen, "Sie" in mid-sentence is the polite you. `SEP_EN` lists the prefixed verbs whose meaning you cannot guess from the parts.
@@ -99,10 +109,16 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 - `api/tutor.mjs`: corrects your sentences (`check`), judges an answer that differs from the model answer (`same`) and takes a sentence apart (`explain`)
 - `api/_ai.mjs`: what both share: the free Gemini API with `GEMINI_API_KEY` (set in Vercel, Production only). Google may read what is sent on the free tier, and the app says so where you type. `node test/ai.mjs` checks it with a pretend Google
 - `js/literal.js`: literal meanings and the reasons behind the patterns
-- `js/meet.js`: a sentence for each new word. `js/sentences.js`: the bends, everyday lines and replies. `js/drills.js`: the cards made from them
-- `js/stories.js`: 28 graded stories with Grammar Lens annotations & quizzes. `cast` names each speaker, and `by` on a line says who speaks it; `castVoice()` in `js/engine.js` finds them a man's or woman's voice
+- `js/words-2.js`: common words that `js/words.js` did not have, each on one line with its sentence and its parts
+- `js/meet.js`, `js/meet-2.js`: a sentence for each new word. `js/sentences.js`, `js/forge.js`: the bends, everyday lines and replies. `js/dialogs.js`: the conversations. `js/drills.js`: the cards made from them
+- `js/course.js`: what comes next and how a day is shared out (DOM-free)
+- `js/stories-2.js`: 18 more stories as plain text (the format is explained at the top). A word the dictionary does not know goes on the `#` line, and `node test/check.js` names any that are missing
+- `js/stories.js`: the first 28 graded stories with Grammar Lens annotations & quizzes. `cast` names each speaker, and `by` on a line says who speaks it; `castVoice()` in `js/engine.js` finds them a man's or woman's voice
 - `js/shell.js`: the phone app shell (panes, swiping, sub-tabs, keyboard, bottom sheets)
 - `js/engine.js`: card factory, generators, diagnostics, hints, labs, and placement (DOM-free)
 - `js/fixes.js`: says what is wrong with **this very answer**. `diagnose(card, said)` lines the answer up with the closest right one and gives the reason: gender, case, person, verb position, a missing word. It may only state a reason it can derive. When it can't, it sets `sure: false`, the pattern's own rule is shown and the button offers the tutor ("Explain my mistake"). `isFormSlip` keeps *kein* for *keine* from passing as a typo, and `turned` accepts "Heute hab ich …" next to "Ich hab heute …".
 - `js/app.js`: UI, volume control, Read Studio, Labs, and cloud sync
 - `test/check.js`: run `node test/check.js` after any content or engine change
+- `test/sim.js`: run `node test/sim.js` after any change to the pace, the order or the memory
+- `test/page.mjs`: run `node test/page.mjs` after any change to the page. It plays whole daily runs in a hidden Chrome (`test/bot.js`) and opens every view, story and book
+- `test/files.js`: the scripts Node can run, in the order of `index.html`. A new script goes there, into `index.html` and into `ASSETS` in `sw.js`; `check.js` compares the three

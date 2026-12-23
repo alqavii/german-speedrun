@@ -1,0 +1,2 @@
+// The scripts without a page (no DOM), in the order index.html loads them. check.js and sim.js run them in Node.
+module.exports = ['patterns-1.js', 'patterns-2.js', 'patterns-3.js', 'words.js', 'stories.js', 'stories-2.js', 'examples.js', 'meet.js', 'meet-2.js', 'words-2.js', 'sentences.js', 'literal.js', 'prints.js', 'engine.js', 'fixes.js', 'learn.js', 'forge.js', 'dialogs.js', 'drills.js', 'checkups.js', 'assess.js', 'fluency.js', 'books.js', 'casual.js', 'course.js'];

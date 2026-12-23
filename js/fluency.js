@@ -31,7 +31,7 @@ function addStrandMinutes(state, devId, strand, mins, date = new Date()) {
 const STRAND_TIPS = {
   l: 'Language is lightest this week — run a Daily Run or crack a pattern.',
   i: 'Input is lightest this week — read a story/book or log 15m of native German audio.',
-  o: 'Output is lightest this week — write a prompt or send a few texts in #texting.',
+  o: 'Output is lightest this week — play your part in a conversation under Speak, or send a few texts.',
   f: 'Fluency is lightest this week — do a Known-Reflex Blitz or a 4/3/2 speaking sprint.',
 };
 function strandSummary(state, date = new Date()) {

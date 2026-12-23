@@ -37,19 +37,21 @@ const longForm = s => norm(s).replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(
 const foldRaw = s => longRaw(s).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
 const fold = s => longForm(s).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
 const needsArt = accepted => accepted.some(a => /^(der|die|das|den|dem|des|ein\w*|mein\w*|kein\w*) /i.test(bare(String(a || '')).trim()));
+let _LEV = new Uint16Array(256);
 function levenshtein(a, b) {
   const m = a.length, n = b.length;
   if (!m) return n;
   if (!n) return m;
-  let prev = Array.from({ length: n + 1 }, (_, i) => i), cur = new Array(n + 1);
+  if (n >= _LEV.length) _LEV = new Uint16Array(n + 64);
+  const row = _LEV; for (let j = 0; j <= n; j++) row[j] = j; // one row, reused: this runs thousands of times for a single card
   for (let i = 1; i <= m; i++) {
-    cur[0] = i;
+    const c = a.charCodeAt(i - 1); let diag = row[0], left = row[0] = i;
     for (let j = 1; j <= n; j++) {
-      cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] : 1 + Math.min(prev[j - 1], prev[j], cur[j - 1]);
+      const up = row[j]; left = c === b.charCodeAt(j - 1) ? diag : 1 + (diag < up ? diag < left ? diag : left : up < left ? up : left);
+      row[j] = left; diag = up;
     }
-    [prev, cur] = [cur, prev];
   }
-  return prev[n];
+  return row[n];
 }
 /* Whole sentences you make yourself. Spoken and written forms are the same thing (hab, habe; geht's, geht es; was, etwas),
    a slip of the finger passes, but a wrong ending is a wrong ending: that is what the exercise is about. */
@@ -730,9 +732,10 @@ const PLACEMENT = [
 ];
 const LEVEL_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1'];
 const LEVEL_IDX = { A1: 0, A2: 1, B1: 2, B2: 3, C1: 4 };
-const WORD_GATE_RATIO = 0.4;
-// Words a level needs before the next level's grammar opens, at most. 40% of A1 alone was 327 words, which kept learners on A1 grammar for months.
-const WORD_GATE_CAP = 120;
+/* Known words at which a level begins, for picking stories, tests and the tone of the tutor */
+const LEVEL_AT = { A1: 0, A2: 300, B1: 900, B2: 2000, C1: 3500 };
+/* Grammar runs ahead of that: a level's patterns open one by one between these numbers of known words, so there is always one more to crack and never a wall. */
+const GRAMMAR_AT = { A1: [0, 0], A2: [30, 300], B1: [300, 750], B2: [750, 1250], C1: [1250, 1500] };
 // The Decoder (English th = German d, and so on) is one idea. After this many sound shifts are cracked, the rest are skipped on the route.
 // They stay open under Patterns. Spelling rules and false friends are not sound shifts, so they stay.
 const DECODE_ENOUGH = 3, DECODE_KEEP = new Set(['pron', 'false']);
@@ -801,7 +804,7 @@ function applyPlacement(state, res, now = Date.now()) {
 
 /* ---------- Words ---------- */
 const THEMES = [], WORDS = [], WORD = {};
-for (const block of WORDLIST.trim().split(/\n(?=# )/)) {
+for (const block of `${WORDLIST.trim()}\n${WORDLIST_2}`.split(/\n(?=# )/)) {
   const [head, ...rest] = block.split('\n'), [name, level, flag] = head.slice(2).split('|').map(s => s.trim()), theme = { name, level, casual: flag === 'casual', words: [] };
   for (const raw of rest.join(';').split(';').map(s => s.trim()).filter(Boolean)) {
     const [left, right] = raw.split('=').map(s => s.trim()), [en, note = ''] = right.split(' ~ ').map(s => s.trim()), m = left.match(/^([resp]) (.+)$/), w = { theme: name, level, en, g: m ? m[1] : '', note, casual: theme.casual, framed: THEMES.length < 33 }; // framed: the sentence templates below were written for the first 33 themes
@@ -848,7 +851,8 @@ function blankMatch(sentence, match) {
    Four options used to give the answer away: the right one was often the only one that looked like the question.
    Now the wrong ones look like it too, and have the same shape, so you have to know the word. */
 const BY_POS = {}; for (const w of WORDS) (BY_POS[w.pos] ??= []).push(w);
-const plainOf = s => s.toLowerCase().replace(/\(.*?\)/g, '').replace(/^\s*(to|sich|the|a|der|die|das) /, '').replace(/[^a-zäöüß ]/g, '').trim();
+const _PLAIN = new Map(), plainOf = s => { let p = _PLAIN.get(s); if (p === undefined) { if (_PLAIN.size > 3e4) _PLAIN.clear(); _PLAIN.set(s, p = plainText(s)); } return p; };
+const plainText = s => s.toLowerCase().replace(/\(.*?\)/g, '').replace(/^\s*(to|sich|the|a|der|die|das) /, '').replace(/[^a-zäöüß ]/g, '').trim();
 const alike = (a, b) => { const x = plainOf(a), y = plainOf(b); return x && y ? 1 - levenshtein(x, y) / Math.max(x.length, y.length) : 0; };
 const senses = w => w.sn ??= w.en.split(',').map(plainOf).filter(Boolean);
 const alikeEn = (de, w) => Math.max(0, ...senses(w).map(x => alike(de, x)));
@@ -944,16 +948,18 @@ function buildWordExamples() {
     }
   }
 
-  // 3. Sentence practice bank (BENDS, REALS, REPLIES) as extra distinct contexts (never overwrites index 0!)
+  // 3. Dialogues, sentence practice and the sentences of other words as extra contexts (never overwrites index 0!)
   const sentLines = [];
   if (typeof BENDS !== 'undefined') for (const b of BENDS) for (const st of b.steps) sentLines.push([st.de, st.en]);
   if (typeof REALS !== 'undefined') for (const r of REALS) sentLines.push([r.real, r.en]);
   if (typeof REPLIES !== 'undefined') for (const r of REPLIES) { sentLines.push([r.hear.de, r.hear.en]); sentLines.push([r.good.de, r.good.en]); }
-  for (const [de, en] of sentLines) {
+  if (typeof DIALOGS !== 'undefined') for (const d of DIALOGS) for (const l of d.lines) sentLines.push([l.de, l.en, LEVEL_IDX[d.level]]);
+  for (const id in mine) if (WORD[id] && !WORD[id].casual) sentLines.push([mine[id][0].replace(/\*/g, ''), mine[id][1], LEVEL_IDX[WORD[id].level], id]);
+  for (const [de, en, level = 0, own = ''] of sentLines) {
     if (!de || !en || de.length < 10 || de.length > 95) continue;
     for (const [n, tok] of lineWords(de).entries()) {
       const hit = lookupIn(tok, de, n, null);
-      if (hit?.word && !hit.sep) {
+      if (hit?.word && !hit.sep && hit.word.id !== own && level - LEVEL_IDX[hit.word.level] < 2) { // not much harder than the word itself
         const arr = extra[hit.word.id];
         if (!arr || arr.length < 4) {
           const bm = blankMatch(de, tok);
@@ -982,7 +988,7 @@ function buildWordExamples() {
     const list = [];
     if (m) {
       const [marked, en] = m, at = marked.indexOf('*'), to = marked.indexOf('*', at + 1), de = marked.replace(/\*/g, '');
-      if (at >= 0 && to > at) list.push({ de, en, match: marked.slice(at + 1, to), marked, q: marked.slice(0, at) + '___' + marked.slice(to + 1), source: '', fromStory: false, own: true });
+      if (at >= 0 && to > at) list.push({ de, en, match: marked.slice(at + 1, to), marked, q: (marked.slice(0, at) + '___' + marked.slice(to + 1)).replace(/\*/g, ''), source: '', fromStory: false, own: true });
     }
     if (best[w.id] && (!list.length || cleanText(best[w.id].de) !== cleanText(list[0].de))) list.push(best[w.id]);
     for (const ex of (extra[w.id] || [])) {
@@ -1012,7 +1018,7 @@ const exPool = () => _EX_POOL ??= uniq(WORDS.map(getWordExample).filter(e => e &
 const _EX_KEYS = new Map();
 const exKeys = e => { let k = _EX_KEYS.get(e); if (!k) _EX_KEYS.set(e, k = new Set(cleanText(e.de).split(' ').filter(t => t.length >= 3))); return k; };
 function sentDecoys(w, ex) {
-  const ok = e => e && e.de !== ex.de && cleanText(e.en) !== cleanText(ex.en);
+  const flat = e => e.flat ??= cleanText(e.en), ok = e => e && e.de !== ex.de && flat(e) !== flat(ex);
   const mine = exKeys(ex), pool = exPool().filter(ok);
   const overlap = shuffle(pool.map(e => [e, [...exKeys(e)].filter(t => mine.has(t)).length]).filter(([, n]) => n > 0)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([e]) => e);
   const near = shuffle(WORDS.filter(x => x !== w && x.theme === w.theme).map(getWordExample).filter(ok));
@@ -1179,45 +1185,35 @@ function wordCard(w, box = 0, { type = false, typeMore = false, audio = false, s
 }
 
 /* ---------- Balanced Curriculum: Vocabulary Gating & Multi-Device CRDT Merge ---------- */
-function levelWordStats(state, lv) {
-  const list = WORDS.filter(w => w.level === lv);
-  const knownCount = list.filter(w => (state.w?.[w.id]?.[0] ?? 0) >= 3).length;
-  const metCount = list.filter(w => !!state.w?.[w.id]).length;
-  const required = Math.max(1, Math.min(WORD_GATE_CAP, Math.ceil(list.length * WORD_GATE_RATIO)));
-  return { level: lv, total: list.length, known: knownCount, met: metCount, required, unlocked: knownCount >= required };
+/* Words you know. Someone who was placed higher starts from that level, not from the list of easier words marked as known. */
+function wordsKnown(state) {
+  const floor = LEVEL_IDX[state.wordFloor] || 0; let n = LEVEL_AT[LEVEL_ORDER[floor]];
+  const w = state.w || {}; for (const id in w) if (w[id][0] >= 3 && WORD[id] && (!floor || LEVEL_IDX[WORD[id].level] >= floor)) n++;
+  return n;
 }
 function maxUnlockedLevelIdx(state) {
-  let maxIdx = 0;
-  for (let i = 0; i < LEVEL_ORDER.length - 1; i++) {
-    if (levelWordStats(state, LEVEL_ORDER[i]).unlocked) maxIdx = i + 1;
-    else break;
-  }
-  return maxIdx;
+  const n = wordsKnown(state); let i = 0;
+  while (i < LEVEL_ORDER.length - 1 && n >= LEVEL_AT[LEVEL_ORDER[i + 1]]) i++;
+  return i;
 }
+const PATTERN_AT = (() => {
+  const at = {};
+  for (const lv of LEVEL_ORDER) { const l = ROUTE.filter(id => PAT[id].level === lv && !isShift(PAT[id])), [lo, hi] = GRAMMAR_AT[lv]; l.forEach((id, i) => { at[id] = Math.round(lo + (hi - lo) * i / l.length); }); }
+  return at;
+})();
+/* The next pattern to crack, or how many words are missing until it opens */
 function frontierInfo(state) {
-  const maxLvIdx = maxUnlockedLevelIdx(state);
-  let blockedCandidate = null;
-  const skipShifts = decoderDone(state);
+  const skipShifts = decoderDone(state), n = wordsKnown(state); let wait = null;
   for (let i = 0; i < ROUTE.length; i++) {
     const id = ROUTE[(state.from + i) % ROUTE.length], s = state.p?.[id];
     if (skipShifts && isShift(PAT[id])) continue;
     if (!s?.c && (s?.n || 0) < 30) {
-      const pLvIdx = LEVEL_IDX[PAT[id].level] ?? 0;
-      if (pLvIdx <= maxLvIdx) return { id, blockedBy: null };
-      if (!blockedCandidate) blockedCandidate = PAT[id];
+      const need = PATTERN_AT[id] || 0;
+      if (n >= need) return { id, blockedBy: null };
+      if (!wait || need < wait.required) wait = { nextLevel: PAT[id].level, known: n, required: need };
     }
   }
-  if (blockedCandidate) {
-    const prevLv = LEVEL_ORDER[Math.max(0, (LEVEL_IDX[blockedCandidate.level] ?? 1) - 1)];
-    const st = levelWordStats(state, prevLv);
-    return { id: null, blockedBy: { nextLevel: blockedCandidate.level, prevLevel: prevLv, known: st.known, required: st.required, total: st.total } };
-  }
-  return { id: null, blockedBy: null };
-}
-function nextUnseenWords(state, limit = 8) {
-  const unseen = WORDS.filter(w => !state.w?.[w.id]);
-  if (!unseen.length) return [];
-  return unseen.slice(0, limit);
+  return { id: null, blockedBy: wait };
 }
 
 /* ---------- Per-device G-Counter helpers & Conflict-Free State Merge ---------- */
@@ -1451,12 +1447,12 @@ function mergeStates(aRaw, bRaw) {
     const sa = a.stories?.[k], sb = b.stories?.[k];
     if (!sa) s.stories[k] = { ...sb };
     else if (!sb) s.stories[k] = { ...sa };
-    else s.stories[k] = { done: !!(sa.done || sb.done), score: Math.max(sa.score || 0, sb.score || 0) };
+    else s.stories[k] = { done: !!(sa.done || sb.done), score: Math.max(sa.score || 0, sb.score || 0), at: Math.max(sa.at || 0, sb.at || 0) };
   }
   if (a.daily || b.daily) {
     const da = a.daily, db = b.daily;
     if (da && db && da.day === db.day) {
-      const stageOrder = { review: 0, new: 1, talk: 2, make: 3, story: 4, done: 5 };
+      const stageOrder = { review: 0, new: 1, talk: 2, speak: 3, story: 4, done: 5 };
       const st = (stageOrder[da.stage] ?? 0) >= (stageOrder[db.stage] ?? 0) ? da.stage : db.stage;
       s.daily = {
         day: da.day,
@@ -1465,7 +1461,7 @@ function mergeStates(aRaw, bRaw) {
         reviewTarget: Math.max(da.reviewTarget || 0, db.reviewTarget || 0),
         newDone: Math.max(da.newDone || 0, db.newDone || 0),
         newTarget: Math.max(da.newTarget || 0, db.newTarget || 0),
-        ...Object.fromEntries(['talkDone', 'talkTarget', 'makeDone', 'makeTarget', 'coldDone', 'turn'].map(k => [k, Math.max(da[k] || 0, db[k] || 0)])),
+        ...Object.fromEntries(['talkDone', 'talkTarget', 'speakDone', 'speakTarget', 'readDone', 'readTarget', 'coldDone', 'turn'].map(k => [k, Math.max(da[k] || 0, db[k] || 0)])),
         storyId: da.storyId || db.storyId || '',
         storyDone: !!(da.storyDone || db.storyDone),
         storyScore: Math.max(da.storyScore || 0, db.storyScore || 0),
@@ -1475,6 +1471,9 @@ function mergeStates(aRaw, bRaw) {
         base: Math.min(da.base ?? db.base ?? 0, db.base ?? da.base ?? 0),
         newWordIds: uniq([...(da.newWordIds || []), ...(db.newWordIds || [])]).slice(0, 60),
         crackedIds: uniq([...(da.crackedIds || []), ...(db.crackedIds || [])]).slice(0, 40),
+        dialogs: uniq([...(da.dialogs || []), ...(db.dialogs || [])]).slice(0, 12),
+        read: uniq([...(da.read || []), ...(db.read || [])]).slice(0, 20),
+        book: da.book || db.book || '',
       };
     } else {
       s.daily = (!da || (db && db.day > da.day)) ? db : da;
@@ -1510,7 +1509,7 @@ const FUNC_WORDS = {
   für: ['für', '', 'for'], fürs: ['für das', '', 'for the'], durch: ['durch', '', 'through'], gegen: ['gegen', '', 'against, around'], ohne: ['ohne', '', 'without'], um: ['um', '', 'around, at (clock time)'], bis: ['bis', '', 'until, to'],
   über: ['über', '', 'over, about'], unter: ['unter', '', 'under, among'], vor: ['vor', '', 'in front of, ago'], hinter: ['hinter', '', 'behind'], neben: ['neben', '', 'next to'], zwischen: ['zwischen', '', 'between'],
   wegen: ['wegen', '', 'because of (gen)'], trotz: ['trotz', '', 'despite (gen)'], statt: ['statt', '', 'instead of (gen)'], aufgrund: ['aufgrund', '', 'due to (gen)'],
-  nicht: ['nicht', '', 'not'], nichts: ['nichts', '', 'nothing'], nie: ['nie', '', 'never'], nur: ['nur', '', 'only'], auch: ['auch', '', 'also, too'], noch: ['noch', '', 'still, yet'], schon: ['schon', '', 'already'], sehr: ['sehr', '', 'very'], so: ['so', '', 'so, like this'], wie: ['wie', '', 'how, like, as'], wo: ['wo', '', 'where'], wer: ['wer', '', 'who'], was: ['was', '', 'what'], warum: ['warum', '', 'why'], wann: ['wann', '', 'when'],
+  paar: ['ein paar', '', 'a few'], nicht: ['nicht', '', 'not'], nichts: ['nichts', '', 'nothing'], nie: ['nie', '', 'never'], nur: ['nur', '', 'only'], auch: ['auch', '', 'also, too'], noch: ['noch', '', 'still, yet'], schon: ['schon', '', 'already'], sehr: ['sehr', '', 'very'], so: ['so', '', 'so, like this'], wie: ['wie', '', 'how, like, as'], wo: ['wo', '', 'where'], wer: ['wer', '', 'who'], was: ['was', '', 'what'], warum: ['warum', '', 'why'], wann: ['wann', '', 'when'],
   ja: ['ja', '', 'yes / (as you know)'], nein: ['nein', '', 'no'], doch: ['doch', '', 'yes! (after negative) / really'], mal: ['mal', '', 'once / (softens requests)'], halt: ['halt', '', 'just (how it is)'], eben: ['eben', '', 'just, simply'], wohl: ['wohl', '', 'probably'],
   hier: ['hier', '', 'here'], dort: ['dort', '', 'there'], da: ['da', '', 'there / since'], heute: ['heute', '', 'today'], gestern: ['gestern', '', 'yesterday'], morgen: ['morgen', '', 'tomorrow'], jetzt: ['jetzt', '', 'now'], immer: ['immer', '', 'always'], oft: ['oft', '', 'often'], manchmal: ['manchmal', '', 'sometimes'], bald: ['bald', '', 'soon'], spät: ['spät', '', 'late'], früh: ['früh', '', 'early'],
   gern: ['gern', '', 'gladly, like to'], gerne: ['gerne', '', 'gladly, like to'], bitte: ['bitte', '', 'please / you’re welcome'], danke: ['danke', '', 'thanks'], dank: ['der Dank', 'r', 'thanks, gratitude'],
@@ -1532,6 +1531,7 @@ sei,seien>sein=be, is (reported speech)|wären,wärst>sein=would be|hätten,hät
 }
 
 
+const IRREGULAR = 'nennen nennt nannte genannt|kennen kennt kannte gekannt|brennen brennt brannte gebrannt|rennen rennt rannte gerannt|senden sendet sendete gesendet|wenden wendet wandte gewandt|gelten gilt galt gegolten|scheinen scheint schien geschienen|raten rät riet geraten|bringen bringt brachte gebracht|denken denkt dachte gedacht|weisen weist wies gewiesen';
 const VERB_FORMS = (() => {
   const m = Object.create(null);
   const put = (form, inf, en) => {
@@ -1549,6 +1549,12 @@ const VERB_FORMS = (() => {
     if (pp && !pp.includes('(')) put(pp, v.inf, v.en);
     if (v.konj2 && !v.konj2.startsWith('würde ')) put(v.konj2.split(' ')[0], v.inf, v.en);
   }
+  for (const l of IRREGULAR.split('|')) { const [inf, now, past, pp] = l.split(' '), en = WORD[inf]?.en || ''; for (const f of [inf, now, past, past + 'n', past + 'en', pp]) put(f, inf, en); }
+  /* betritt, vergangen, enthielt: a fixed prefix changes nothing about how the verb behind it bends, it only takes the place of ge- */
+  for (const w of WORDS) { const x = w.pos === 'v' && w.de.replace(/^sich /, '').match(/^(be|ge|er|ver|zer|ent|emp|miss|über|unter|wider|hinter)([a-zäöü]{4,})$/); if (x) for (const [f, [inf]] of Object.entries(m)) if (inf === x[2]) put(x[1] + (f !== inf && (inf[0] === 'g' ? /^geg/ : /^ge/).test(f) ? f.slice(2) : f), x[1] + inf, w.en); }
+  /* räumt … auf: the verb behind a loose prefix, when it is a regular one nobody has listed */
+  const loose = /^(auf|an|ab|aus|ein|mit|nach|vor|zu|um|weg|her|hin|los|zurück|zusammen|vorbei|fest)([a-zäöü]{4,})$/;
+  for (const w of WORDS) { const x = w.pos === 'v' && w.de.replace(/^sich /, '').match(loose), b = x && x[2]; if (!b || m[b] || !/e?n$/.test(b)) continue; const st = b.replace(/e?n$/, ''), e = needsE(st) ? 'e' : ''; for (const f of [b, st + 'e', st + e + 'st', st + e + 't', st + e + 'te', st + e + 'ten', /ier$/.test(st) || /^(be|er|ver)/.test(st) ? st + 't' : 'ge' + st + e + 't']) put(f, b, w.en); }
   put('worden', 'werden', 'been (passive participle)');
   put('möchte', 'mögen', 'would like'); put('möchtest', 'mögen', 'would like'); put('möchten', 'mögen', 'would like');
   return m;
@@ -1569,16 +1575,16 @@ const WORD_RE = /[A-Za-zÀ-ÖØ-öø-ÿ]+/g, lineWords = line => line.match(WORD
 
 const wordIndex = keep => {
   const m = Object.create(null);
-  for (const w of Object.values(WORD)) {
-    if (!keep(w)) continue;
+  const all = Object.values(WORD).filter(keep);
+  for (const w of all) {
     const k = w.de.toLowerCase();
     if (!m[k]) m[k] = w;
     if (k.startsWith('sich ')) {
       const bareV = k.slice(5);
       if (!m[bareV]) m[bareV] = w;
     }
-    if (w.pl && w.pl !== '-' && !m[w.pl.toLowerCase()]) m[w.pl.toLowerCase()] = w;
   }
+  for (const w of all) if (w.pl && w.pl !== '-') m[w.pl.toLowerCase()] ||= w; // plurals last: "die Herde" is a flock, not two cookers
   return m;
 };
 const WORD_BY_LC = wordIndex(() => true), NOUN_BY_LC = wordIndex(w => w.pos === 'n'), OTHER_BY_LC = wordIndex(w => w.pos !== 'n');
@@ -1593,7 +1599,7 @@ function lookupWord(raw, story) {
   const clean = String(raw || '').trim();
   if (!clean) return null;
   const lc = clean.toLowerCase();
-  if (story?.cast && Object.entries(story.cast).some(([de, [, en]]) => lineWords(de).at(-1) === clean && lineWords(en).at(-1) === clean)) return { base: clean, g: '', en: 'a name', word: null };
+  if (story?.cast && !Object.hasOwn(story.vocab || {}, clean) && Object.entries(story.cast).some(([de, [, en]]) => lineWords(de).at(-1) === clean && lineWords(en).at(-1) === clean)) return { base: clean, g: '', en: 'a name', word: null };
   const findDict = key => WORD_BY_LC[String(key || '').toLowerCase()] || null;
 
   // 1. Story-specific gloss (exact or case-insensitive)
@@ -1642,7 +1648,8 @@ function lookupWord(raw, story) {
       }
     }
     const vStems = [];
-    if (lc.startsWith('ge') && lc.endsWith('t') && lc.length >= 6) vStems.push(lc.slice(2, -1) + 'en', lc.slice(2, -2) + 'en');
+    if (lc.startsWith('ge') && lc.endsWith('t') && lc.length >= 6) vStems.push(lc.slice(2, -1) + 'en', lc.slice(2, -2) + 'en', lc.slice(2, -1) + 'n');
+    if (/[^aeiouäöü]le$/.test(lc)) vStems.push(lc.slice(0, -2) + 'eln'); // ich zweifle, ich sammle
     for (const suf of ['ten', 'tet', 'test', 'te', 'est', 'et', 'st', 't', 'e']) {
       if (lc.endsWith(suf) && lc.length - suf.length >= 3) vStems.push(lc.slice(0, -suf.length) + 'en', lc.slice(0, -suf.length) + 'n');
     }
@@ -1652,6 +1659,7 @@ function lookupWord(raw, story) {
     }
     const sepMatch = lc.match(PREFIX_RE);
     if (sepMatch) {
+      const zu = sepMatch[2].startsWith('zu') && OTHER_BY_LC[sepMatch[1] + sepMatch[2].slice(2)]; if (zu?.pos === 'v') return { base: zu.de, g: '', en: zu.en, word: zu }; // aufzuräumen
       const pre = sepMatch[1], rest = sepMatch[2].startsWith('zu') && VERB_FORMS[sepMatch[2].slice(2)] ? sepMatch[2].slice(2) : sepMatch[2]; // "aufzumachen" is "aufmachen"
       const baseV = VERB_FORMS[rest]?.[0] || (rest.startsWith('ge') && rest.endsWith('t') ? rest.slice(2, -1) + 'en' : '');
       if (baseV) {
@@ -1671,6 +1679,7 @@ function lookupWord(raw, story) {
 const PRONOUN = new Set('ich du er sie Sie es wir ihr man wer niemand jeder jemand'.split(' '));
 const NO_PREFIX = new Set(['sein', 'haben', 'werden', 'können', 'müssen', 'dürfen', 'wollen', 'sollen', 'mögen']);
 function lookupIn(raw, line, n, story) {
+  if (story?.vocab && Object.hasOwn(story.vocab, raw)) return lookupWord(raw, story); // the story says what it means here
   const toks = [...line.matchAll(WORD_RE)], lc = raw.toLowerCase();
   if (toks[n]?.[0] !== raw) return lookupWord(raw, story);
   const gap = i => line.slice(toks[i][0].length + toks[i].index, toks[i + 1]?.index), stop = i => i < 0 || i >= toks.length - 1 || /[^\s’'-]/.test(gap(i)); // stop(i): the clause ends after word i

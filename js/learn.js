@@ -5,7 +5,7 @@
    The formulas and weights are FSRS-5, an open spaced-repetition model fitted on millions of real reviews.
    A word is stored as [box, due, last, misses, strength, difficulty]. The box (0 to 7) is only for showing and for picking card types. */
 const DAY_MS = 864e5;
-const KEEP = .87; // ask again when the chance of remembering has dropped to this. A little hard is what makes it stick.
+const KEEP = .85; // ask again when the chance of remembering has dropped to this. A little hard is what makes it stick, and later reviews leave room for more new words.
 const FSRS = [.40255, 1.18385, 3.173, 15.69105, 7.1949, .5345, 1.4604, .0046, 1.54575, .1192, 1.01925, 1.9395, .11, .29605, 2.2698, .2315, 2.9898];
 const hold = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 const recallChance = (days, strength) => (1 + 19 / 81 * Math.max(0, days) / Math.max(.05, strength)) ** -.5;
@@ -45,7 +45,7 @@ function reviewWord(ws, grade, { recall = true, now = Date.now(), fit = 1, roll 
 function fitAfter(fit, ws, ok, now = Date.now()) {
   const s = strengthOf(ws), days = ws ? (now - ws[2]) / DAY_MS : 0;
   if (!(s > 0) || days < .8) return fit;
-  return Math.round(hold(fit * Math.exp(.12 * ((ok ? 1 : 0) - recallChance(days, s * fit))), .4, 3) * 1000) / 1000;
+  return Math.round(hold(fit * Math.exp(.07 * ((ok ? 1 : 0) - recallChance(days, s * fit))), .4, 3) * 1000) / 1000;
 }
 /* How many of the words you have met you would still know a month from now. Only real learning moves it. */
 const knownInAMonth = (state, now = Date.now()) => Math.round(Object.values(state.w || {}).reduce((n, ws) => { const s = strengthOf(ws); return s > 0 ? n + recallChance((now - ws[2]) / DAY_MS + 30, s * (state.fit || 1)) : n; }, 0));
@@ -62,13 +62,6 @@ function gradeOf(card, ok, { ms = 0, helped = false, touch = false } = {}) {
   return { recall, quick: ok && !helped && pace < 1, grade: !ok ? 1 : helped || pace > 2.6 ? 2 : recall && pace < 1 ? 4 : 3 };
 }
 const isRecall = card => ['type', 'build', 'speak'].includes(card.kind);
-
-/* ---------- Pace: how many new words today ---------- */
-function newWordPace(state, due = 0) {
-  const r = String(state.rw || ''), hits = [...r].filter(x => x === '1').length, rate = (hits + 8.7) / (r.length + 10);
-  const pace = rate >= .93 ? 20 : rate >= .89 ? 16 : rate >= .84 ? 12 : rate >= .77 ? 8 : 5;
-  return Math.max(3, Math.round(pace * (due > 80 ? .25 : due > 40 ? .5 : 1)));
-}
 
 /* ---------- Patterns: crack them, then review them ---------- */
 const PATTERN_GAPS = [20, 72, 168, 384, 720, 1440, 2160].map(h => h * 36e5);
@@ -134,7 +127,7 @@ function nextSeed(state) {
 function nextKind({ stage = 'mix', dueWords = 0, duePatterns = 0, newLeft = 0, frontier = false, roll = Math.random }) {
   const due = dueWords + duePatterns, pickDue = () => roll() < dueWords / due ? 'due-word' : 'due-pattern';
   if (due && stage !== 'new' && (stage === 'review' || roll() < (due > 25 ? .7 : .5))) return pickDue();
-  if (newLeft > 0) return !frontier || roll() < .5 ? 'new-word' : 'pattern';
+  if (newLeft > 0) return !frontier || roll() < .62 ? 'new-word' : 'pattern'; // words are what most of the way is made of
   if (due) return pickDue();
   const r = roll(); // today's new words are done: mostly patterns, some early practice, a few extra words
   return frontier && r < .6 ? 'pattern' : r < .82 ? 'ahead' : 'new-word';

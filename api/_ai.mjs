@@ -38,13 +38,13 @@ async function askOne(model, { system, input, schema }, key, ms) {
   try { return JSON.parse(text); } catch { throw fail('failed', `unreadable answer, status ${clip(data?.status, 40)}`); }
 }
 
-/* {system, input, schema} -> the model's answer as an object */
+/* {system, input, schema} -> the model's answer as an object. ms: how long one model may take, for jobs that write more than a few lines */
 export async function ask(job, key = process.env.GEMINI_API_KEY, models = MODELS) {
   if (!key) throw fail('key', 'GEMINI_API_KEY is not set');
   const until = Date.now() + TOTAL_MS; let worst = null;
   for (const [i, model] of models.entries()) {
     const left = until - Date.now(); if (left < 3000) break;
-    try { return await askOne(model, job, key, i < models.length - 1 ? Math.min(ONE_MS, left) : left); } catch (err) {
+    try { return await askOne(model, job, key, i < models.length - 1 ? Math.min(job.ms || ONE_MS, left) : left); } catch (err) {
       const e = err?.kind ? err : fail('failed', err?.message);
       console.error('ai', model, e.kind, e.status || '', e.message);
       if (e.kind === 'key') throw e; // the same key will not work for the next model either

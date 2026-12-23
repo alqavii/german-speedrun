@@ -1,36 +1,43 @@
 /* Sentence practice: turns js/sentences.js into cards and decides which one comes next.
    DOM-free, so test/check.js can run it in Node. Loaded after learn.js.
-   Every item has a key: b: (bend one sentence), e: (everyday German), a: (answer someone), o: (a sentence of your own).
+   Every item has a key: b: (bend one sentence), e: (everyday German), a: (answer someone), o: (a sentence of your own), d: (a dialogue you play one side of).
    Memory sits in state.s, in the same shape as a word: [box, due, last, misses, strength, difficulty], plus how many steps of a bend you have seen. */
 
 const SENT = {};
-for (const [t, l] of [['b', BENDS], ['e', REALS], ['a', REPLIES]]) for (const x of l) SENT[`${t}:${x.id}`] = { key: `${t}:${x.id}`, t, level: x.level, x };
+for (const [t, l] of [['b', BENDS], ['e', REALS], ['a', REPLIES], ['d', DIALOGS]]) for (const x of l) SENT[`${t}:${x.id}`] = { key: `${t}:${x.id}`, t, level: x.level, x };
 const sentItem = (state, key) => SENT[key] || (key.startsWith('o:') && state.own?.[key.slice(2)]?.de ? { key, t: 'o', level: 'A1', x: state.own[key.slice(2)] } : null);
 const stepsSeen = ws => ws?.[6] || 0;
 const isOpenBend = (state, key) => key[0] === 'b' && !!SENT[key] && stepsSeen(state.s?.[key]) < SENT[key].x.steps.length;
 /* A bend you have started but not finished: it goes on where you stopped */
 const openBend = state => Object.keys(state.s || {}).find(k => isOpenBend(state, k)) || '';
-const dueSents = (state, now = Date.now()) => Object.keys(state.s || {}).filter(k => state.s[k][1] <= now && sentItem(state, k) && !isOpenBend(state, k)).sort((a, b) => state.s[a][1] - state.s[b][1]);
-/* The next new item of one kind: bends steer toward your measured Pienemann stage (S.stage / S.stage+1), then fallback by level */
+/* Dialogues have their own part of the day, so they do not wait here */
+const dueSents = (state, now = Date.now()) => Object.keys(state.s || {}).filter(k => k[0] !== 'd' && state.s[k][1] <= now && sentItem(state, k) && !isOpenBend(state, k)).sort((a, b) => state.s[a][1] - state.s[b][1]);
+/* The next new item of one kind: near your level, made of words you know, and close to the word order you were last measured at */
+const _ITEM_WORDS = new Map();
+function itemWords(i) {
+  if (_ITEM_WORDS.has(i.key)) return _ITEM_WORDS.get(i.key);
+  const x = i.x, lines = i.t === 'b' ? x.steps.map(s => s.de) : i.t === 'e' ? [x.real] : i.t === 'a' ? [x.hear.de, x.good.de] : i.t === 'd' ? x.lines.map(l => l.de) : [], ids = uniq(lines.flatMap(l => wordsIn(l)));
+  _ITEM_WORDS.set(i.key, ids); return ids;
+}
+const stageOfBend = x => x.stage || (typeof BEND_STAGE !== 'undefined' && BEND_STAGE[x.id]) || 0;
 function newSent(state, t) {
-  const floor = LEVEL_IDX[state.wordFloor] || 0, l = Object.values(SENT).filter(i => i.t === t && !state.s?.[i.key]);
-  if (t === 'b' && typeof BEND_STAGE !== 'undefined' && (state.stage || 0) >= 1) {
-    const st = state.stage || 1;
-    const atStage = l.find(i => {
-      const bs = BEND_STAGE[i.x.id] || 0;
-      return (bs === st || bs === st + 1) && LEVEL_IDX[i.level] >= floor;
-    }) || l.find(i => (BEND_STAGE[i.x.id] || 0) === st || (BEND_STAGE[i.x.id] || 0) === st + 1);
-    if (atStage) return atStage.key;
-  }
-  return (l.find(i => LEVEL_IDX[i.level] >= floor) || l[0])?.key || '';
+  const floor = LEVEL_IDX[state.wordFloor] || 0, at = Math.max(floor, maxUnlockedLevelIdx(state)), l = Object.values(SENT).filter(i => i.t === t && !state.s?.[i.key]), near = l.filter(i => LEVEL_IDX[i.level] >= floor);
+  const cost = i => {
+    const ids = itemWords(i), lv = LEVEL_IDX[i.level] - at, st = t === 'b' && state.stageAt ? Math.abs(stageOfBend(i.x) - (state.stage || 1) - .5) - .5 : 0;
+    const newer = ids.length ? ids.filter(id => !state.w?.[id] && LEVEL_IDX[WORD[id].level] >= floor).length / ids.length : 0; // the share of words you have never met
+    return (lv > 0 ? lv * 1.2 : -lv * .25) + newer * 1.5 + hold(st, 0, 3) * .15 + (t === 'b' && i.x.forged !== undefined ? .35 + (state.seeds?.[i.x.forged] || 0) * .5 : 0);
+  };
+  if (t === 'b') { state = { ...state, seeds: {} }; const last = Object.keys(state.s || {}).filter(k => SENT[k]?.x.forged !== undefined).sort((a, b) => state.s[b][2] - state.s[a][2]).slice(0, 8); for (const k of last) state.seeds[SENT[k].x.forged] = 1; } // the same task twice in a week is dull
+  let best = '', low = Infinity; for (const i of near.length ? near : l) { const c = cost(i); if (c < low) { low = c; best = i.key; } }
+  return best;
 }
 /* For every family of bends, two answers and two everyday lines. room: how many cards are left, since a family is five or six in a row. */
 const TALK_SHARE = { b: 1, a: 2, e: 2 };
 function nextTalk(state, skip = () => false, now = Date.now(), room = 99) {
   const open = openBend(state); if (open) return open;
   const had = { b: 0, a: 0, e: 0 }; for (const k of Object.keys(state.s || {})) if (SENT[k]) had[k[0]]++;
-  for (const t of Object.keys(TALK_SHARE).filter(t => t !== 'b' || room > 3).sort((a, b) => had[a] / TALK_SHARE[a] - had[b] / TALK_SHARE[b])) { const k = newSent(state, t); if (k && !skip(k)) return k; }
-  const met = Object.keys(state.s || {}).filter(k => sentItem(state, k) && !skip(k)); // everything has been met: the one closest to fading
+  for (const t of Object.keys(TALK_SHARE).filter(t => t !== 'b' || room > 2).sort((a, b) => had[a] / TALK_SHARE[a] - had[b] / TALK_SHARE[b])) { const k = newSent(state, t); if (k && !skip(k)) return k; }
+  const met = Object.keys(state.s || {}).filter(k => k[0] !== 'd' && sentItem(state, k) && !skip(k)); // everything has been met: the one closest to fading
   return met.sort((a, b) => fresh01(state, a, now) - fresh01(state, b, now))[0] || '';
 }
 const fresh01 = (state, k, now) => { const ws = state.s[k], s = strengthOf(ws); return s > 0 ? recallChance((now - ws[2]) / DAY_MS, s * (state.fit || 1)) : .5; };
@@ -102,6 +109,7 @@ function sentCard(state, key, { type = false, typeMore = false, audio = false, s
     if (m === 'meet' || !type || x.real.length > 44) return Object.assign(c, { mode: 'meet', kind: 'pick', ask: 'How would a German friend say it?', q: x.book, deq: true, sub: esc(x.en), opts: few(x.real, others(nearLevel(REALS, x), x, y => y.real)), a: x.real, say: x.real, full: x.real, en: x.en, ev: `${x.real} = ${x.en}` });
     return Object.assign(c, { mode: 'make', kind: 'type', ask: 'Say it the everyday way', q: x.book, deq: true, sub: esc(x.en), a: [x.real], say: x.real, full: x.real, en: x.en, ev: `${x.real} = ${x.en}` });
   }
+  if (t === 'd') return dialogCard(state, key, { type, audio, speak, turn: Math.max(0, step), how: mode || 'cue' });
   if (t === 'a') {
     const { hear, good, bad } = x;
     Object.assign(c, { key, scene: x.scene, line: hear, why: '' });
@@ -112,7 +120,42 @@ function sentCard(state, key, { type = false, typeMore = false, audio = false, s
   Object.assign(c, { key, why: '', mine: true }); produce(x.de, [], x.en, '', false); return c;
 }
 
-/* ---------- Making your own sentences ---------- */
+/* ---------- Dialogues: you play one side ----------
+   how: 'echo' (hear your line, say it after them) or 'cue' (you only get the English).
+   Without a microphone the same line is built from tiles, so the part works in a quiet room too. */
+function dialogCard(state, key, { type = false, audio = false, speak = false, turn = 0, how = 'cue' } = {}) {
+  const x = SENT[key].x, at = x.mine[turn], me = x.lines[at], before = x.lines.slice(turn ? x.mine[turn - 1] + 1 : 0, at), heard = before.length ? { de: before.map(l => l.de).join(' '), en: before.map(l => l.en).join(' ') } : null, echo = how === 'echo';
+  const c = { src: { t: 's', id: key }, key: `${key}:${turn}`, level: x.level, sent: true, talk: true, note: true, g: '', sub: '', dlg: true, turn, how, mode: how, title: x.title, why: '', voice: x.sex, a: uniq([me.de, ...me.also]), full: me.de, en: me.en, ev: `${me.de} = ${me.en}`, deq: false, dir: 'en-de', q: me.en, sayAfter: me.de };
+  if (heard) Object.assign(c, { line: heard, told: heard }); else c.scene = x.scene;
+  c.log = x.lines.slice(0, at).map((l, i) => ({ me: l.me, de: l.de, en: l.en, now: !echo && i >= at - before.length })); // what was said so far. The last thing they said is for your ears first
+  c.say = echo || !heard ? me.de : heard.de; c.hear = audio && (echo || !!heard); c.showQ = true; // you hear them, or in an echo yourself
+  if (echo && heard) c.lead = heard.de; // first them, then you
+  const ask = echo ? 'say it after them' : heard ? 'answer in German' : 'you start';
+  if (speak) return Object.assign(c, { kind: 'speak', ask: `${x.who}: ${ask}` }, echo ? { q: me.de, deq: true, dir: '', sub: esc(me.en) } : {});
+  const n = sentToks(me.de).length;
+  if (n > 14 && type) return Object.assign(c, { kind: 'type', ask: `${x.who}: ${ask}` });
+  return Object.assign(c, { kind: 'build', lower: true, ask: `${x.who}: ${echo ? 'build what you hear' : ask}` }, tiles(me.de, me.also));
+}
+/* The dialogue for today: one that is due, then a new one near your level, then the one that has waited longest. not: already done today */
+function nextDialog(state, not = [], now = Date.now()) {
+  const met = Object.keys(state.s || {}).filter(k => k[0] === 'd' && SENT[k] && !not.includes(k)).sort((a, b) => state.s[a][1] - state.s[b][1]), due = met.find(k => state.s[k][1] <= now);
+  if (due) return due;
+  const fresh = newSent({ ...state, s: { ...state.s, ...Object.fromEntries(not.map(k => [k, 1])) } }, 'd');
+  return fresh || met[0] || '';
+}
+/* The lines to say, in order. A new dialogue is said twice: after them, then from the English. One you know is said once, or again if there is time. */
+function dialogSteps(state, key, room = 8) {
+  const n = SENT[key].x.mine.length, turns = [...Array(n).keys()], cue = turns.map(turn => ({ turn, how: 'cue' }));
+  return state.s?.[key] ? cue : [...turns.map(turn => ({ turn, how: 'echo' })), ...(room >= n ? cue : [])];
+}
+/* How the whole dialogue went decides when it comes back */
+function finishDialog(state, key, right, all, { now = Date.now(), recall = true } = {}) {
+  const share = all ? right / all : 1; state.s ||= {};
+  state.s[key] = reviewWord(state.s[key], share >= .9 ? 3 : share >= .5 ? 2 : 1, { recall, now, fit: state.fit || 1 });
+  return share;
+}
+
+/* ---------- Making your own sentences (only when you ask for it) ---------- */
 /* What to write about next. words: ids met today. A word from today first, then a situation you have not had, then the one longest ago. */
 function nextMake(state, words = [], done = 0) {
   const made = state.made || {}, w = done % 2 ? null : [...words].reverse().map(id => WORD[id]).find(w => w && w.pos !== 'p' && !made['w:' + w.id] && !/\.\.\./.test(w.de));
@@ -132,14 +175,8 @@ function keepOwn(state, de, en, now = Date.now()) {
   return id;
 }
 
-/* ---------- The daily run: about two thirds whole sentences ---------- */
 /* A sentence of your own you don't want to see again. The mark stays, or another device would bring it back. */
 function dropOwn(state, id) { if (state.own?.[id]) state.own[id] = { gone: 1, at: state.own[id].at || 0 }; delete state.s?.['o:' + id]; }
 
 /* How often the sentence stage goes back to one that is waiting instead of opening a new one: the longer the queue, the more often */
 const dueShare = n => n > 12 ? .85 : n > 5 ? .6 : n ? .35 : 0;
-function dailyPlan(goal, due) {
-  const [r, f] = due > goal * 3 ? [.6, .1] : due > goal * 1.3 ? [.45, .2] : [.3, .3], review = Math.min(Math.round(goal * r), due), fresh = Math.round(goal * f); // a long queue is worked off before much new is added
-  return { review, fresh, talk: goal - review - fresh, make: goal <= 15 ? 1 : goal <= 30 ? 2 : goal <= 50 ? 3 : 4 }; // what reviews don't need goes to sentences
-}
-const DAILY_STAGES = ['review', 'new', 'talk', 'make', 'story', 'done'];

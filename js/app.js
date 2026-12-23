@@ -39,7 +39,7 @@ const fresh = () => ({
   set: { sound: true, voice: true, voiceName: '', slow: false, type: true, typeMode: 'normal', speak: true, newWords: 0, auto: false, theme: 'auto', goal: 30, vol: 70, onboarded: false, pinPrint: 0, dailyBook: false },
   focus: '', mode: 'daily',
 });
-const NEW_WORDS = [0, 4, 6, 8, 12, 16, 20];
+const NEW_WORDS = [0, 4, 6, 8, 12, 16, 20, 30];
 const num = (v, d = 0) => Number.isFinite(+v) ? Math.max(0, +v) : d;
 const validFocus = f => typeof f === 'string' && (
   (f.startsWith('p:') && PAT[f.slice(2)]) ||
@@ -72,14 +72,16 @@ function clean(o) {
   if (o.daily && typeof o.daily === 'object' && /^\d{4}-\d\d-\d\d$/.test(o.daily.day || '')) {
     s.daily = {
       day: o.daily.day,
-      stage: DAILY_STAGES.includes(o.daily.stage) ? o.daily.stage : 'review',
+      stage: o.daily.stage === 'make' ? 'speak' : DAILY_STAGES.includes(o.daily.stage) ? o.daily.stage : 'review', // 'make' was the writing part in older saves
       reviewDone: Math.floor(num(o.daily.reviewDone)),
       reviewTarget: Math.floor(num(o.daily.reviewTarget)),
       newDone: Math.floor(num(o.daily.newDone)),
       newTarget: Math.floor(num(o.daily.newTarget)),
-      ...Object.fromEntries(['talkDone', 'talkTarget', 'makeDone', 'makeTarget', 'coldDone'].map(k => [k, Math.floor(num(o.daily[k]))])),
-      storyId: typeof o.daily.storyId === 'string' && STORIES.some(x => x.id === o.daily.storyId) ? o.daily.storyId : '',
+      ...Object.fromEntries(['talkDone', 'talkTarget', 'speakDone', 'speakTarget', 'readDone', 'readTarget', 'coldDone'].map(k => [k, Math.floor(num(o.daily[k]))])),
+      storyId: typeof o.daily.storyId === 'string' && (o.daily.storyId.startsWith('ai-') || STORIES.some(x => x.id === o.daily.storyId)) ? o.daily.storyId : '',
       storyDone: !!o.daily.storyDone,
+      dialogs: Array.isArray(o.daily.dialogs) ? uniq(o.daily.dialogs.filter(k => SENT[k])).slice(0, 12) : [],
+      read: Array.isArray(o.daily.read) ? uniq(o.daily.read.filter(x => typeof x === 'string')).slice(0, 20) : [],
       book: BOOK[o.daily.book] ? o.daily.book : '',
       storyScore: Math.floor(num(o.daily.storyScore)),
       n: Math.floor(num(o.daily.n)),
@@ -90,7 +92,7 @@ function clean(o) {
       crackedIds: Array.isArray(o.daily.crackedIds) ? uniq(o.daily.crackedIds.filter(id => PAT[id])).slice(0, 40) : [],
     };
   }
-  if (s.daily && s.daily.stage !== 'done' && !s.daily.talkTarget) s.daily = null; // a run started before there were sentences in it: plan it again
+  if (s.daily && s.daily.stage !== 'done' && !s.daily.readTarget) s.daily = null; // a run started before speaking and reading had their own size: plan it again
   for (const [k, v] of Object.entries(o.own || {})) if (/^[a-z0-9]{1,10}$/.test(k) && v && typeof v === 'object') {
     if (v.gone) s.own[k] = { gone: 1, at: num(v.at) };
     else if (typeof v.de === 'string' && typeof v.en === 'string' && v.de && v.en) s.own[k] = { de: v.de.slice(0, 300), en: v.en.slice(0, 300), at: num(v.at) };
@@ -106,7 +108,7 @@ function clean(o) {
     s.w[k] = [Math.min(7, Math.floor(num(v[0]))), num(v[1]), num(v[2]), Math.floor(num(v[3])), ...(v.length > 4 ? [num(v[4]), Math.min(10, num(v[5]))] : [])];
   }
   for (const [k, v] of Object.entries(o.conf || {})) if (v && typeof v === 'object') s.conf[k] = { n: num(v.n), miss: num(v.miss), r: String(v.r || '').replace(/[^01]/g, '').slice(-16) };
-  for (const [k, v] of Object.entries(o.stories || {})) if (v && typeof v === 'object') s.stories[k] = { done: !!v.done, score: num(v.score) };
+  for (const [k, v] of Object.entries(o.stories || {})) if (v && typeof v === 'object') s.stories[k] = { done: !!v.done, score: num(v.score), at: num(v.at) };
   if (o.saved && typeof o.saved === 'object') {
     s.saved.p = Array.isArray(o.saved.p) ? uniq(o.saved.p.filter(id => PAT[id])).slice(0, 200) : [];
     s.saved.w = Array.isArray(o.saved.w) ? uniq(o.saved.w.filter(id => WORD[id])).slice(0, 400) : [];
@@ -144,7 +146,7 @@ function clean(o) {
   s.set.dailyBook = o.set?.dailyBook === true;
   s.set.pinPrint = Math.max(0, Math.min(TOTAL_EDITIONS, moveSeed(Math.floor(num(o.set?.pinPrint)), old)));
   s.focus = validFocus(o.focus) && o.focus !== 'blitz-miss' ? o.focus : '';
-  s.mode = ['daily', 'mix', 'talk', 'write', 'review', 'new', 'weak'].includes(o.mode) ? o.mode : 'daily';
+  s.mode = ['daily', 'mix', 'talk', 'speak', 'write', 'review', 'new', 'weak'].includes(o.mode) ? o.mode : 'daily';
   if (!isOpen(PRINTS[(s.seed - 1) % TOTAL_EDITIONS % PRINTS.length], crackedCount(s))) s.seed = nextSeed(s); // adding two devices up can land on a locked landscape
   hydrateBaseDev(s);
   return s;
@@ -402,6 +404,8 @@ if (window.speechSynthesis) {
 const canHear = () => !!voice && S.set.sound && S.set.voice && S.set.vol > 0;
 /* Which voice reads line i of a story: each person in the cast keeps their own. */
 const lineVoice = (story, i) => castVoice(story.cast[story.sentences[i].by][0], deVoices(), voice);
+/* A listening card is read by a different voice each time, so you learn the word and not the voice. Dialogues keep the voice of the person speaking. */
+const cardVoice = card => { if (!voice) return null; if (card.voice) return castVoice(card.voice, deVoices(), voice); const l = deVoices().filter(v => !/espeak|eloquence/i.test(v.name)); return l.length > 1 ? { voice: any(l), pitch: 1 } : null; };
 function speak(text, asked = false, rate = null, as = null) {
   text = String(text || '').replace(/\s*\.\.\./g, '').replace(/ \/ /g, ', ').replace(/·/g, '');
   if (!text) return;
@@ -540,27 +544,25 @@ const canSpeakNow = () => canSpeechRec && S.set.speak && !muteSpeakSession;
 let step = 0, drained = 0, queue = [], recent = [], panels = [], blitzMissQueue = [];
 const opt = () => ({ type: S.set.typeMode !== 'off', typeMore: S.set.typeMode === 'more', audio: canListenNow(), speak: canSpeakNow() });
 const newWordsToday = () => S.newDays[dayKey()] || 0;
-const newWordsGoal = () => S.set.newWords || newWordPace(S, dueWords().length);
+const newWordsGoal = () => S.set.newWords || newWordPace(S, dueCount());
 const newWordsNeed = () => Math.max(0, newWordsGoal() - newWordsToday());
 
-function pickDailyStoryId() {
-  const lvIdx = Math.max(LEVEL_IDX[S.wordFloor] || 0, maxUnlockedLevelIdx(S));
-  const curLv = LEVEL_ORDER[Math.min(LEVEL_ORDER.length - 1, lvIdx)];
-  const unreadAtLevel = STORIES.find(st => st.level === curLv && !S.stories[st.id]?.done);
-  if (unreadAtLevel) return unreadAtLevel.id;
-  const unreadAny = STORIES.find(st => (LEVEL_IDX[st.level] ?? 0) >= lvIdx && !S.stories[st.id]?.done) || STORIES.find(st => !S.stories[st.id]?.done);
-  if (unreadAny) return unreadAny.id;
-  const dayNum = Math.floor(NOW() / (24 * HOUR));
-  const pool = STORIES.filter(st => st.level === curLv);
-  return (pool.length ? pool : STORIES)[dayNum % (pool.length ? pool.length : STORIES.length)].id;
-}
+/* Stories written for you by the AI live on this device only. They are found by id like the others. */
+const AI_KEY = 'german-speedrun-stories';
+let aiStories = []; try { const l = JSON.parse(localStorage.getItem(AI_KEY) || '[]'); if (Array.isArray(l)) aiStories = l.filter(isStory).slice(0, 8); } catch { }
+const storyById = id => STORIES.find(s => s.id === id) || aiStories.find(s => s.id === id) || null;
+/* Unread first, the one you know the most words of. Then one written for you, if there is one, then an old one again. */
+const pickDailyStoryId = (not = []) => {
+  const s = nextStory(S, not, NOW()), mine = aiStories.find(x => !S.stories[x.id]?.done && !not.includes(x.id));
+  return (s && !S.stories[s.id]?.done ? s : mine || s)?.id || '';
+};
 function ensureDailyRun(forceFresh = false) {
   const today = dayKey();
   if (!forceFresh && S.daily && S.daily.day === today) {
-    if (!S.daily.storyId) S.daily.storyId = pickDailyStoryId();
+    if (!storyById(S.daily.storyId)) S.daily.storyId = pickDailyStoryId(S.daily.read);
     return S.daily;
   }
-  const plan = dailyPlan(S.set.goal || 30, dueCount());
+  const plan = runPlan(S.set.goal || 30, dueCount(), strandSummary(S).totals);
   S.daily = {
     day: today,
     stage: plan.review > 0 ? 'review' : 'new',
@@ -570,8 +572,12 @@ function ensureDailyRun(forceFresh = false) {
     newTarget: plan.fresh,
     talkDone: 0,
     talkTarget: plan.talk,
-    makeDone: 0,
-    makeTarget: plan.make,
+    speakDone: 0,
+    speakTarget: plan.speak,
+    readDone: 0,
+    readTarget: plan.read,
+    dialogs: [],
+    read: [],
     coldDone: 0,
     storyId: pickDailyStoryId(),
     storyDone: false,
@@ -670,7 +676,7 @@ const justHad = key => recent.some(k => k === key || k.startsWith(key + ':'));
 function wcard(list = WORDS, forceMode = '', preferNew = false) {
   const now = NOW(), due = list.filter(w => S.w[w.id] && S.w[w.id][1] <= now && !isRecent(w)).sort((a, b) => S.w[a.id][1] - S.w[b.id][1]);
   const floorIdx = LEVEL_ORDER.indexOf(S.wordFloor || 'A1');
-  const unseenAll = list.filter(w => !S.w[w.id] && !isRecent(w));
+  const unseenAll = (list === WORDS ? COURSE : list).filter(w => !S.w[w.id] && !isRecent(w));
   const unseenFloor = list === WORDS && floorIdx > 0 ? unseenAll.filter(w => LEVEL_ORDER.indexOf(w.level) >= floorIdx) : unseenAll;
   const next = unseenFloor[0] || unseenAll[0];
   let w;
@@ -789,21 +795,12 @@ function pick() {
   if (S.mode === 'talk') stage = 'talk';
   return pickNext(stage);
 }
-/* What to ask next, from what is due, what is new today and what goes wrong most. Sentences first, the rest is nextKind() in learn.js. */
+/* What to ask next is decided by courseNext() in js/course.js. This turns the answer into a card. */
 function pickNext(stage) {
-  const ds = dueSents(S).filter(k => !justHad(k)), others = dueWords().length + duePatterns().length;
-  if (ds.length && Math.random() < (stage === 'review' ? ds.length / (ds.length + others) : stage === 'talk' ? openBend(S) ? 0 : dueShare(ds.length) : stage === 'mix' ? .25 : 0)) { const c = scard(any(ds.slice(0, 5))); if (c) return c; }
-  if (stage === 'talk' || Math.random() < (stage === 'mix' ? .45 : S.mode === 'new' ? .4 : 0)) { const k = nextTalk(S, justHad, NOW(), S.mode === 'daily' && !S.focus ? S.daily.talkTarget - S.daily.talkDone : 99), c = k && scard(k); if (c) return c; }
-  const f = frontier(), dw = dueWords().filter(w => !isRecent(w)).sort((a, b) => S.w[a.id][1] - S.w[b.id][1]), dp = duePatterns().filter(id => !recent.some(k => k.startsWith(id + ':')));
-  if (f && S.ans < 4) return pcard(f);
-  const weak = stage !== 'review' && weakTag(S);
-  if (weak && Math.random() < weak.share) { const c = tagCard(weak.tag); if (c && !recent.includes(c.key)) return c; }
-  const kind = nextKind({ stage, dueWords: dw.length, duePatterns: dp.length, newLeft: S.mode === 'new' ? 9 : newWordsNeed(), frontier: !!f });
-  if (kind === 'due-word') return wordNow(any(dw.slice(0, 6)));
-  if (kind === 'due-pattern') return pcard(any(dp));
-  if (kind === 'pattern' && f) return crackCard(f);
-  if (kind === 'ahead') { const w = fadingWord(S, NOW(), id => isRecent(WORD[id])); if (w) return wordNow(w); }
-  return wcard(WORDS, '', true);
+  const daily = S.mode === 'daily' && !S.focus, want = more => courseNext(S, { stage, now: NOW(), recent, newLeft: S.mode === 'new' ? 9 : newWordsNeed(), room: daily ? S.daily.talkTarget - S.daily.talkDone : 99, moreNew: S.mode === 'new', ...more });
+  const card = x => x.t === 's' ? scard(x.key) : x.t === 'tag' ? tagCard(x.tag) : x.t === 'p' ? x.clue ? crackCard(x.id) : pcard(x.id) : wordNow(x.w, { exIdx: x.exIdx });
+  const x = want(), c = card(x); if (c && !(x.t === 'tag' && recent.includes(c.key))) return c;
+  return card(want({ weak: false })) || wcard(WORDS, '', true);
 }
 
 /* ================= One card on screen (shared by Play & Blitz) ================= */
@@ -873,7 +870,8 @@ function show(root, card, done, quick) {
   const hearHtml = `<div class="hear-wrap"><button class="hear" type="button"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="9" fill="var(--sun)"/><path d="M24 17v30l25-15z" fill="var(--night)"/></svg>Play it again</button><button class="plain hear-slow" type="button">Slow <kbd>S</kbd></button></div>`;
   const speakHtml = `<div class="speak-box"><button type="button" class="mic-btn" id="mic-btn">${MIC_ICON}<span>Tap to speak</span></button><p class="speak-live" id="speak-live" aria-live="polite"></p><div class="row speak-acts">${card.ask === 'Read it aloud' ? '<button class="plain" type="button" id="sp-hear">Hear example</button>' : ''}<button class="plain" type="button" id="sp-type">Type instead</button><button class="plain" type="button" id="sp-mute">Can’t speak now</button><button class="plain" type="button" id="sp-show">Show me</button></div></div>`;
   const cluesHtml = card.clues?.length ? `<div class="clues"><b>Find the rule in these</b>${card.clues.map(x => `<span>${hl(x)}</span>`).join('')}</div>` : '';
-  const fromHtml = card.from ? `<p class="from"><b lang="de">${esc(card.from.de)}</b><span>${esc(card.from.en)}</span></p>` : '';
+  const logHtml = card.log?.length ? `<div class="dlg-log">${card.log.map(l => `<button type="button" class="bub${l.me ? ' me' : ''}${l.now && card.hear && !l.me ? ' veil' : ''}" data-de="${esc(l.de)}"${l.me ? ' data-me="1"' : ''}><b lang="de">${esc(l.de)}</b>${l.now ? '' : `<span>${esc(l.en)}</span>`}</button>`).join('')}${card.hear && card.log.some(l => l.now && !l.me) ? '<small>Listen first. Tap the line to read it.</small>' : ''}</div>` : '';
+  const fromHtml = logHtml + (card.scene && card.dlg ? `<p class="sub scene">${esc(card.scene)}</p>` : '') + (card.from ? `<p class="from"><b lang="de">${esc(card.from.de)}</b><span>${esc(card.from.en)}</span></p>` : '');
   if (card.src.t === 'p' && !card.lit) { card.lit = LIT_ITEM[bare(card.say || '')] || null; card.guess = !!card.lit && dir === 'de-en' && !quick && !card.blind; }
   const guessHtml = card.guess ? `<div class="guess">${litHtml(card.lit)}</div>` : '';
   const wide = card.opts?.some(o => o.length > 30) || card.src.t === 's' && card.opts?.length === 3;
@@ -950,7 +948,7 @@ function show(root, card, done, quick) {
     const exHtml = card.line ? `<p class="back-ex"><span lang="de">${esc(card.line.de)}</span> <span class="back-ex-en">${esc(card.line.en)}</span></p>` : ex ? `<p class="back-ex"><span lang="de">${hl(ex.marked)}</span> <span class="back-ex-en">${esc(ex.en)}${ex.fromStory ? ` · <em>${esc(ex.source)}</em>` : ''}</span></p>` : '';
     const twin = ok && choseText && ['type', 'build'].includes(card.kind) && sentToks(choseText).length > 2 && cleanText(choseText) !== cleanText(card.a[0]) && card.a.slice(1).some(x => cleanText(x) === cleanText(choseText));
     const showWhy = (!ok && (why || !fixed && rule)) || (ok && !!why && (hold || (card.note && !quick)));
-    back.innerHTML = `<div class="back-timer" hidden><i></i></div><div><p class="tag">${ok ? (me.quick ? 'Right, and quick' : 'Right') : me.shown ? 'Here it is' : 'Not quite'}${quick ? `${ok ? '' : '<span>−3 seconds</span>'}<span>The clock waits for you</span>` : ''}${ok ? `<span>+${me.gained} XP</span><span>${colourText(me.ink)}</span>` : ''}</p><p class="sol">${sol}</p>` +
+    back.innerHTML = `<div class="back-timer" hidden><i></i></div><div><p class="tag">${ok ? (me.quick ? 'Right, and quick' : 'Right') : me.shown ? 'Here it is' : 'Not quite'}${quick ? `${ok ? '' : '<span>−3 seconds</span>'}<span>The clock waits for you</span>` : ''}${ok ? `<span>+${me.gained} XP</span><span>${colourText(me.ink)}</span>${me.side && !quick ? `<span>${me.side} other word${me.side > 1 ? 's' : ''} refreshed</span>` : ''}` : ''}</p><p class="sol">${sol}</p>` +
       (fixed ? `<div class="fix">${fix.notes.map(n => `<p>${hl(n)}</p>`).join('')}</div>` : '') +
       (twin ? '<p class="note">Your order is just as right as this one.</p>' : '') +
       (missed && bare(card.full) !== answer && (!card.lit || card.lit.parts) ? `<p class="note">${solved(card)}</p>` : '') + (subNote && subNote !== answer ? `<p class="note${hold ? ' mean' : ''}">${esc(subNote)}</p>` : '') +
@@ -985,10 +983,13 @@ function show(root, card, done, quick) {
   me.finish = finish;
   me.reveal = () => { me.shown = true; finish(false, 'You will see this one again soon.'); };
   if (card.hear) {
-    root.querySelector('.hear').onclick = () => speak(card.say, true);
-    const hs = root.querySelector('.hear-slow'); if (hs) hs.onclick = () => speak(card.say, true, 0.65);
-    setTimeout(() => cur === me && speak(card.say, true), 120);
+    const as = cardVoice(card);
+    const play = asked => card.lead ? playLines([[card.lead], [card.say]], .95, () => {}, i => i ? null : as) : speak(card.say, asked, null, card.how === 'echo' ? null : as); // in a conversation: first them, then your line
+    root.querySelector('.hear').onclick = () => play(true);
+    const hs = root.querySelector('.hear-slow'); if (hs) hs.onclick = () => speak(card.say, true, 0.65, card.how === 'echo' ? null : as);
+    setTimeout(() => cur === me && play(true), 120);
   }
+  root.querySelectorAll('.dlg-log .bub').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.classList.contains('veil')) { b.classList.remove('veil'); return; } speak(b.dataset.de, true, null, b.dataset.me ? null : cardVoice(card)); });
   root.querySelectorAll('.opt').forEach(b => b.onclick = () => me.choose(+b.dataset.i));
   if (typing) {
     const inp = root.querySelector('input'), form = root.querySelector('form');
@@ -1106,13 +1107,16 @@ function learnFrom(c, ok, me, times = 1) {
   if (pat) cracked = stepPattern(pst(id), id, { ok, quick: g.quick, recall: g.recall, now, fit: S.fit });
   else if (sen) {
     const how = { recall: g.recall, now, fit: S.fit, roll: Math.random() };
-    S.s[id] = reviewSent(ws, c, g.grade, how);
-    me.regrade = () => { S.s[id] = reviewSent(ws, c, 3, how); queue = queue.filter(q => q.id !== c.key); save(); };
+    if (c.dlg) { const t = talk; me.regrade = () => { if (t && c.how === 'cue') t.right++; }; } // a conversation is one thing: it is judged at its end, see dialogDone()
+    else { S.s[id] = reviewSent(ws, c, g.grade, how); me.regrade = () => { S.s[id] = reviewSent(ws, c, 3, how); queue = queue.filter(q => q.id !== c.key); save(); }; }
   } else {
     if (ws) { if (g.recall) S.fit = fitAfter(S.fit, ws, ok, now); S.rw = (S.rw + (ok ? 1 : 0)).slice(-40); }
     S.w[id] = reviewWord(ws, g.grade, { recall: g.recall, now, fit: S.fit, roll: Math.random() });
   }
   if (cracked) xp += 100;
+  /* A right sentence is a review of the other words in it too */
+  const line = !ok ? '' : sen ? c.dlg ? c.a[0] : c.full : c.contextDe || (c.sent || pat && /[.!?…]$/.test(bare(c.say || '')) ? c.say : '');
+  me.side = line ? creditSentence(S, bare(line), c.how === 'echo' ? .2 : c.mode === 'dict' ? CREDIT.dict : CREDIT[c.kind] || CREDIT.read, { now, skip: pat || sen ? '' : id }).length : 0;
   if (ok) S.ok++;
   S.xp += xp;
   // Half colours wait in S.ink. The print and this device's counter always go up by the same whole number, or two devices could not be added up.
@@ -1188,11 +1192,12 @@ function drawModeBar() {
     ['daily', 'Daily', dailyDone ? '✓' : '', false],
     ['mix', 'Mix', '', false],
     ['talk', 'Sentences', '', false],
-    ['write', 'Write', '', false],
+    ['speak', 'Speak', '', false],
     ['review', 'Due', due ? String(due) : '', due === 0],
     ['new', 'New', '', false],
     ['weak', 'Weak', wk ? String(wk) : '', wk === 0],
   ];
+  if (S.mode === 'write') modes.push(['write', 'Write', '', false]);
   let html = S.focus ? '' : modes.map(([id, label, cnt, empty]) => `<button type="button" class="pill ${S.mode === id && !S.focus ? 'on' : ''} ${empty ? 'empty' : ''}" data-mode="${id}">${label}${cnt ? `<span class="cnt">${cnt}</span>` : ''}</button>`).join('');
   if (!S.focus && savedCnt > 0) {
     html += `<button type="button" class="pill" data-open-saved="1">Saved<span class="cnt">${savedCnt}</span></button>`;
@@ -1249,6 +1254,12 @@ function meta(c, answered) {
     $('pips').innerHTML = [...Array(8)].map((_, i) => `<i class="${h[i] === '1' ? 'on' : h[i] ? 'no' : 'gap'}${answered === 'right' && i === h.length - 1 ? ' just' : ''}"></i>`).join('');
     $('pips').setAttribute('aria-label', `${ones(h.join(''))} of the last ${h.length} right.`);
   } else if (c.src.t === 's') {
+    if (c.dlg) {
+      const n = talk?.steps.length || 1, i = talk ? talk.i : 0;
+      $('pname').textContent = c.title; $('pnote').textContent = `${c.level}. ${c.how === 'echo' ? 'Say your line after them.' : S.s[c.src.id] ? 'Now from memory.' : 'Now on your own.'}`;
+      $('pips').innerHTML = [...Array(Math.min(n, 12))].map((_, k) => `<i class="${k < i ? 'on' : 'gap'}"></i>`).join(''); $('pips').setAttribute('aria-label', `Line ${Math.min(i + 1, n)} of ${n}`);
+      $('rule').hidden = true; $('hint-btn').hidden = false; $('unfocus').hidden = !S.focus; updateBookmarkBtn(null); drawModeBar(); return;
+    }
     const id = c.src.id, ws = S.s[id], b = ws?.[0] ?? 0, steps = c.step === undefined ? 0 : SENT[id].x.steps.length, open = steps && isOpenBend(S, id);
     $('pname').textContent = c.title || { e: 'Everyday German', a: 'Answer them', o: 'Your own sentence' }[id[0]];
     $('pnote').textContent = `${c.mine ? 'You wrote this.' : c.level + '.'} ` + (steps && (open || answered && c.step === steps - 1 && stepsSeen(ws) === steps && ws[2] > NOW() - 5000 && c.step) ? `Sentence ${c.step + 1} of ${steps}.` : !ws ? 'New. Misses are free.' : answered ? nextTime(ws[1]) : strengthOf(ws) > 0 ? lastTime(ws[2]) : 'Now from memory.');
@@ -1283,7 +1294,7 @@ function triggerHint() {
 }
 $('hint-btn').onclick = triggerHint;
 const rackKey = c => c.src.t === 'w' ? 'words' : c.src.id;
-const drawRack = c => { if (c.blind) { $('rack').innerHTML = ''; return; } const own = c.src.t === 's' && cur?.card !== c ? hl(c.ev) : ''; $('rack').innerHTML = (racks[rackKey(c)] || []).filter(x => x !== own).map(x => `<div>${x}</div>`).join(''); };
+const drawRack = c => { if (c.blind || c.dlg) { $('rack').innerHTML = ''; return; } const own = c.src.t === 's' && cur?.card !== c ? hl(c.ev) : ''; $('rack').innerHTML = (racks[rackKey(c)] || []).filter(x => x !== own).map(x => `<div>${x}</div>`).join(''); };
 function drawDailyBar() {
   const bar = $('daily-bar');
   if (!bar) return;
@@ -1292,8 +1303,8 @@ function drawDailyBar() {
   if (!on) return;
   const dr = ensureDailyRun();
   const fi = frontierInfo(S);
-  const at = DAILY_STAGES.indexOf(dr.stage), steps = [['review', 'Review', dr.reviewDone, dr.reviewTarget], ['new', 'New', dr.newDone, dr.newTarget], ['talk', 'Sentences', dr.talkDone, dr.talkTarget], ['make', 'Your own', dr.makeDone, dr.makeTarget], ['story', 'Read', dr.storyDone ? 1 : 0, 1]];
-  const gateHtml = fi.blockedBy ? `<span class="daily-gate">Unlock ${fi.blockedBy.nextLevel} patterns: ${fi.blockedBy.known}/${fi.blockedBy.required} ${fi.blockedBy.prevLevel} words</span>` : '';
+  const at = DAILY_STAGES.indexOf(dr.stage), steps = [['review', 'Review', dr.reviewDone, dr.reviewTarget], ['new', 'New', dr.newDone, dr.newTarget], ['talk', 'Sentences', dr.talkDone, dr.talkTarget], ['speak', 'Speak', dr.speakDone, dr.speakTarget], ['story', 'Read', dr.readDone, dr.readTarget]];
+  const gateHtml = fi.blockedBy ? `<span class="daily-gate">Next pattern at ${fi.blockedBy.required} words: ${fi.blockedBy.known}</span>` : '';
   bar.innerHTML = `<div class="daily-steps" role="status">${steps.map(([st, label, n, of]) => {
     const i = DAILY_STAGES.indexOf(st), past = i < at || !of, now = i === at;
     return `<span class="dstep ${past ? 'done' : now ? 'now' : ''}" style="--p:${past ? 100 : now ? Math.round(Math.min(n, of) / of * 100) : 0}%"${now ? ` aria-label="${label}, ${Math.min(n, of)} of ${of}"` : ''}><i></i>${label}${now && of > 1 ? ` <b>${Math.min(n, of)}/${of}</b>` : ''}</span>`;
@@ -1301,9 +1312,9 @@ function drawDailyBar() {
 }
 
 let ckBannerDismissed = false;
-function drawCheckupBanner() {
+function drawCheckupBanner(c = null) {
   const b = $('ck-banner'); if (!b) return;
-  const due = !ckBannerDismissed && S.set.onboarded && !S.focus ? checkupDue(S, NOW()) : null;
+  const due = !ckBannerDismissed && S.set.onboarded && !S.focus && !c?.dlg ? checkupDue(S, NOW()) : null;
   b.hidden = !due;
   if (!due) return;
   b.innerHTML = `<span>${esc(due.label)}</span><button class="btn" type="button" id="ckb-go">${due.reason === 'exam' ? 'Take exam' : 'Run checkup'}</button><button class="plain" type="button" id="ckb-x">Later</button>`;
@@ -1374,25 +1385,23 @@ function reward(ok, xp, half) {
 const MADE = { perfect: ['Perfect', 'Nothing to change.'], good: ['Nearly there', 'They would understand you. This is smoother:'], fix: ['Good try', 'This is how it goes:'], english: ['In German', 'Here is how to say that:'] };
 function showMake(task, draft = '') {
   setPlayChrome(true); drawModeBar(); drawDailyBar();
-  const daily = S.mode === 'daily' && !S.focus, count = Object.values(S.own).filter(x => x.de).length;
+  const count = Object.values(S.own).filter(x => x.de).length;
   $('pname').textContent = 'Your own words'; $('pnote').textContent = `${task.level}. ${count ? `${count} sentence${count > 1 ? 's' : ''} of yours in review.` : 'What you write comes back as a card tomorrow.'}`;
   $('pips').innerHTML = ''; $('rack').innerHTML = '';
   $('rule').hidden = $('hint-btn').hidden = $('hint-box').hidden = true; updateBookmarkBtn(null);
   $('card').innerHTML = `<p class="ask"><span>Write it, or say it</span></p><h2 class="q en l">${esc(task.task)}</h2>
     <form class="make"><textarea id="mk-in" rows="2" maxlength="600" lang="de" aria-label="Your sentence in German" placeholder="auf Deutsch" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done">${esc(draft)}</textarea>
     <div class="row"><button class="btn" type="submit" id="mk-go">Check it</button>${canSpeakNow() ? `<button type="button" class="mic-btn small" id="mk-mic">${MIC_ICON}<span>Speak</span></button>` : ''}<span class="umls">${[...'äöüß'].map(x => `<button type="button" tabindex="-1" data-ch="${x}">${x}</button>`).join('')}</span></div></form>
-    <div class="row make-acts">${task.de ? '<button class="plain" type="button" id="mk-ex">Show me one</button>' : ''}<button class="plain" type="button" id="mk-other">Something else</button>${daily && canCloud && typeof TEXTERS !== 'undefined' ? '<button class="plain" type="button" id="mk-text">Text 3 turns instead</button>' : ''}${daily ? '<button class="plain" type="button" id="mk-skip">Skip</button>' : ''}</div>
+    <div class="row make-acts">${task.de ? '<button class="plain" type="button" id="mk-ex">Show me one</button>' : ''}<button class="plain" type="button" id="mk-other">Something else</button></div>
     <p class="model" id="mk-model" hidden></p><p class="fine">Checked by Google’s free Gemini. Google may read what is sent, so leave out private details.</p>
     <div class="back" aria-live="polite"></div>`;
   $('card').classList.remove('enter'); void $('card').offsetWidth; $('card').classList.add('enter'); $('card-shell').scrollTop = 0;
   const root = $('card'), box = $('mk-in'), go = $('mk-go'), back = root.querySelector('.back'), me = cur = { root, done: false, ok: false, timer: 0, making: true };
   const model = () => { const m = $('mk-model'); m.hidden = false; m.innerHTML = `<b lang="de">${esc(task.de)}</b> ${esc(task.en)}`; };
   const leave = () => { stopSpeechRec(); next(); };
-  const step1 = () => { if (daily) { const dr = ensureDailyRun(); dr.makeDone++; if (dr.makeDone >= dr.makeTarget) dr.stage = 'story'; } S.made[task.id] = NOW(); };
+  const step1 = () => { S.made[task.id] = NOW(); };
   if ($('mk-ex')) $('mk-ex').onclick = () => { model(); $('mk-ex').hidden = true; };
   $('mk-other').onclick = () => { S.made[task.id] = NOW(); save(); stopSpeechRec(); showMake(nextMake(S, [], 1)); };
-  if ($('mk-text')) $('mk-text').onclick = () => { stopSpeechRec(); showMiniTexting(); };
-  if ($('mk-skip')) $('mk-skip').onclick = () => { step1(); save(); leave(); };
   root.querySelector('.umls').onmousedown = e => e.preventDefault();
   root.querySelector('.umls').onclick = e => { const b = e.target.closest('[data-ch]'); if (b) { box.focus(); box.setRangeText(b.dataset.ch, box.selectionStart, box.selectionEnd, 'end'); } };
   box.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (me.done) me.next(); else root.querySelector('form').requestSubmit(); } };
@@ -1437,61 +1446,45 @@ function showMake(task, draft = '') {
   if (!TOUCH.matches) box.focus({ preventScroll: true });
 }
 
-/* Inline 3-turn no-ideas mini-texting swap inside Daily Run Write stage. */
-function showMiniTexting() {
-  const dr = ensureDailyRun();
-  const lv = LEVEL_ORDER[Math.min(4, Math.max(LEVEL_IDX[S.wordFloor] || 0, maxUnlockedLevelIdx(S)))];
-  const txLv = lv === 'A1' || lv === 'A2' ? 'easy' : lv === 'B1' ? 'normal' : 'native';
-  const person = any(TEXTERS), op = any(person.openers);
-  const hist = [{ me: false, text: op.de, en: op.en }];
-  let turns = 0, busy = false;
-  $('pname').textContent = `Text ${person.name}`; $('pnote').textContent = '3 turns · No reply ideas — real production.';
-  const draw = () => {
-    $('card').innerHTML = `<div class="mini-tx">
-      <p class="ask"><span>${esc(person.name)} (${esc(person.who)})</span><span>Turn ${Math.min(3, turns + 1)} of 3</span></p>
-      <div class="mini-tx-log">${hist.map(m => `<div class="bub${m.me ? ' me' : ''}"><b>${esc(m.text)}</b>${m.en ? `<span>${esc(m.en)}</span>` : ''}${m.fb ? `<i>${esc(m.fb)}</i>` : ''}</div>`).join('')}</div>
-      ${turns < 3
-        ? `<form class="mini-tx-form" id="mtx-form"><input id="mtx-in" lang="de" placeholder="Schreib auf Deutsch…" autocomplete="off" spellcheck="false" maxlength="300"><button class="btn" type="submit"${busy ? ' disabled' : ''}>${busy ? '…' : 'Send'}</button></form>
-           <div class="row"><button class="plain" type="button" id="mtx-back">Write prompt instead</button><button class="plain" type="button" id="mtx-skip">Skip</button></div>
-           <p class="fine">Sent to Google’s free Gemini. Leave out private details.</p>`
-        : `<div class="row"><button class="btn" type="button" id="mtx-done">Continue to Read</button></div>`}
-    </div>`;
-    const log = $('card').querySelector('.mini-tx-log'); if (log) log.scrollTop = log.scrollHeight;
-    if ($('mtx-back')) $('mtx-back').onclick = () => showMake(nextMake(S, dr.newWordIds, dr.makeDone));
-    if ($('mtx-skip')) $('mtx-skip').onclick = () => { dr.makeDone = dr.makeTarget; dr.stage = 'story'; save(); next(); };
-    if ($('mtx-done')) $('mtx-done').onclick = () => {
-      dr.makeDone = dr.makeTarget; dr.stage = 'story'; addStrandMinutes(S, devId, 'o', 3); reward(true, 45, 4); save(); hud(); next();
-    };
-    const form = $('mtx-form');
-    if (form) {
-      const inp = $('mtx-in'); inp?.focus({ preventScroll: true });
-      form.onsubmit = async e => {
-        e.preventDefault(); const said = inp.value.trim(); if (!said || busy) return;
-        busy = true; hist.push({ me: true, text: said }); draw();
-        try {
-          const res = await fetch('/api/texting', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ person: person.id, level: txLv, history: hist.map(m => ({ me: m.me, text: m.text })) }), signal: AbortSignal.timeout(45000) });
-          const out = await res.json().catch(() => null);
-          if (!res.ok || !out?.texts?.length) throw new Error(out?.error || 'failed');
-          const last = hist[hist.length - 1];
-          last.fb = out.feedback?.verdict === 'perfect' ? '✓ Perfect!' : (out.feedback?.better ? `Better: ${out.feedback.better}` : '');
-          for (const t of out.texts.slice(0, 2)) hist.push({ me: false, text: t.de, en: t.en });
-          turns++;
-        } catch {
-          hist.pop();
-          toast('Could not reach the AI — try Send again or switch to Write prompt.');
-        }
-        busy = false; draw();
-      };
-    }
-  };
-  cur = { root: $('card'), done: false, ok: false, timer: 0, making: true };
-  draw();
+/* ================= Speaking: you play one side of a conversation ================= */
+let talk = null, talkHad = []; // the conversation you are in: { key, steps, i, right, all, cues }
+function dialogCardNow() {
+  const dr = S.mode === 'daily' && !S.focus ? ensureDailyRun() : null;
+  if (!talk) {
+    const key = nextDialog(S, dr ? dr.dialogs : talkHad, NOW()); if (!key) { talkHad = []; return null; }
+    const steps = dialogSteps(S, key, dr ? Math.max(4, dr.speakTarget - dr.speakDone) : 99);
+    talk = { key, steps, i: 0, right: 0, all: 0, cues: steps.some(s => s.how === 'cue') };
+  }
+  const s = talk.steps[talk.i]; return scard(talk.key, { step: s.turn, mode: s.how });
+}
+function dialogAnswered(c, ok) {
+  const s = talk.steps[talk.i], dr = S.mode === 'daily' && !S.focus ? ensureDailyRun() : null;
+  if (s.how === 'cue' || !talk.cues) { talk.all++; if (ok) talk.right++; }
+  if (!ok && !s.again) talk.steps.splice(talk.i + 1, 0, { turn: s.turn, how: 'echo', again: true }); // hear it once more and say it after them
+  talk.i++; if (dr) dr.speakDone++;
+  if (talk.i < talk.steps.length) return;
+  const t = talk, known = !!S.s[t.key]; talk = null; talkHad.push(t.key); if (dr) dr.dialogs.push(t.key);
+  addStrandMinutes(S, devId, known ? 'f' : 'o', Math.max(1, t.steps.length * .3));
+  const share = finishDialog(S, t.key, t.right, t.all, { now: NOW(), recall: t.cues });
+  if (dr && dr.speakDone >= dr.speakTarget) dr.stage = 'story';
+  panels.push(() => dialogPanel(t, share));
+}
+/* The whole conversation once more, to hear in one go */
+function dialogPanel(t, share) {
+  const x = SENT[t.key].x; if (share >= .5) sfx.win();
+  $('pname').textContent = x.title; $('pnote').textContent = nextTime(S.s[t.key][1]);
+  panel(`<h2>${share >= .9 ? 'You held the whole conversation' : 'That was the whole conversation'}</h2><p>${t.right} of ${t.all} lines right. Here it is in one piece. Tap a line to hear it.</p>
+    <div class="dlg-log all">${x.lines.map((l, i) => `<button type="button" class="bub${l.me ? ' me' : ''}" data-i="${i}"><b lang="de">${esc(l.de)}</b><span>${esc(l.en)}</span></button>`).join('')}</div>
+    <div class="row"><button class="btn alt" type="button" id="dlg-play">Play it all</button></div>`);
+  const bubs = [...$('card').querySelectorAll('.dlg-log .bub')], as = l => l.me ? null : castVoice(x.sex, deVoices(), voice);
+  bubs.forEach(b => b.onclick = () => { stopStoryAudio(); const l = x.lines[b.dataset.i]; speak(l.de, true, null, voice ? as(l) : null); });
+  $('dlg-play').onclick = () => playLines(x.lines.map(l => [l.de]), .95, i => bubs.forEach((b, k) => b.classList.toggle('speaking', k === i)), i => as(x.lines[i]));
 }
 
 /* What a book needs from the app. The save is asked for each time: a sync can replace it while you read. */
 const bookUi = more => ({
   S: () => S, save, speak: text => speak(text, true), play: playLines, stop: stopStoryAudio, ask: askTutor,
-  gain: xp => { S.xp += xp; recordDevXp(xp); hud(); }, reward: ok => { reward(ok, ok ? 10 : 2, 1); save(); hud(); (ok ? sfx.ok : sfx.no)(); }, win: () => sfx.win(), ...more,
+  gain: xp => { S.xp += xp; recordDevXp(xp); hud(); }, reward: ok => { reward(ok, ok ? 10 : 2, 1); save(); hud(); (ok ? sfx.ok : sfx.no)(); }, win: () => sfx.win(), heard: mins => { addStrandMinutes(S, devId, 'i', mins); save(); }, ...more,
 });
 /* The reading part of the daily run with a real book: one page, or as many as you like */
 const todays = dr => S.daily?.day === dr.day ? S.daily : dr; // a sync replaces the save, and the run in it, while you read
@@ -1504,18 +1497,19 @@ function showDailyBook(dr) {
   cur = { root: $('card'), done: false, ok: false, timer: 0, reading: true };
   const open = id => showBook($('card').firstElementChild, id, bookUi({
     open, back: () => {}, other: () => { S.set.dailyBook = false; save(); showDailyStory(dr); },
-    done: () => { dr = todays(dr); dr.storyDone = true; dr.stage = 'done'; dr.book = id; dr.xp += 10; addStrandMinutes(S, devId, 'i', 4); save(); hud(); drawDailyBar(); showDailyResults(dr); },
+    done: () => { dr = todays(dr); dr.storyDone = true; dr.stage = 'done'; dr.book = id; dr.readDone = Math.max(dr.readDone, dr.readTarget); dr.xp += 10; addStrandMinutes(S, devId, 'i', 4); save(); hud(); drawDailyBar(); showDailyResults(dr); },
   }));
   open(nextBook(S).id);
 }
 function showDailyStory(dr) {
   if (S.set.dailyBook) return showDailyBook(dr);
-  const story = STORIES.find(s => s.id === dr.storyId) || STORIES[0];
+  const story = storyById(dr.storyId);
+  if (!story) return showNoStory(dr);
   setPlayChrome(true);
   drawModeBar();
   drawDailyBar();
   $('pname').textContent = `Daily story · ${story.title}`;
-  $('pnote').textContent = `${story.level}. Read or listen, tap any word for meaning, then answer the quick check.`;
+  $('pnote').textContent = `${story.level}. ${story.ai ? 'Written for you by AI. ' : ''}Listen first, then read. Tap any word for its meaning. Those words come up next.`;
   $('pips').innerHTML = '';
   $('rule').hidden = true; $('hint-btn').hidden = true; $('hint-box').hidden = true; $('rack').innerHTML = '';
   updateBookmarkBtn(null);
@@ -1523,20 +1517,23 @@ function showDailyStory(dr) {
   const dQuiz = {}, dOrder = story.quiz.map(q => shuffle(q.opts));
   const dsTapped = new Set();
   const microCT = makeCTest(story.sentences.map(s => s.de).join(' '), { gaps: 5, skipNames: Object.keys(story.cast || {}) });
+  const veil = canListenNow() && !S.stories[story.id]?.done; // a story you have never met is heard before it is read
   let showEn = false, microDone = microCT.gaps.length === 0, quizFolded = false;
   const finishStory = (skipped = false) => {
-    stopStoryAudio(); dr = todays(dr);
+    let did = null; stopStoryAudio(); dr = todays(dr); if (!dr.read.includes(story.id)) dr.read.push(story.id);
     const sc = Object.values(dQuiz).filter(x => x.ok).length;
     if (!skipped) {
       const prev = S.stories[story.id];
       const prevScore = prev?.done ? prev.score : 0;
       const gain = Math.max(0, sc - prevScore) * 20;
-      S.stories[story.id] = { done: true, score: Math.max(sc, prevScore) };
+      S.stories[story.id] = { done: true, score: Math.max(sc, prevScore), at: NOW() };
       if (gain > 0) { S.xp += gain; dr.xp += gain; recordDevXp(gain); }
-      dr.storyScore = sc;
+      dr.storyScore = sc; dr.readDone += storyWords(story); did = readStory(S, story, dsTapped, NOW());
       addStrandMinutes(S, devId, 'i', Math.max(2, story.minutes || 2));
     }
     dr.storyDone = true;
+    const more = !skipped && dr.readDone < dr.readTarget && storyById(pickDailyStoryId(dr.read));
+    if (more) { dr.storyId = more.id; save(); hud(); drawDailyBar(); return showReadMore(dr, story, more, did); }
     dr.stage = 'done';
     save(); hud(); drawDailyBar();
     showDailyResults(dr);
@@ -1545,13 +1542,8 @@ function showDailyStory(dr) {
     if (Object.keys(dQuiz).length === story.quiz.length && microDone && !$('ds-finish')) {
       const wrap = document.createElement('div');
       wrap.className = 'row'; wrap.style.marginTop = '12px';
-      wrap.innerHTML = `${dsTapped.size ? `<button type="button" class="btn alt" id="ds-boost">Prioritise ${dsTapped.size} tapped word${dsTapped.size > 1 ? 's' : ''}</button>` : ''}<button type="button" class="btn" id="ds-finish">Finish daily run</button>`;
+      wrap.innerHTML = '<button type="button" class="btn" id="ds-finish">Done with this story</button>';
       $('card').querySelector('.story-quiz').appendChild(wrap);
-      if ($('ds-boost')) $('ds-boost').onclick = () => {
-        const t = NOW();
-        for (const wid of dsTapped) { const old = S.w[wid]; S.w[wid] = old ? Object.assign([...old], { 1: t }) : [0, t, t, 0, 0, 0]; }
-        save(); $('ds-boost').textContent = 'Added to review!'; $('ds-boost').disabled = true;
-      };
       $('ds-finish').onclick = () => finishStory(false);
       wrap.scrollIntoView({ block: 'nearest' });
     }
@@ -1570,10 +1562,12 @@ function showDailyStory(dr) {
       <button type="button" class="btn alt" id="ds-slow">Slowly</button>
       <button type="button" class="btn alt" id="ds-stop" hidden>Stop</button>
       <button type="button" class="pill" id="ds-en">Show English</button>
-      <button type="button" class="plain" id="ds-book" style="margin-left:auto">Read ${esc(nextBook(S).who)} instead</button>
+      ${canCloud ? '<button type="button" class="plain" id="ds-mine" style="margin-left:auto">A new one with my words</button>' : ''}
+      <button type="button" class="plain" id="ds-book"${canCloud ? '' : ' style="margin-left:auto"'}>Read ${esc(nextBook(S).who)} instead</button>
       <button type="button" class="plain" id="ds-skip">Skip story</button>
     </div>
-    <div class="story-body box" id="ds-body" data-seg="story">${story.sentences.map((st, i) => `<div class="sent" data-s="${i}"><div class="sent-top">${whoHtml(story, i)}<div class="sent-de" lang="de">${st.de.replace(WORD_RE, m => `<span class="sw" data-sw="${esc(m)}">${m}</span>`)}</div><div class="sent-acts"><button type="button" class="ico-btn" data-say="${i}">Hear</button></div></div><div class="sent-en" data-en="${i}" hidden>${enLine(story, i)}</div></div>`).join('')}<button type="button" class="btn to-quiz" id="ds-to-quiz" data-go="quiz">Answer closed-book questions</button></div>
+    ${veil ? '<div class="row veil-row" data-seg="story" id="ds-veil"><button type="button" class="btn" id="ds-listen">Listen first</button><button type="button" class="plain" id="ds-show">Show the text</button></div>' : ''}
+    <div class="story-body box${veil ? ' veiled' : ''}" id="ds-body" data-seg="story">${story.sentences.map((st, i) => `<div class="sent" data-s="${i}"><div class="sent-top">${whoHtml(story, i)}<div class="sent-de" lang="de">${st.de.replace(WORD_RE, m => `<span class="sw" data-sw="${esc(m)}">${m}</span>`)}</div><div class="sent-acts"><button type="button" class="ico-btn" data-say="${i}">Hear</button></div></div><div class="sent-en" data-en="${i}" hidden>${enLine(story, i)}</div></div>`).join('')}<button type="button" class="btn to-quiz" id="ds-to-quiz" data-go="quiz">Answer closed-book questions</button></div>
     <div id="ds-pop" class="word-pop" hidden></div>
     <div class="story-quiz box" data-seg="quiz"><div class="ds-fold"><h3>Quick check</h3><button type="button" class="plain" id="ds-peek">${quizFolded ? 'Peek at the story' : 'Hide story while answering'}</button></div>${story.quiz.map((q, qi) => `<div class="sq" data-qi="${qi}"><b>${qi + 1}. ${esc(q.q)}</b><div class="sq-opts">${dOrder[qi].map(o => `<button type="button" data-qo="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="sq-why" hidden></div></div>`).join('')}${microHtml}</div>
   </div>`;
@@ -1588,7 +1582,7 @@ function showDailyStory(dr) {
     let i = 0;
     const stepSent = () => {
       if (readAudio !== token || viewNow !== 'play') return;
-      if (i >= story.sentences.length) { readAudio = null; if ($('ds-stop')) $('ds-stop').hidden = true; document.querySelectorAll('#ds-body .sent.speaking').forEach(el => el.classList.remove('speaking')); return; }
+      if (i >= story.sentences.length) { readAudio = null; unveil(); if ($('ds-stop')) $('ds-stop').hidden = true; document.querySelectorAll('#ds-body .sent.speaking').forEach(el => el.classList.remove('speaking')); return; }
       document.querySelectorAll('#ds-body .sent.speaking').forEach(el => el.classList.remove('speaking'));
       const row = document.querySelector(`#ds-body .sent[data-s="${i}"]`);
       if (row) { row.classList.add('speaking'); if (app.matches) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
@@ -1601,6 +1595,9 @@ function showDailyStory(dr) {
     };
     stepSent();
   };
+  const unveil = () => { $('ds-body')?.classList.remove('veiled'); $('ds-veil')?.remove(); };
+  if ($('ds-listen')) $('ds-listen').onclick = () => playDailyAudio(0.92);
+  if ($('ds-show')) $('ds-show').onclick = unveil;
   $('ds-play').onclick = () => playDailyAudio(0.92);
   $('ds-slow').onclick = () => playDailyAudio(0.65);
   $('ds-stop').onclick = () => { stopStoryAudio(); if ($('ds-stop')) $('ds-stop').hidden = true; };
@@ -1611,6 +1608,7 @@ function showDailyStory(dr) {
     $('ds-body').querySelectorAll('[data-en]').forEach(el => el.hidden = !showEn);
   };
   $('ds-skip').onclick = () => finishStory(true);
+  if ($('ds-mine')) $('ds-mine').onclick = () => { stopStoryAudio(); orderStory(todays(dr), $('ds-mine')); };
   $('ds-book').onclick = () => { stopStoryAudio(); S.set.dailyBook = true; save(); showDailyBook(dr); };
   $('ds-body').onclick = e => {
     const sy = e.target.closest('[data-say]');
@@ -1664,17 +1662,53 @@ function showDailyStory(dr) {
   });
 }
 
+/* Ask for a new story made of the words you are learning. Only the level and the words are sent. */
+async function orderStory(dr, btn) {
+  if (btn.disabled) return; const label = btn.textContent; btn.disabled = true; btn.textContent = 'Writing it…';
+  const o = storyOrder(S, NOW()), me = cur, plain = w => ({ de: withArt(w), en: w.en });
+  const { out, fail } = await askTutor({ job: 'story', level: o.level, due: o.due.map(plain), fresh: o.fresh.map(plain), titles: aiStories.map(s => s.title).slice(0, 5) });
+  const story = out && storyFromAI(out, o.level, NOW());
+  if (cur !== me) return;
+  if (!story) { btn.disabled = false; btn.textContent = label; return toast(fail || TUTOR_FAIL.failed); }
+  aiStories = [story, ...aiStories].slice(0, 8); try { localStorage.setItem(AI_KEY, JSON.stringify(aiStories)); } catch { }
+  dr = todays(dr); dr.storyId = story.id; save(); showDailyStory(dr);
+}
+function readPanel(title, html, dr) {
+  setPlayChrome(true); drawModeBar(); drawDailyBar();
+  $('pname').textContent = 'Reading'; $('pnote').textContent = `${Math.min(dr.readDone, dr.readTarget)} of ${dr.readTarget} words today`;
+  $('pips').innerHTML = ''; $('rule').hidden = $('hint-btn').hidden = $('hint-box').hidden = true; $('rack').innerHTML = ''; updateBookmarkBtn(null);
+  $('card').innerHTML = `<div class="win"><h2>${title}</h2>${html}</div>`;
+  cur = { root: $('card'), done: true, ok: true, timer: 0, reading: true, next: () => $('card').querySelector('.btn')?.click() };
+}
+const stopReading = dr => { dr = todays(dr); dr.stage = 'done'; save(); hud(); showDailyResults(dr); };
+function showReadMore(dr, story, more, did) {
+  const coming = (did?.coming || []).map(id => WORD[id]);
+  readPanel(`“${esc(story.title)}” is done`, `<p>${did?.refreshed ? `${did.refreshed} words you know were refreshed. ` : ''}${coming.length ? 'The words you looked up come up next:' : ''}</p>
+    ${coming.length ? `<div class="exs">${coming.map(w => `<span><b lang="de">${esc(withArt(w))}</b> = ${esc(w.en)}</span>`).join('')}</div>` : ''}
+    <p>Reading is a quarter of the way to good German. You know about ${Math.round(coverage(S, more) * 100)}% of the words in the next one.</p>
+    <div class="row"><button class="btn" type="button" id="rm-go">Read “${esc(more.title)}” (${more.level})</button><button class="btn alt" type="button" id="rm-stop">That’s enough for today</button></div>`, dr);
+  $('rm-go').onclick = () => showDailyStory(todays(dr)); $('rm-stop').onclick = () => stopReading(dr);
+}
+/* Every story has been read, some of them only days ago */
+function showNoStory(dr) {
+  const old = [...STORIES].filter(s => LEVEL_IDX[s.level] >= (LEVEL_IDX[S.wordFloor] || 0)).sort((a, b) => (S.stories[a.id]?.at || 0) - (S.stories[b.id]?.at || 0))[0];
+  readPanel('You have read every story', `<p>What would you like to read today?</p><div class="row">${canCloud ? '<button class="btn" type="button" id="ns-mine">A new one with my words</button>' : ''}<button class="btn alt" type="button" id="ns-book">A page of ${esc(nextBook(S).who)}</button>${old ? `<button class="btn alt" type="button" id="ns-old">“${esc(old.title)}” again</button>` : ''}</div>${canCloud ? '<p class="fine">Written by Google’s free Gemini from your level and a few of your words. Nothing else is sent.</p>' : ''}<button class="plain" type="button" id="ns-stop">Not today</button>`, dr);
+  if ($('ns-mine')) $('ns-mine').onclick = () => orderStory(todays(dr), $('ns-mine'));
+  $('ns-book').onclick = () => showDailyBook(todays(dr)); $('ns-stop').onclick = () => stopReading(dr);
+  if ($('ns-old')) $('ns-old').onclick = () => { dr = todays(dr); dr.storyId = old.id; save(); showDailyStory(dr); };
+}
+
 function showDailyResults(dr) {
   setPlayChrome(true);
   drawModeBar();
   drawDailyBar();
   sfx.win();
-  const story = STORIES.find(s => s.id === dr.storyId);
+  const reads = dr.read.map(storyById).filter(s => s && S.stories[s.id]?.done), spoke = dr.dialogs.map(k => SENT[k]?.x).filter(Boolean), native = NATIVE_AUDIO_LINKS.filter(x => LEVEL_IDX[x.level] <= Math.max(LEVEL_IDX[S.wordFloor] || 0, maxUnlockedLevelIdx(S))).at(-1) || NATIVE_AUDIO_LINKS[0];
   const acc = dr.n ? Math.round(dr.ok / dr.n * 100) : 100;
   const newW = (dr.newWordIds || []).map(id => WORD[id]).filter(Boolean);
   const month = knownInAMonth(S), dayEnd = new Date(); dayEnd.setHours(47, 59, 59);
-  const tomorrow = [...Object.values(S.w).map(w => w[1]), ...Object.values(S.p).filter(p => p.c).map(p => p.due), ...Object.values(S.s).map(x => x[1])].filter(t => t <= +dayEnd).length;
-  const crackedP = (dr.crackedIds || []).map(id => PAT[id]).filter(Boolean), today0 = new Date().setHours(0, 0, 0, 0), wrote = Object.values(S.own).filter(x => x.de && x.at >= today0);
+  const tomorrow = [...Object.values(S.w).map(w => w[1]), ...Object.values(S.p).filter(p => p.c).map(p => p.due), ...Object.keys(S.s).filter(k => k[0] !== 'd').map(k => S.s[k][1])].filter(t => t <= +dayEnd).length;
+  const crackedP = (dr.crackedIds || []).map(id => PAT[id]).filter(Boolean);
   $('pname').textContent = 'Daily run complete';
   $('pnote').textContent = `${streakDays()} day streak · ${S.days[dayKey()] || 0} answers today`;
   $('pips').innerHTML = '';
@@ -1691,12 +1725,16 @@ function showDailyResults(dr) {
     </div>
     <p>${tomorrow ? `Tomorrow ${tomorrow} card${tomorrow === 1 ? '' : 's'} will be ready to review.` : 'Nothing is due tomorrow, so it will be all new ground.'}</p>
     ${newW.length ? `<p>New words met today (tap to hear):</p><div class="exs">${newW.map(w => `<button type="button" data-drsay="${esc(withArt(w))}">${esc(withArt(w))} = ${esc(w.en)}</button>`).join('')}</div>` : ''}
-    ${wrote.length ? `<p>Sentences you wrote today:</p><div class="exs">${wrote.map(x => `<button type="button" data-drsay="${esc(x.de)}">${esc(x.de)}</button>`).join('')}</div>` : ''}
+    ${spoke.length ? `<p>Conversations: ${spoke.map(x => `<b lang="de">${esc(x.title)}</b>`).join(', ')}</p>` : ''}
     ${crackedP.length ? `<p>Patterns cracked: ${crackedP.map(p => `<b>${esc(p.title)}</b>`).join(', ')}</p>` : ''}
-    ${dr.book ? `<p>You read a page of <b lang="de">${esc(BOOK[dr.book].title)}</b> (${esc(BOOK[dr.book].by)}).</p>` : story && S.stories[story.id]?.done ? `<p>Story read: <b>${esc(story.title)}</b> (${story.level})</p>` : ''}
+    ${dr.book ? `<p>You read a page of <b lang="de">${esc(BOOK[dr.book].title)}</b> (${esc(BOOK[dr.book].by)}).</p>` : reads.length ? `<p>Read: ${reads.map(s => `<b>${esc(s.title)}</b> (${s.level})`).join(', ')}</p>` : ''}
     <div class="finisher-box">
       <div><b>1-minute Fluency Finisher</b><small>Zero new words — turn what you know into speed.</small></div>
-      <div class="row"><button class="btn" id="dr-known-blitz" type="button">Known-Reflex Blitz (60s)</button><button class="btn alt" id="dr-retell" type="button">Quick Retell (60s → 40s)</button></div>
+      <div class="row"><button class="btn" id="dr-known-blitz" type="button">Known-Reflex Blitz (60s)</button><button class="btn alt" id="dr-speak" type="button">Another conversation</button></div>
+    </div>
+    <div class="finisher-box">
+      <div><b>Now hear real Germans</b><small><a href="${esc(native.url)}" target="_blank" rel="noopener">${esc(native.name)}</a>. ${esc(native.note)} Most voices here are a computer’s, so this part matters.</small></div>
+      <div class="row">${[10, 20].map(n => `<button class="btn alt" data-heard="${n}" type="button">I listened ${n} min</button>`).join('')}</div>
     </div>
     <div class="row">
       <button class="btn" id="dr-mix" type="button">Keep playing (Mix)</button>
@@ -1711,24 +1749,8 @@ function showDailyResults(dr) {
     location.hash = 'blitz';
     setTimeout(() => { const dk = DECKS.find(d => d.id === 'known'); if (dk && viewNow === 'blitz') startRun(dk); }, 40);
   };
-  $('dr-retell').onclick = () => {
-    const srcTitle = dr.book ? BOOK[dr.book].title : story ? story.title : 'Today’s story';
-    const srcLv = dr.book ? BOOK[dr.book].lv : story ? story.level : S.wordFloor;
-    activeFluency = mountFluencySprint($('card'), {
-      preset: 'retell', title: `Retell: ${srcTitle}`, level: srcLv,
-      prompt: 'Retell what you just read in your own words — first in 60s, then faster in 40s.',
-      askTutor: canCloud ? askTutor : null,
-      onSaveOwn: (de, en) => { keepOwn(S, de, en, NOW()); save(); toast('Saved to review!'); },
-      onFinish: ({ bestWpm, totalMins }) => {
-        S.fluency.runs = (S.fluency.runs || 0) + 1;
-        S.fluency.bestWpm = Math.max(S.fluency.bestWpm || 0, bestWpm);
-        S.fluency.lastAt = NOW();
-        addStrandMinutes(S, devId, 'f', totalMins);
-        reward(true, 30, 2); save(); hud();
-      },
-      onClose: () => { activeFluency = null; showDailyResults(dr); },
-    });
-  };
+  $('dr-speak').onclick = () => { S.mode = 'speak'; S.focus = ''; talk = null; save(); next(); };
+  $('card').querySelectorAll('[data-heard]').forEach(b => b.onclick = () => { addStrandMinutes(S, devId, 'i', +b.dataset.heard); save(); b.disabled = true; b.textContent = 'Logged'; });
   $('dr-again').onclick = () => { ensureDailyRun(true); save(); next(); };
   cur = { root: $('card'), done: true, ok: true, next: () => { S.mode = 'mix'; save(); next(); }, timer: 0 };
 }
@@ -1743,24 +1765,30 @@ function next() {
   setPlayChrome(true);
   if (S.mode === 'daily' && !S.focus) {
     const dr = ensureDailyRun();
-    if ((dr.stage === 'make' || dr.stage === 'story') && queue.length && drained++ < 10) queue[0].at = 0; // first the cards that are still waiting to be asked again
-    else if (dr.stage === 'make') { queue = []; return showMake(nextMake(S, dr.newWordIds, dr.makeDone)); }
+    if ((dr.stage === 'speak' || dr.stage === 'story') && !talk && queue.length && drained++ < 10) queue[0].at = 0; // first the cards that are still waiting to be asked again
+    else if (dr.stage === 'speak') { queue = []; const c = dialogCardNow(); if (c) return showCard(c); dr.stage = 'story'; drained = 0; return showDailyStory(dr); }
     else if (dr.stage === 'story') { queue = []; drained = 0; return showDailyStory(dr); }
     if (dr.stage === 'done') return showDailyResults(dr);
   }
   if (S.mode === 'write' && !S.focus) return showMake(nextMake(S, [], 1));
+  if (S.mode === 'speak' && !S.focus) { const c = dialogCardNow() || dialogCardNow(); if (c) return showCard(c); }
+  talk = null; // you went somewhere else in the middle of a conversation
+  showCard(pick());
+}
+function showCard(c) {
   if (scrollY) scrollTo(0, 0);
   $('card-shell').scrollTop = 0;
-  step++; const c = pick(); recent = [c.key, ...recent].slice(0, 10);
-  meta(c); drawDailyBar(); drawCheckupBanner(); drawRack(c);
+  step++; recent = [c.key, ...recent].slice(0, 10);
+  meta(c); drawDailyBar(); drawCheckupBanner(c); drawRack(c);
   const me = show($('card'), c, (ok, me) => answered(c, ok, me)); me.next = next;
+  if (c.dlg) $('card-shell').scrollTop = $('card-shell').scrollHeight; // a conversation is read from the bottom
 }
 function answered(c, ok, me) {
   const pat = c.src.t === 'p', s = pat ? pst(c.src.id) : null, free = pat ? s.n < 2 && !s.c : c.src.t === 's' ? !S.s[c.src.id] : !S.w[c.src.id], before = level(S.xp), k = dayKey(), first = !S.days[k];
   if (ok) { S.combo++; S.best = Math.max(S.best, S.combo); sfx.ok(S.combo - 1); } else { if (!free) S.combo = 0; sfx.no(); }
   const { isNewWord, cracked, xp: xpGain, finished } = learnFrom(c, ok, me, mult());
   if (c.cold) recordSingleProbe(S, { ok, pred: c.pred ?? .85 }, NOW());
-  if (S.ans % 2 === 0) addStrandMinutes(S, devId, 'l', .5);
+  if (S.ans % 2 === 0 && !c.dlg) addStrandMinutes(S, devId, 'l', .5);
   round.n++; if (ok) round.ok++; round.xp += xpGain;
   if (S.ans >= 8 && !$('legend').hidden) { S.set.onboarded = true; $('legend').hidden = true; }
   if (pat && !s.c && s.n === 24) panels.push(() => rulePanel(PAT[c.src.id], false));
@@ -1780,13 +1808,15 @@ function answered(c, ok, me) {
       if (dr.newDone >= dr.newTarget) dr.stage = 'talk';
     } else if (dr.stage === 'talk' && c.src.t === 's') {
       dr.talkDone++;
-      if (dr.talkDone >= dr.talkTarget && !openBend(S)) dr.stage = 'make'; // never stop in the middle of a family
+      if (dr.talkDone >= dr.talkTarget && !openBend(S)) dr.stage = 'speak'; // never stop in the middle of a family
     }
   }
+  if (c.dlg && talk) dialogAnswered(c, ok);
 
   const src = c.src, qid = src.t === 's' ? c.key : src.id, later = (gap, make) => queue.push({ at: step + gap + rnd(3), id: qid, make });
   queue = queue.filter(q => q.id !== qid);
-  if (src.t === 's') {
+  if (c.dlg) ; // a conversation has its own order
+  else if (src.t === 's') {
     if (!ok) later(3, () => scard(src.id, { step: c.step ?? -1, mode: c.kind === 'pick' && src.id[0] !== 'b' ? c.mode : '' }) || pickNext('talk'));
     else if (src.id[0] !== 'b' && !(strengthOf(S.s[src.id]) > 0)) later(4, () => scard(src.id) || pickNext('talk')); // you spotted it, now say it yourself
   } else if (src.t === 'w') {
@@ -2103,7 +2133,7 @@ const worldFill = id => { const l = PATTERNS.filter(p => p.world === id); return
 let patLv = 'All', patSt = 'All';
 function drawPatterns() {
   const n = PATTERNS.filter(p => S.p[p.id]?.c).length, fi = frontierInfo(S), f = S.focus[0] === 'p' ? S.focus.slice(2) : fi.id;
-  const gateMsg = fi.blockedBy ? ` ${fi.blockedBy.nextLevel} opens when you know ${fi.blockedBy.required} ${fi.blockedBy.prevLevel} words. You know ${fi.blockedBy.known}.` : '';
+  const gateMsg = fi.blockedBy ? ` The next one opens at ${fi.blockedBy.required} words. You know ${fi.blockedBy.known}.` : '';
   $('pat-sum').textContent = `${n} of ${PATTERNS.length} cracked.${gateMsg || ' Every one you crack puts more colour in its landscape.'}`;
   $('pat-levels').innerHTML = ['All', 'A1', 'A2', 'B1', 'B2', 'C1'].map(l => `<button type="button" class="pill ${patLv === l ? 'on' : ''}" data-plv="${l}">${l}</button>`).join('');
   $('pat-status').innerHTML = ['All', 'Due', 'Cracked', 'In Progress', 'New'].map(l => `<button type="button" class="pill ${patSt === l ? 'on' : ''}" data-pst="${l}">${l === 'In Progress' ? 'In progress' : l}</button>`).join('');
@@ -2160,7 +2190,8 @@ $('pat-list').onclick = e => {
 let readLv = 'All', openStoryId = null, openBookId = '', readAudio = null, readShadow = false, shadowTimer = 0;
 const storyQuizState = {}, storyQuizOrder = {}, storyPeeked = {}, storyUnblurred = {};
 const STORY_PRINT = { cafe: 'altstadt', wohnung: 'berlin', muenchen: 'alpen', bahnhof: 'viadukt', handy: 'altstadt', 'berlin-wg': 'berlin', arzt: 'schwarzwald', see: 'alpen', verspaetung: 'viadukt', vorstellung: 'berlin', geburtstag: 'nordsee', 'warum-deutsch': 'altstadt', homeoffice: 'schwarzwald', nachrichten: 'nordsee', komposita: 'viadukt', gemuetlichkeit: 'schwarzwald',
-  baeckerei: 'schwarzwald', schirm: 'berlin', momo: 'nordsee', nachbar: 'altstadt', sonntag: 'viadukt', krimi: 'nordsee', flohmarkt: 'berlin', geige: 'altstadt', nebel: 'alpen', schalter: 'schwarzwald', nachtzug: 'viadukt', rezept: 'nordsee' };
+  baeckerei: 'schwarzwald', schirm: 'berlin', momo: 'nordsee', nachbar: 'altstadt', sonntag: 'viadukt', krimi: 'nordsee', flohmarkt: 'berlin', geige: 'altstadt', nebel: 'alpen', schalter: 'schwarzwald', nachtzug: 'viadukt', rezept: 'nordsee',
+  koffer: 'altstadt', umzug: 'berlin', abendessen: 'schwarzwald', paket: 'altstadt', arbeitstag: 'berlin', fahrrad: 'berlin', schreibtisch: 'berlin', hecke: 'schwarzwald', pfand: 'altstadt', radio: 'nordsee', buergermeister: 'schwarzwald', stimme: 'viadukt', wolf: 'alpen', gehalt: 'viadukt', zeitkapsel: 'alpen', bescheinigung: 'altstadt', dolmetscherin: 'nordsee', sprachverfall: 'viadukt' };
 /* Stories that share a landscape each get another edition of it */
 const storyPrint = id => { const land = STORY_PRINT[id] || 'alpen', same = STORIES.filter(s => (STORY_PRINT[s.id] || 'alpen') === land); return printById(land) + Math.max(0, same.findIndex(s => s.id === id)) % 3 * PRINTS.length; };
 const lens = { g: true, v: false, c: false, k: false, en: false, blur: false };
@@ -2175,7 +2206,7 @@ function stopStoryAudio() {
   document.querySelectorAll('.bk-stop').forEach(el => { el.hidden = true; });
 }
 /* Reads lines aloud, each one in breaths. onLine hears which line is next, and null at the end. */
-function playLines(lines, rate, onLine) {
+function playLines(lines, rate, onLine, voiceOf = null) {
   if (!voice) return toast('No German voice is installed on this device.');
   stopStoryAudio();
   const token = readAudio = {}, bits = lines.flatMap((l, i) => l.map((text, k) => ({ text, i, first: !k })));
@@ -2184,7 +2215,7 @@ function playLines(lines, rate, onLine) {
     const bit = bits.shift(); if (!bit) { readAudio = null; return onLine(null); }
     if (bit.first) onLine(bit.i);
     const u = new SpeechSynthesisUtterance(bit.text);
-    u.voice = voice; u.lang = voice.lang; u.rate = rate; u.volume = S.set.vol > 0 ? S.set.vol / 100 : 0.4;
+    const as = voiceOf?.(bit.i); u.voice = as?.voice || voice; u.lang = u.voice.lang; u.pitch = as?.pitch ?? 1; u.rate = rate; u.volume = S.set.vol > 0 ? S.set.vol / 100 : 0.4;
     u.onend = step; u.onerror = () => { if (readAudio === token) { readAudio = null; onLine(null); } };
     speechSynthesis.speak(u);
   };
@@ -2289,7 +2320,7 @@ const showWho = (story, i) => !i || Object.keys(story.cast).length > 1;
 const whoHtml = (story, i) => `<div class="who" lang="de">${showWho(story, i) ? esc(story.sentences[i].by) + ':' : ''}</div>`;
 const enLine = (story, i) => (showWho(story, i) ? `<b>${esc(story.cast[story.sentences[i].by][1])}:</b> ` : '') + esc(story.sentences[i].en);
 /* The meaning of a tapped word in its sentence */
-const tapped = (sw, story) => { const de = sw.closest('.sent-de'), i = +sw.closest('[data-s]').dataset.s; return lookupIn(sw.dataset.sw, story.sentences[i].de, [...de.querySelectorAll('.sw')].indexOf(sw), story); };
+const tapped = (sw, story) => { const de = sw.closest('.sent-de'), i = +sw.closest('[data-s]').dataset.s; return meaningIn(sw.dataset.sw, story.sentences[i].de, [...de.querySelectorAll('.sw')].indexOf(sw), story); };
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function annotateSentence(sent) {
   let html = esc(sent.de);
@@ -2468,7 +2499,8 @@ function drawStoryReader(story) {
         const prev = S.stories[story.id];
         const prevScore = prev?.done ? prev.score : 0;
         const gain = Math.max(0, sc - prevScore) * 20;
-        S.stories[story.id] = { done: true, score: Math.max(sc, prevScore) };
+        if (NOW() - (prev?.at || 0) > DAY_MS / 2) { readStory(S, story, new Set(), NOW()); addStrandMinutes(S, devId, 'i', Math.max(2, story.minutes || 2)); }
+        S.stories[story.id] = { done: true, score: Math.max(sc, prevScore), at: NOW() };
         if (gain > 0) recordDevXp(gain);
         S.xp += gain; save(); hud(); drawStrip();
         if (gain) toast(`+${gain} XP`);
@@ -2753,7 +2785,7 @@ function drawProgress() {
   const dueNowP = Object.keys(S.p).filter(id => S.p[id].c && (S.p[id].due || 0) <= now).length;
   const dueNowW = WORDS.filter(w => S.w[w.id] && S.w[w.id][1] <= now).length;
   const dueCount = dueNowP + dueNowW + dueSents(S, now).length;
-  const comingUp = [...Object.values(S.p).filter(p => p.c).map(p => p.due), ...WORDS.filter(w => S.w[w.id]).map(w => S.w[w.id][1]), ...Object.values(S.s).map(x => x[1])];
+  const comingUp = [...Object.values(S.p).filter(p => p.c).map(p => p.due), ...WORDS.filter(w => S.w[w.id]).map(w => S.w[w.id][1]), ...Object.keys(S.s).filter(k => k[0] !== 'd').map(k => S.s[k][1])];
   const within = (from, to) => comingUp.filter(t => t > now + from * HOUR && t <= now + to * HOUR).length, due24 = within(0, 24), due7d = within(24, 168);
   const weakCount = weakPatterns().length + Object.keys(S.misses).length;
   const dailyDoneToday = S.daily && S.daily.day === dayKey() && S.daily.stage === 'done';
@@ -2790,7 +2822,7 @@ function drawProgress() {
       <div class="collector-grid">${collector}</div>
     </div>
     <div class="prog-card" data-seg="practice"><h2>Your own sentences</h2>
-      ${mine.length ? `<p class="lead">You wrote these. They come back as cards.</p><div class="miss-list">${mine.map(([id, x]) => `<div class="miss-row"><button type="button" class="miss-go" data-own-say="${id}"><span><span lang="de">${esc(x.de)}</span> <small>${esc(x.en)}</small></span></button><button type="button" class="miss-x" data-own-x="${id}" aria-label="Remove ${esc(x.de)}">×</button></div>`).join('')}</div>` : '<p class="lead">Nothing yet. Each daily run asks you to write something of your own, and the corrected sentence ends up here.</p>'}
+      ${mine.length ? `<p class="lead">You wrote these. They come back as cards.</p><div class="miss-list">${mine.map(([id, x]) => `<div class="miss-row"><button type="button" class="miss-go" data-own-say="${id}"><span><span lang="de">${esc(x.de)}</span> <small>${esc(x.en)}</small></span></button><button type="button" class="miss-x" data-own-x="${id}" aria-label="Remove ${esc(x.de)}">×</button></div>`).join('')}</div>` : '<p class="lead">Nothing yet. This is optional: write something when you feel like it, and the corrected sentence comes back as a card.</p>'}
       <div class="row"><button type="button" class="btn alt" id="pg-write">Write something</button></div>
     </div>
     <div class="prog-card" data-seg="practice"><h2>Weakest patterns</h2><div class="weak">${weak.length ? weak.map(([id, s]) => `<button type="button" data-weak="${id}"><span>${ttl(s.c ? PAT[id].title : PAT[id].teaser)}</span><b>${Math.round(ones(s.h) / s.h.length * 100)}%</b></button>`).join('') : '<p class="lead">Nothing is below 82% yet.</p>'}</div></div>
@@ -2805,7 +2837,7 @@ function drawProgress() {
       <div class="set"><span>Vocab level<small>Minimum level for new words in Mix</small></span><button type="button" data-wfloor>${S.wordFloor}</button></div>
       <div class="set"><span>Streak shields<small>${S.grace.shields} of 3 (earn 1 per finished print)</small></span><span class="badge">${S.grace.shields ? '🛡️'.repeat(S.grace.shields) : 'None'}</span></div>
       <div class="set"><span>Theme<small>Auto follows your device</small></span><button type="button" data-theme>${{ auto: 'Auto', light: 'Light', dark: 'Dark' }[S.set.theme]}</button></div>
-      <div class="set"><span>Daily goal<small>Answers per day</small></span><button type="button" data-goal>${S.set.goal}</button></div>
+      <div class="set"><span>Daily goal<small>Cards a day. ${S.set.goal} a day, every day, is roughly ${{ 15: '800', 30: '1,300', 50: '2,000', 100: '4,000' }[S.set.goal]} words in a year</small></span><button type="button" data-goal>${S.set.goal}</button></div>
       <div class="set"><span>Next card<small>After a right answer. By itself means once you have had time to read and the voice has finished. A wrong answer always waits</small></span><button type="button" data-auto>${S.set.auto ? 'By itself' : 'When I say'}</button></div>
     </div></div>
     <div class="prog-card" data-seg="set"><h2>Backup</h2>
@@ -2930,7 +2962,7 @@ function renderStrandsCard() {
   const rows = [
     ['l', 'Language', 'SRS & patterns'],
     ['i', 'Input', 'Stories & audio'],
-    ['o', 'Output', 'Write & texting'],
+    ['o', 'Output', 'Speaking & texting'],
     ['f', 'Fluency', 'Blitz & 4/3/2'],
   ];
   const links = NATIVE_AUDIO_LINKS.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.name)} <small>(${x.level})</small></b><small>${esc(x.note)}</small></a>`).join('');

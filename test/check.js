@@ -1,9 +1,12 @@
 // node test/check.js : checks patterns, words, stories, grammar labs, placement, and tens of thousands of generated cards.
-const fs = require('fs'), path = require('path'), js = f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8');
-new Function('fail', 'bookJson', ['patterns-1.js', 'patterns-2.js', 'patterns-3.js', 'words.js', 'stories.js', 'examples.js', 'meet.js', 'sentences.js', 'literal.js', 'prints.js', 'engine.js', 'fixes.js', 'learn.js', 'drills.js', 'checkups.js', 'assess.js', 'fluency.js', 'books.js', 'casual.js'].map(js).join('\n') + `
+// The cards of the words are most of the work, so they are shared out over a few threads that run next to the rest.
+const { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), SHARDS = 6, shard = isMainThread ? 0 : workerData;
+const others = isMainThread ? Array.from({ length: SHARDS }, (_, i) => new Promise((ok, no) => new Worker(__filename, { workerData: i + 1 }).once('message', ok).once('error', no))) : [];
+const fs = require('fs'), path = require('path'), js = f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8'), files = require('./files.js');
+const mine = new Function('shard', 'SHARDS', 'bookJson', files.map(js).join('\n') + `
 const bad = {}; const flag = (why, c) => { (bad[why] ??= new Set()).add(typeof c === 'string' ? c : c.key + ' | ' + c.q + ' | ' + JSON.stringify(c.opts || c.toks) + ' | ' + JSON.stringify(c.a)); };
 const ids = PATTERNS.map(p => p.id);
-for (const w of WORDS) {
+if (!shard) for (const w of WORDS) {
   if (/ /.test(w.de.replace(/^sich /, '')) && !LITERAL[w.id]) flag('phrase without its literal meaning', w.id);
 }
 const litHome = new Set(WORDS.flatMap(w => [w.id, w.de.replace(/^sich /, '')]));
@@ -12,7 +15,7 @@ for (const [k, l] of Object.entries(LITERAL)) {
   if (l.bits.length !== l.n || l.bits.some(b => !b[0] || !b[1])) flag('literal meaning does not match word for word', k);
   if (/[*~|=]/.test(l.why + l.bits.flat().join(''))) flag('stray mark in a literal meaning', k);
 }
-const LINES = WORDS.map(getWordExample).map(e => e?.de).filter(Boolean).concat([...JSON.stringify([BENDS, REALS, REPLIES]).matchAll(/"(?:de|real|book|a)":"([^"]+)"/g)].map(m => m[1]), PATTERNS.flatMap(p => Array.from({ length: Math.max(20, p.items.length) }, (_, i) => bare((p.gen ? patternCard(p) : patternCard(p, i % p.items.length)).say || ''))).filter(s => /[.!?…]$/.test(s) && !/[=:]/.test(s) && lineWords(s).length > 2));
+const LINES = WORDS.map(getWordExample).map(e => e?.de).filter(Boolean).concat([...JSON.stringify([BENDS, REALS, REPLIES, DIALOGS]).matchAll(/"(?:de|real|book|a)":"([^"]+)"/g)].map(m => m[1]), PATTERNS.flatMap(p => Array.from({ length: Math.max(20, p.items.length) }, (_, i) => bare((p.gen ? patternCard(p) : patternCard(p, i % p.items.length)).say || ''))).filter(s => /[.!?…]$/.test(s) && !/[=:]/.test(s) && lineWords(s).length > 2));
 for (const s of new Set(LINES)) lineWords(s).forEach((t, i) => { const m = meaningIn(t, s, i); if (!m) flag('a word you can tap has no meaning', t + ' | ' + s); });
 const said = new Set(PATTERNS.filter(p => ['x10', 'x16', 'b8'].includes(p.id)).flatMap(p => p.items.map((_, i) => bare(patternCard(p, i).say))));
 for (const k in LIT_ITEM) { if (!said.has(k)) flag('literal meaning of an unknown pattern phrase', k); if (LIT_ITEM[k].bits.length !== LIT_ITEM[k].n) flag('literal meaning does not match word for word', k); }
@@ -54,16 +57,15 @@ const test = (c, p) => {
   const em = explainMiss(c, c.opts?.[0] || '', p); if (typeof em !== 'string') flag('bad explainMiss', c); if (p?.hook && em === p.hook) flag('tip is not about this card', c); if (p && !em) flag('no tip on a miss', c);
 };
 let n = 0;
+if (shard) { wordCards(WORDS.filter((_, i) => i % SHARDS === shard - 1)); return { bad: Object.entries(bad).map(([k, v]) => [k, [...v]]), n }; }
 for (const p of PATTERNS) { for (const t of [false, true]) for (let k = 0; k < (p.gen ? 350 : p.items.length * 6); k++, n++) test(patternCard(p, p.gen ? -1 : k % p.items.length, t, true), p); }
-for (const w of WORDS) for (let b = 0; b < 5; b++, n++) test(wordCard(w, b, { type: true, audio: true, speak: true }), null);
 // Every single word is met in a sentence, starting with story lines
-{
-  let fromStory = 0;
-  for (const w of WORDS) {
+function wordCards(list) {
+  for (const w of list) for (let b = 0; b < 5; b++, n++) test(wordCard(w, b, { type: true, audio: true, speak: true }), null);
+  for (const w of list) {
     const ex = getWordExample(w);
     if (!ex && !w.framed) continue;
     if (!ex || !ex.de || !ex.en || !ex.q || !ex.match) flag('missing word example', w.id);
-    else if (ex.fromStory) fromStory++;
     const cl = wordCard(w, 4, { type: true, audio: true, speak: true, forceMode: 'cloze' });
     test(cl, null);
     const sp = wordCard(w, 4, { type: true, audio: true, speak: true, forceMode: 'speak' });
@@ -76,6 +78,9 @@ for (const w of WORDS) for (let b = 0; b < 5; b++, n++) test(wordCard(w, b, { ty
     if (n >= 3) { const sh = wordCard(w, 2, { type: true, audio: true, speak: true, forceMode: 'shear' }); test(sh, null); if (!sh.hear || sh.q || sh.a !== ex.en) flag('bad sentence listening', sh); }
     if (n >= 3 && n <= 8 && ex.de.length <= 60) { const sd = wordCard(w, 3, { type: true, audio: true, speak: true, forceMode: 'sdict' }); test(sd, null); if (judge(ex.de.toLowerCase().replace(/[,.!?]/g, ''), sd.a, sd) === 'wrong') flag('sentence dictation too strict', sd); }
   }
+}
+{
+  const fromStory = WORDS.filter(w => getWordExample(w)?.fromStory).length;
   if (fromStory < 200) flag('too few story examples', String(fromStory));
   // Production ratio check on strong words (box 4)
   let prod = 0, clozeCnt = 0;
@@ -200,11 +205,11 @@ eq('the time word may come first', FX.turned('Ich hab heute keine Zeit.'), 'Heut
     if (FX.compare(de, [de])?.notes.length) flag('a right sentence gets a correction', de);
     const w = de.split(' '); if (w.length < 3) return; const i = n % (w.length - 1), x = [...w]; [x[i], x[i + 1]] = [x[i + 1], x[i]]; if (x.join(' ') === de) return;
     const r = FX.compare(x.join(' ').replace(/[.,?!]/g, ''), [de]); all++; if (r?.notes.length) told++;
-    for (const t of r?.notes || []) if (/[*]/.test(hl(t.t).replace(/<[^>]+>/g, '')) || /undefined|null|NaN/.test(t.t)) flag('broken correction', x.join(' ') + ' | ' + t.t);
+    for (const t of r?.notes || []) if (/[*]/.test(hl(t.t).replace(/<[^>]+>/g, '')) || /\b(undefined|null|NaN)\b/.test(t.t)) flag('broken correction', x.join(' ') + ' | ' + t.t);
   });
   if (told < all * .97) flag('word order mistakes without a word about them', told + ' of ' + all);
 }
-for (const p of PATTERNS) for (let i = 0; i < (p.gen ? 8 : p.items.length); i++) { const c = patternCard(p, p.gen ? -1 : i, true); for (const o of c.opts || []) { if ([].concat(c.a).includes(o)) continue; const d = diagnose(c, o); if (d.notes.some(t => /undefined|null|NaN/.test(t) || /[*]/.test(hl(t).replace(/<[^>]+>/g, '')))) flag('broken correction', c.q + ' | ' + o + ' | ' + d.notes.join(' ')); if (c.kind === 'type' && ['typo', 'umlaut', 'right'].includes(judge(o, c.a, c))) flag('a trap on the card counts as right', c.q + ' | ' + o); } }
+for (const p of PATTERNS) for (let i = 0; i < (p.gen ? 8 : p.items.length); i++) { const c = patternCard(p, p.gen ? -1 : i, true); for (const o of c.opts || []) { if ([].concat(c.a).includes(o)) continue; const d = diagnose(c, o); if (d.notes.some(t => /\b(undefined|null|NaN)\b/.test(t) || /[*]/.test(hl(t).replace(/<[^>]+>/g, '')))) flag('broken correction', c.q + ' | ' + o + ' | ' + d.notes.join(' ')); if (c.kind === 'type' && ['typo', 'umlaut', 'right'].includes(judge(o, c.a, c))) flag('a trap on the card counts as right', c.q + ' | ' + o); } }
 
 // Typing nudge & article-preserving judge checks
 eq('nudge umlaut', typingNudge('tur', ['Tür'], { g: 'e', full: 'die Tür' }), 'Right! Mind the umlaut.');
@@ -258,7 +263,7 @@ if (!PAT[verbPatternId('sprechen')] || !PAT[verbPatternId('machen')] || !PAT[ver
 
 // Every word of every story has a meaning, and every note is really in its sentence
 for (const s of STORIES) for (const st of s.sentences) {
-  lineWords(st.de).forEach((t, k) => { if (!lookupIn(t, st.de, k, s)?.en) flag('story word without a meaning', s.id + ': ' + t); });
+  lineWords(st.de).forEach((t, k) => { if (!meaningIn(t, st.de, k, s)?.en) flag('story word without a meaning', s.id + ': ' + t); });
   for (const [phrase, , tip] of st.notes || []) if (!tip || phrase.split(' ... ').some(half => !st.de.includes(half))) flag('story note not in its sentence', s.id + ': ' + phrase);
 }
 // What a word means in its sentence: split verbs, polite you, capitals at the start
@@ -368,47 +373,17 @@ eq('placement all aced', scorePlacement({ A1: 2, A2: 2, B1: 2, B2: 2, C1: 2 }).l
   eq('spelling rules kept on route', frontierInfo(late).id, 'pron');
 }
 
-// 90 simulated days of 30 cards on the real scheduler. Someone who gets more right must be given more new words, and the word gates must hold.
+// Word gates: grammar opens a little with every few words, one pattern after the other, and never far apart. test/sim.js plays whole years of this.
 {
-  const live = (rate, days = 90) => {
-    const sim = { from: 0, p: {}, w: {}, conf: {}, fit: 1, rw: '' };
-    let t = 1766000000000, cards = 0, made = 0, seed = 42;
-    const roll = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-    const unseen = [...WORDS]; let queue = [];
-    for (let day = 0; day < days; day++) {
-      let fresh = 0;
-      for (let i = 0; i < 30; i++, cards++, t += 30000) {
-        const ok = roll() < rate, dueW = Object.keys(sim.w).filter(id => sim.w[id][1] <= t), dueP = Object.keys(sim.p).filter(id => sim.p[id].c && sim.p[id].due <= t), fi = frontierInfo(sim);
-        const again = queue.findIndex(q => q[0] <= cards);
-        let kind = nextKind({ stage: i < Math.min(15, dueW.length + dueP.length) ? 'review' : 'new', dueWords: dueW.length, duePatterns: dueP.length, newLeft: newWordPace(sim, dueW.length) - fresh, frontier: !!fi.id, roll });
-        let id = again >= 0 ? queue.splice(again, 1)[0][1] : '';
-        if (!id && (kind === 'pattern' || kind === 'due-pattern')) {
-          const pid = kind === 'pattern' ? fi.id : dueP[0], s = sim.p[pid] ||= { n: 0, ok: 0, h: '', c: 0, t: 0, box: 0, due: 0 };
-          const card = patternCard(PAT[pid], -1, s.c ? roll() < .8 : s.n >= 2 && roll() < .6, true, { allowSpeak: !!s.c, spare: !!s.c });
-          if (isRecall(card)) made++;
-          stepPattern(s, pid, { ok, recall: isRecall(card), now: t });
-          continue;
-        }
-        id ||= kind === 'due-word' ? dueW[0] : kind === 'ahead' ? fadingWord(sim, t)?.id : '';
-        if (!id) { while (sim.w[unseen[0].id]) unseen.shift(); id = unseen[0].id; }
-        const ws = sim.w[id], card = wordCard(WORD[id], ws?.[0] ?? 0, { type: true, audio: true, speak: true }), g = gradeOf(card, ok);
-        if (!ws) fresh++;
-        if (g.recall) { made++; sim.fit = fitAfter(sim.fit, ws, ok, t); }
-        sim.rw = (sim.rw + (ok ? 1 : 0)).slice(-40);
-        sim.w[id] = reviewWord(ws, g.grade, { recall: g.recall, now: t, fit: sim.fit, roll: roll() });
-        if (!(sim.w[id][4] > 0)) queue.push([cards + 4, id]);
-      }
-      queue = [];
-      for (let li = 1; li < LEVEL_ORDER.length; li++) if (PATTERNS.some(p => p.level === LEVEL_ORDER[li] && sim.p[p.id]?.c) && !levelWordStats(sim, LEVEL_ORDER[li - 1]).unlocked) flag('word gate violated', 'cracked ' + LEVEL_ORDER[li] + ' before ' + LEVEL_ORDER[li - 1] + ' words known');
-      t += DAY_MS - 30 * 30000;
-    }
-    return { met: Object.keys(sim.w).length, known: WORDS.filter(w => (sim.w[w.id]?.[0] ?? 0) >= 3).length, cracked: crackedCount(sim), made: Math.round(made / cards * 100), fit: sim.fit };
-  };
-  const slow = live(.8), mid = live(.88), fast = live(.97);
-  for (const [name, r] of [['80%', slow], ['88%', mid], ['97%', fast]]) console.log('90 days at ' + name + ' right: ' + r.met + ' words met, ' + r.known + ' known, ' + r.cracked + ' patterns cracked, ' + r.made + '% recalled rather than picked');
-  if (mid.known < 250) flag('90 days: too few words known', String(mid.known));
-  if (fast.met < slow.met * 1.25) flag('pace does not follow accuracy', slow.met + ' / ' + fast.met);
-  if (mid.made < 45) flag('90 days: too little recall', mid.made + '%');
+  const st = n => ({ from: 0, w: Object.fromEntries(COURSE.slice(0, n).map(w => [w.id, [3, 0, 0, 0, 9, 5]])), p: {} });
+  eq('words known', wordsKnown(st(40)), 40);
+  const all = { ...st(0), p: Object.fromEntries(ROUTE.filter(id => PAT[id].level === 'A1' || isShift(PAT[id])).map(id => [id, { c: 1 }])) }, shut = frontierInfo(all);
+  if (shut.id || !(shut.blockedBy?.required > 0) || shut.blockedBy.nextLevel !== 'A2') flag('grammar gate does not say when it opens', JSON.stringify(shut));
+  if (frontierInfo({ ...st(shut.blockedBy.required), p: all.p }).id === null) flag('grammar gate does not open', String(shut.blockedBy.required));
+  const at = Object.values(PATTERN_AT).sort((a, b) => a - b); at.forEach((n, i) => { if (i && n - at[i - 1] > 60) flag('grammar stands still between two gates', at[i - 1] + ' to ' + n); });
+  if (at.at(-1) > 1700) flag('the last pattern opens too late', String(at.at(-1)));
+  eq('content level at 0 words', maxUnlockedLevelIdx(st(0)), 0); eq('content level at 950 words', maxUnlockedLevelIdx(st(950)), 2);
+  if (maxUnlockedLevelIdx({ wordFloor: 'B1', w: {}, p: {} }) !== 2) flag('someone placed at B1 does not start there', 'floor');
 }
 
 // Memory: a miss shortens the gap, recall beats recognising, a slow answer earns less than a quick one, and the same day proves little
@@ -422,7 +397,7 @@ eq('placement all aced', scorePlacement({ A1: 2, A2: 2, B1: 2, B2: 2, C1: 2 }).l
   if (!(second[4] > 1 && second[1] - now > D && second[0] === 2)) flag('second meeting does not count', String(second));
   if (third[4] > second[4]) flag('cramming on one day inflates a word', third[4] + ' > ' + second[4]);
   for (const b of [2, 3, 4, 5, 6, 7]) if (boxOf(strengthOf([b, 0, 0])) !== b) flag('old save changes box', String(b));
-  let up = 1, down = 1; for (let i = 0; i < 20; i++) { up = fitAfter(up, [3, 0, now - 8 * D, 0, 5, 5], true, now); down = fitAfter(down, [3, 0, now - 5 * D, 0, 5, 5], i % 2, now); }
+  let up = 1, down = 1; for (let i = 0; i < 40; i++) { up = fitAfter(up, [3, 0, now - 8 * D, 0, 5, 5], true, now); down = fitAfter(down, [3, 0, now - 5 * D, 0, 5, 5], i % 2, now); }
   if (!(up > 1.3 && down < .8)) flag('personal fit does not learn', up + ' / ' + down);
 }
 
@@ -444,16 +419,20 @@ eq('placement all aced', scorePlacement({ A1: 2, A2: 2, B1: 2, B2: 2, C1: 2 }).l
 // Sentence practice: every item, in every way it can be asked
 {
   const ids = l => l.map(x => x.id), all = { type: true, typeMore: true, audio: true, speak: true };
-  for (const [name, l] of [['bend', BENDS], ['everyday', REALS], ['reply', REPLIES], ['make', MAKES]]) { if (new Set(ids(l)).size !== l.length) flag('two sentence items share an id', name); if (l.some(x => LEVEL_IDX[x.level] === undefined)) flag('sentence item without a level', name); }
+  for (const [name, l] of [['bend', BENDS], ['everyday', REALS], ['reply', REPLIES], ['make', MAKES], ['conversation', DIALOGS]]) { if (new Set(ids(l)).size !== l.length) flag('two sentence items share an id', name); if (l.some(x => LEVEL_IDX[x.level] === undefined)) flag('sentence item without a level', name); }
   for (const b of BENDS) { if (b.steps.length < 4 || new Set(b.steps.map(s => s.de)).size !== b.steps.length) flag('bad bend', b.id); for (const [i, s] of b.steps.entries()) if (!s.en || i && !s.why || !/[.!?]$/.test(s.de)) flag('bend step incomplete', b.id + ': ' + s.de); }
   for (const r of REPLIES) if (r.bad.length !== 2 || r.bad.some(b => !b.why || b.de === r.good.de) || !r.hear.en) flag('bad reply', r.id);
   for (const r of REALS) if (!r.why || r.book === r.real) flag('bad everyday pair', r.id);
   for (const m of MAKES) if (!m.task || !m.de || !m.en) flag('writing task without an example', m.id);
+  for (const d of DIALOGS) {
+    if (!d.title || !d.who || !d.scene || !['f', 'm'].includes(d.sex) || LEVEL_IDX[d.level] === undefined || d.mine.length < 3 || d.lines.length < 7) flag('conversation incomplete', d.id);
+    for (const l of d.lines) { if (!l.de || !l.en || !/[.!?]$/.test(l.de)) flag('line of a conversation incomplete', d.id + ': ' + l.de); if (l.me && sentToks(l.de).length > 15) flag('line too long to say', l.de); }
+  }
   const own = { de: 'Ich trinke heute Abend noch einen Kaffee.', en: 'I am having a coffee tonight.', at: 1 };
   for (const key of [...Object.keys(SENT), 'o:x']) for (const ws of [undefined, [1, 0, 0, 0, 0, 5, 9], [4, 0, 0, 0, 30, 5, 9]]) {
     const st = { s: ws ? { [key]: ws } : {}, own: { x: own }, w: {}, p: {} };
-    const modes = key[0] === 'b' ? ['', 'build', 'type', 'speak', ...(ws ? ['hear', 'dict'] : [])] : key[0] === 'e' ? ['', 'meet', 'make', 'hear'] : key[0] === 'a' ? ['', 'pick', 'build', 'type', 'speak'] : ['', 'build', 'type', 'speak'];
-    for (const mode of modes) for (const step of key[0] === 'b' ? SENT[key].x.steps.map((_, i) => i) : [-1]) {
+    const modes = key[0] === 'b' ? ['', 'build', 'type', 'speak', ...(ws ? ['hear', 'dict'] : [])] : key[0] === 'e' ? ['', 'meet', 'make', 'hear'] : key[0] === 'a' ? ['', 'pick', 'build', 'type', 'speak'] : key[0] === 'd' ? ['echo', 'cue'] : ['', 'build', 'type', 'speak'];
+    for (const mode of modes) for (const step of key[0] === 'b' ? SENT[key].x.steps.map((_, i) => i) : key[0] === 'd' ? SENT[key].x.mine.map((_, i) => i) : [-1]) {
       const c = sentCard(st, key, { ...all, mode, step }); n++; test(c, null);
       if (c.src.t !== 's' || c.src.id !== key || !c.key.startsWith(key)) flag('sentence card has the wrong source', c);
       if (c.kind === 'build') { const right = c.a[0].split(' ').length; if (right < 2) flag('sentence too short to build', c); }
@@ -470,21 +449,56 @@ eq('placement all aced', scorePlacement({ A1: 2, A2: 2, B1: 2, B2: 2, C1: 2 }).l
 // Which sentence comes next: a family is finished before anything else starts, all kinds take turns, and nothing is left out
 {
   const st = { s: {}, w: {}, p: {}, own: {}, wordFloor: 'A1' }, met = { b: 0, a: 0, e: 0 }; let t = 1766000000000, open = '', left = 0;
-  for (let i = 0; i < 900; i++, t += 60000) {
+  for (let i = 0; i < 4000; i++, t += 60000) {
     const k = nextTalk(st, x => x === open && !isOpenBend(st, x), t, 99); if (!k) { flag('nothing to talk about', String(i)); break; }
     if (left && k !== open) flag('a family was interrupted', open + ' by ' + k);
     if (!st.s[k]) met[k[0]]++;
     const c = sentCard(st, k, { type: true, audio: true, speak: true }); st.s[k] = reviewSent(st.s[k], c, 3, { recall: true, now: t }); open = k; left = isOpenBend(st, k) ? 1 : 0;
     if (i === 60 && !(met.b >= 4 && met.a >= 8 && met.e >= 8)) flag('sentence kinds do not take turns', JSON.stringify(met));
   }
-  if (Object.keys(st.s).length !== Object.keys(SENT).length) flag('some sentences never come up', Object.keys(SENT).filter(k => !st.s[k]).join());
-  if (nextTalk({ s: {}, own: {} }, () => false, t, 3)[0] === 'b') flag('a family starts with no room to finish it', 'room');
+  const never = Object.keys(SENT).filter(k => k[0] !== 'd' && !st.s[k]); if (never.length) flag('some sentences never come up', never.length + ': ' + never.slice(0, 5).join());
+  if (nextTalk({ s: {}, own: {}, w: {}, p: {} }, () => false, t, 2)[0] === 'b') flag('a family starts with no room to finish it', 'room');
   if (dueSents({ s: { 'o:gone': [1, 0, 0, 0, 0, 0], 'e:nope': [1, 0, 0, 0, 0, 0] }, own: { gone: { gone: 1 } } }, t).length) flag('a removed sentence is still due', 'own');
+}
+// Conversations: heard first, then said alone, the one that is due comes first, and the score decides when it is back
+{
+  const now = 1766000000000, st = { s: {}, w: {}, p: {}, wordFloor: 'A1' }, k = nextDialog(st, [], now), n = SENT[k].x.mine.length;
+  if (k[0] !== 'd' || SENT[k].level !== 'A1') flag('first conversation is not an easy one', k);
+  if (dialogSteps(st, k, 99).map(x => x.how).join() !== [...Array(n).fill('echo'), ...Array(n).fill('cue')].join()) flag('a new conversation is not heard before it is said', k);
+  finishDialog(st, k, n, n, { now }); if (!(st.s[k][1] > now) || dialogSteps(st, k, 99).some(x => x.how !== 'cue')) flag('a known conversation is not asked from memory', k);
+  if (nextDialog(st, [], now) === k) flag('the same conversation twice', k); if (nextDialog(st, [], st.s[k][1] + 1) !== k) flag('a due conversation does not come back', k);
+  if (dueSents(st, st.s[k][1] + 1).length) flag('conversations turn up among the reviews', k);
+  const seen = []; for (let i = 0; i < DIALOGS.length; i++) { const x = nextDialog(st, seen, now); if (!x || seen.includes(x)) { flag('conversations run out early', String(i)); break; } seen.push(x); }
+  const c = sentCard(st, 'd:baecker', { audio: true, speak: true, step: 0, mode: 'cue' }); if (c.kind !== 'speak' || !c.hear || c.say !== SENT['d:baecker'].x.lines[0].de || c.a[0] !== SENT['d:baecker'].x.lines[1].de) flag('conversation card asks the wrong thing', c);
+}
+// A right sentence refreshes the words in it, by how much it proves, and never the one that was asked for
+{
+  const D = DAY_MS, now = 1766000000000, ws = () => [3, now - D, now - 6 * D, 0, 5, 5], st = () => ({ fit: 1, w: { 'r Hund': ws(), müde: ws(), heute: ws() } }), a = st(), b = st(), x = st();
+  const got = creditSentence(a, 'Der Hund ist heute müde.', .7, { now, skip: 'müde' }); eq('refreshed words', got.length, 2); if (String(a.w['müde']) !== String(ws())) flag('the asked word is credited twice', 'müde');
+  creditSentence(b, 'Der Hund ist heute müde.', .25, { now });
+  const own = reviewWord(ws(), 3, { now }), full = a.w['r Hund'], weak = b.w['r Hund'];
+  if (!(weak[4] > 5 && full[4] > weak[4] && own[4] > full[4] && weak[1] < full[1] && full[1] < own[1])) flag('credit does not follow the proof', [weak, full, own].join(' / '));
+  if (creditSentence(a, 'Der Hund ist heute müde.', .7, { now: now + 1000, skip: 'müde' }).length) flag('the same day counts twice', 'Hund'); // the date moved most of the way, so only a fresh day adds more
+  creditSentence(x, 'Der Hund ist heute müde.', .25, { now: now - 2 * D, missed: new Set(['r Hund']) }); if (x.w['r Hund'][1] > now - D) flag('a word you looked up is put off', String(x.w['r Hund']));
+}
+// The course: every word once, the useful ones first, nothing below your level, and what is learnt is what the plan says
+{
+  if (COURSE.length !== WORDS.length || new Set(COURSE).size !== WORDS.length) flag('the course leaves words out', COURSE.length + ' of ' + WORDS.length);
+  for (const [de, by] of [['und', 12], ['nicht', 12], ['können', 45], ['weil', 170], ['dass', 170], ['trotzdem', 600]]) { const at = COURSE.findIndex(w => w.de === de); if (at < 0 || at > by) flag('a useful word comes too late', de + ' is word ' + at); }
+  const lost = []; { const have = new Set(WORDS.map(w => w.de)); for (const part of (CORE_TEXT.trim() + '\\n' + CASUAL_TEXT).split(/[|\\n]/)) { const p = part.trim(); if (p && !have.has(p)) lost.push(...p.split(/\\s+/).filter(x => !have.has(x))); } } if (lost.length > 7) flag('core words that are not in the list', lost.join());
+  if (newWords({ w: {}, wordFloor: 'B1' }, { n: 50 }).some(w => LEVEL_IDX[w.level] < 2)) flag('an easy word for someone at B1', 'floor');
+  const st = { w: {}, p: {}, s: {}, stories: {}, wordFloor: 'A1' }, first = nextStory(st); if (first?.level !== 'A1') flag('the first story is too hard', String(first?.id));
+  if (!(coverage({ ...st, w: Object.fromEntries(WORDS.map(w => [w.id, [3, 0, 0, 0, 9, 5]])) }, first) > .9)) flag('coverage does not count known words', first.id);
+  const read = Object.fromEntries(STORIES.map((s, i) => [s.id, { done: true, at: i * 1000 }])); if (nextStory({ ...st, stories: read }, [], 30 * DAY_MS)?.id !== STORIES[0].id) flag('rereading does not start with the oldest', 'reread'); if (nextStory({ ...st, stories: read }, [], DAY_MS)) flag('rereading comes too soon', 'reread');
+  const ai = storyFromAI({ title: 'T', summary: 's', lines: [1, 2, 3, 4, 5, 6].map(i => ({ de: 'Satz ' + i + '.', en: 'Sentence.' })), quiz: [{ q: 'q', right: 'a', wrong: ['b', 'c'], why: 'w' }], words: [{ de: 'Hunde', base: 'der Hund', en: 'dogs' }] }, 'A2', 5);
+  if (!ai || !isStory(ai) || ai.vocab.Hunde[1] !== 'r' || !isStory(JSON.parse(JSON.stringify(ai)))) flag('a story from the AI does not fit', JSON.stringify(ai)); if (storyFromAI({ title: 'T', lines: [], quiz: [] }, 'A2') || storyFromAI(null, 'A2')) flag('half a story is accepted', 'ai');
+  const tap = { w: { 'r Hund': [3, 9e12, 5, 0, 9, 5] }, wordFloor: 'A1' }; learnTapped(tap, new Set(['r Hund', 'e Katze']), 100); if (tap.w['r Hund'][1] !== 100 || !tap.w['e Katze']) flag('looked-up words do not come next', JSON.stringify(tap.w));
 }
 // The daily run: the plan adds up, and at least two cards in three are whole sentences
 {
-  for (const goal of [15, 30, 50, 100]) for (const due of [0, 4, 200]) { const p = dailyPlan(goal, due); if (p.review + p.fresh + p.talk !== goal || p.review > due || p.make < 1) flag('daily plan does not add up', goal + '/' + due); }
-  const { review, fresh, talk, make } = dailyPlan(30, 60), set = { type: true, audio: true, speak: true }, whole = c => !!(c.sent || c.contextDe || c.src.t === 'p' && bare(c.full).split(' ').length > 2), easy = PATTERNS.filter(p => p.level === 'A1'), learn = WORDS.filter(w => w.level === 'A1').slice(0, 200); let yes = 0, all = 0;
+  for (const goal of GOALS) for (const due of [0, 4, 200, 2000]) { const p = runPlan(goal, due); if (p.review + p.fresh + p.talk !== goal || p.review > due || p.fresh < goal * .15 || p.speak < 4 || p.read < 100) flag('daily plan does not add up', goal + '/' + due + ' ' + JSON.stringify(p)); }
+  if (!(runPlan(30, 30, { l: 50, i: 2, o: 2, f: 2 }).read > runPlan(30, 30, { l: 15, i: 15, o: 15, f: 15 }).read)) flag('the weak part of the week gets nothing extra', 'read');
+  const { review, fresh, talk, speak: make } = runPlan(30, 60), set = { type: true, audio: true, speak: true }, whole = c => !!(c.sent || c.contextDe || c.src.t === 'p' && bare(c.full).split(' ').length > 2), easy = PATTERNS.filter(p => p.level === 'A1'), learn = WORDS.filter(w => w.level === 'A1').slice(0, 200); let yes = 0, all = 0;
   for (let k = 0; k < 100; k++) {
     for (let i = 0; i < review; i++, all++) yes += whole(wordCard(any(learn), 1 + i % 4, set));
     for (let i = 0; i < fresh; i++, all++) yes += whole(i % 3 === 2 ? patternCard(any(easy)) : wordCard(any(learn), i % 3, set)); // every third new card is grammar
@@ -591,7 +605,7 @@ for (let s = 1; s <= TOTAL_EDITIONS; s++) {
   if (!judgeSpeech(['Morgen fahre ich nach Berlin'], ['Morgen fahre ich nach Berlin']).ok) flag('judgeSpeech rejected exact sentence', 'exact');
   // 4. BEND_STAGE covers 100% of BENDS
   for (const b of BENDS) {
-    const st = BEND_STAGE[b.id];
+    const st = BEND_STAGE[b.id] || b.stage;
     if (!st || st < 1 || st > 6) flag('bend missing stage', b.id);
   }
   // 5. Multi-context word examples
@@ -671,7 +685,16 @@ for (let s = 1; s <= TOTAL_EDITIONS; s++) {
   console.log('Engine v2 checks: ' + CTEST_PASSAGES.length + ' C-Tests, ' + EIT_BANK.length + ' EIT items, ' + Object.keys(BEND_STAGE).length + ' bend stages, ' + FLUENCY_PROMPTS.length + ' fluency prompts');
 }
 
-console.log(PATTERNS.length + ' patterns, ' + WORDS.length + ' words, ' + STRONG.length + ' strong verbs, ' + STORIES.length + ' stories, ' + PRINTS.length + ' prints, ' + n + ' cards checked');
-for (const [k, v] of Object.entries(bad)) console.log('\\n' + k + ' (' + v.size + ')\\n  ' + [...v].slice(0, 12).join('\\n  '));
-if (Object.keys(bad).length) process.exitCode = 1; else console.log('All good.');
-`)(null, id => JSON.parse(fs.readFileSync(path.join(__dirname, '../books', id + '.json'), 'utf8')));
+return { bad: Object.entries(bad).map(([k, v]) => [k, [...v]]), n, about: PATTERNS.length + ' patterns, ' + WORDS.length + ' words, ' + STRONG.length + ' strong verbs, ' + STORIES.length + ' stories, ' + PRINTS.length + ' prints, ' };
+`)(shard, SHARDS, id => JSON.parse(fs.readFileSync(path.join(__dirname, '../books', id + '.json'), 'utf8')));
+if (!isMainThread) parentPort.postMessage(mine);
+else Promise.all(others).then(l => {
+  const bad = {}; for (const r of [mine, ...l]) for (const [k, v] of r.bad) bad[k] = new Set([...(bad[k] || []), ...v]);
+  // The page, the tests and the offline copy load the same scripts, in the same order
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), page = [...read('index.html').matchAll(/<script src="js\/([^"]+)"/g)].map(m => m[1]), offline = read('sw.js');
+  const order = page.filter(f => files.includes(f)).join(' '), alone = [...page, ...files].filter(f => !page.includes(f) || !offline.includes(`'./js/${f}'`));
+  if (order !== files.join(' ')) bad['index.html and test/files.js load scripts in another order'] = new Set([order]); if (alone.length) bad['a script is missing in index.html or sw.js'] = new Set(alone);
+  console.log(mine.about + [mine, ...l].reduce((n, r) => n + r.n, 0) + ' cards checked');
+  for (const [k, v] of Object.entries(bad)) console.log('\n' + k + ' (' + v.size + ')\n  ' + [...v].slice(0, 12).join('\n  '));
+  if (Object.keys(bad).length) process.exitCode = 1; else console.log('All good.');
+});

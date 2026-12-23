@@ -6,19 +6,19 @@
    The Grimm tales have today's spelling. Kafka is untouched, so daß, Türe and darnach stay as they were printed.
    Everything above the line is free of the page, so test/check.js can load it. */
 const BOOKS = [
-  { id: 'schluessel', who: 'Grimm', by: 'Brüder Grimm', year: 1857, lv: 'A2', lines: 13, words: 163, print: 'alpen', title: 'Der goldene Schlüssel', en: 'The Golden Key', blurb: 'A boy finds a key in the snow. The last tale in the book, and it never tells you the end.' },
-  { id: 'brei', who: 'Grimm', by: 'Brüder Grimm', year: 1857, lv: 'A2', lines: 15, words: 221, print: 'altstadt', title: 'Der süße Brei', en: 'Sweet Porridge', blurb: 'A pot that cooks all by itself, and one word that nobody remembers.' },
-  { id: 'grossvater', who: 'Grimm', by: 'Brüder Grimm', year: 1857, lv: 'B1', lines: 16, words: 223, print: 'schwarzwald', title: 'Der alte Großvater und der Enkel', en: 'The Old Grandfather and His Grandson', blurb: 'What a four-year-old builds out of a few boards.' },
-  { id: 'sterntaler', who: 'Grimm', by: 'Brüder Grimm', year: 1857, lv: 'B1', lines: 17, words: 296, print: 'nordsee', title: 'Die Sterntaler', en: 'The Star Coins', blurb: 'A girl gives away everything she has, down to her shirt.' },
+  { id: 'schluessel', who: 'Grimm', by: 'Brüder Grimm', year: 1857, lv: 'A2', lines: 13, words: 163, print: 'alpen', title: 'Der goldene Schlüssel', en: 'The Golden Key', blurb: 'A boy finds a key in the snow. The last tale in the book, and it never tells you the end.', voice: ['kinder_und_hausmaerchen_2003_librivox/maerchen_201_grimm'] },
+  { id: 'brei', who: 'Grimm', by: 'Brüder Grimm', year: 1857, lv: 'A2', lines: 15, words: 221, print: 'altstadt', title: 'Der süße Brei', en: 'Sweet Porridge', blurb: 'A pot that cooks all by itself, and one word that nobody remembers.', voice: ['kinder_und_hausmaerchen_2003_librivox/maerchen_103_grimm'] },
+  { id: 'grossvater', who: 'Grimm', by: 'Brüder Grimm', year: 1857, lv: 'B1', lines: 16, words: 223, print: 'schwarzwald', title: 'Der alte Großvater und der Enkel', en: 'The Old Grandfather and His Grandson', blurb: 'What a four-year-old builds out of a few boards.', voice: ['kinder_und_hausmaerchen_2003_librivox/maerchen_078_grimm'] },
+  { id: 'sterntaler', who: 'Grimm', by: 'Brüder Grimm', year: 1857, lv: 'B1', lines: 17, words: 296, print: 'nordsee', title: 'Die Sterntaler', en: 'The Star Coins', blurb: 'A girl gives away everything she has, down to her shirt.', voice: ['kinder_und_hausmaerchen_2003_librivox/maerchen_154_grimm'] },
   { id: 'baeume', who: 'Kafka', by: 'Franz Kafka', year: 1912, lv: 'B1', lines: 4, words: 41, print: 'schwarzwald', title: 'Die Bäume', en: 'The Trees', blurb: 'A whole piece of Kafka in four sentences. A good place to start.' },
   { id: 'fabel', who: 'Kafka', by: 'Franz Kafka', year: 1920, lv: 'B1', lines: 5, words: 76, print: 'berlin', title: 'Kleine Fabel', en: 'A Little Fable', blurb: 'A mouse, a trap and some very good advice.' },
-  { id: 'gesetz', who: 'Kafka', by: 'Franz Kafka', year: 1915, lv: 'B1', lines: 34, words: 586, print: 'viadukt', title: 'Vor dem Gesetz', en: 'Before the Law', blurb: 'A man waits his whole life at an open gate. Short, clear sentences: the best way into Kafka.' },
-  { id: 'verwandlung', who: 'Kafka', by: 'Franz Kafka', year: 1915, lv: 'B2', lines: 934, words: 19148, print: 'berlin', title: 'Die Verwandlung', en: 'The Metamorphosis', blurb: 'Gregor Samsa wakes up as a monstrous insect, and his first thought is that he has missed his train. The whole book.' },
-  { id: 'dorf', who: 'Kafka', by: 'Franz Kafka', year: 1919, lv: 'B2', lines: 4, words: 63, print: 'alpen', title: 'Das nächste Dorf', en: 'The Next Village', blurb: 'Grandfather on why life is too short to ride to the next village.' },
+  { id: 'gesetz', who: 'Kafka', by: 'Franz Kafka', year: 1915, lv: 'B1', lines: 34, words: 586, print: 'viadukt', title: 'Vor dem Gesetz', en: 'Before the Law', blurb: 'A man waits his whole life at an open gate. Short, clear sentences: the best way into Kafka.', voice: ['landarzt_0807_librivox/landarzt_05_kafka'] },
+  { id: 'verwandlung', who: 'Kafka', by: 'Franz Kafka', year: 1915, lv: 'B2', lines: 934, words: 19148, print: 'berlin', title: 'Die Verwandlung', en: 'The Metamorphosis', blurb: 'Gregor Samsa wakes up as a monstrous insect, and his first thought is that he has missed his train. The whole book.', voice: ['01', '02', '03'].map(n => `verwandlung_mw_0811_librivox/verwandlung_${n}_kafka`) },
+  { id: 'dorf', who: 'Kafka', by: 'Franz Kafka', year: 1919, lv: 'B2', lines: 4, words: 63, print: 'alpen', title: 'Das nächste Dorf', en: 'The Next Village', blurb: 'Grandfather on why life is too short to ride to the next village.', voice: ['landarzt_0807_librivox/landarzt_08_kafka'] },
   { id: 'hinausschaun', who: 'Kafka', by: 'Franz Kafka', year: 1912, lv: 'B2', lines: 4, words: 86, print: 'altstadt', title: 'Zerstreutes Hinausschaun', en: 'Looking Out Absent-Mindedly', blurb: 'A window, a spring evening and a girl walking past.' },
-  { id: 'odradek', who: 'Kafka', by: 'Franz Kafka', year: 1919, lv: 'C1', lines: 30, words: 472, print: 'nordsee', title: 'Die Sorge des Hausvaters', en: 'The Worry of the Father of the Family', blurb: 'What is Odradek? It looks like a reel of thread, and it laughs.' },
-  { id: 'botschaft', who: 'Kafka', by: 'Franz Kafka', year: 1919, lv: 'C1', lines: 22, words: 320, print: 'alpen', title: 'Eine kaiserliche Botschaft', en: 'A Message from the Emperor', blurb: 'The emperor has sent a message to you alone. It will never arrive.' },
-  { id: 'galerie', who: 'Kafka', by: 'Franz Kafka', year: 1919, lv: 'C1', lines: 19, words: 287, print: 'altstadt', title: 'Auf der Galerie', en: 'Up in the Gallery', blurb: 'The same circus twice: first as it might be, then as it looks.' },
+  { id: 'odradek', who: 'Kafka', by: 'Franz Kafka', year: 1919, lv: 'C1', lines: 30, words: 472, print: 'nordsee', title: 'Die Sorge des Hausvaters', en: 'The Worry of the Father of the Family', blurb: 'What is Odradek? It looks like a reel of thread, and it laughs.', voice: ['landarzt_0807_librivox/landarzt_10_kafka'] },
+  { id: 'botschaft', who: 'Kafka', by: 'Franz Kafka', year: 1919, lv: 'C1', lines: 22, words: 320, print: 'alpen', title: 'Eine kaiserliche Botschaft', en: 'A Message from the Emperor', blurb: 'The emperor has sent a message to you alone. It will never arrive.', voice: ['landarzt_0807_librivox/landarzt_09_kafka'] },
+  { id: 'galerie', who: 'Kafka', by: 'Franz Kafka', year: 1919, lv: 'C1', lines: 19, words: 287, print: 'altstadt', title: 'Auf der Galerie', en: 'Up in the Gallery', blurb: 'The same circus twice: first as it might be, then as it looks.', voice: ['landarzt_0807_librivox/landarzt_03_kafka'] },
   { id: 'spaziergang', who: 'Kafka', by: 'Franz Kafka', year: 1912, lv: 'C1', lines: 14, words: 247, print: 'berlin', title: 'Der plötzliche Spaziergang', en: 'The Sudden Walk', blurb: 'You had already put on your house jacket. Then you go out after all.' },
   { id: 'indianer', who: 'Kafka', by: 'Franz Kafka', year: 1912, lv: 'C1', lines: 3, words: 61, print: 'nordsee', title: 'Wunsch, Indianer zu werden', en: 'Wish to Become an Indian', blurb: 'One single sentence that loses its spurs, its reins and at last its horse.' },
 ];
@@ -84,12 +84,27 @@ function bookFile(name) {
 }
 const bookWhy = new Map(); // what the AI has already explained in this visit
 
-/* Draws a book into host. ui: S, save, speak, play, stop, toast, ask, reward, gain, win, back, open and, in the daily run, done. */
+/* A person reading the book: recordings by LibriVox volunteers, in the public domain, played straight from archive.org.
+   One file for each chapter. It keeps playing while you turn pages, stops when you leave, and starts where you left off. */
+const voiceUrl = part => `https://archive.org/download/${part}_64kb.mp3`;
+function bookTape(book, ui) {
+  const el = new Audio(), key = `gsr-tape-${book.id}`; let part = -1, last = 0, heard = 0;
+  const kept = () => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
+  const keep = () => { try { localStorage.setItem(key, JSON.stringify({ ...kept(), [part]: el.ended ? 0 : Math.floor(el.currentTime) })); } catch { } };
+  Object.assign(el, { controls: true, preload: 'none' });
+  el.addEventListener('loadedmetadata', () => { const at = kept()[part]; if (at > 5 && at < el.duration - 5) el.currentTime = at; });
+  el.addEventListener('play', () => { ui.stop(); last = el.currentTime; });
+  el.addEventListener('timeupdate', () => { if (!el.offsetParent) return el.pause(); const step = el.currentTime - last; last = el.currentTime; if (step > 0 && step < 2) heard += step; if (heard >= 60) { heard -= 60; ui.heard?.(1); keep(); } });
+  el.addEventListener('pause', keep);
+  return { el, load: n => { if (n === part) return; if (part >= 0) el.pause(); part = n; el.src = voiceUrl(book.voice[n]); el.playbackRate = el.defaultPlaybackRate; }, rate: r => { el.defaultPlaybackRate = el.playbackRate = r; } };
+}
+
+/* Draws a book into host. ui: S, save, speak, play, stop, heard, toast, ask, reward, gain, win, back, open and, in the daily run, done. */
 async function showBook(host, id, ui) {
   const book = BOOK[id], q = s => host.querySelector(s);
   host.dataset.book = id; host.classList.add('book');
   const top = `${ui.done ? '' : '<button type="button" class="plain bk-back">All stories</button>'}<h1 lang="de">${esc(book.title)}</h1>`;
-  const back = () => { ui.stop(); ui.back(); };
+  const back = () => { ui.stop(); q('audio')?.pause(); ui.back(); };
   host.innerHTML = `${top}<p class="lead">Opening the book…</p>`;
   if (q('.bk-back')) q('.bk-back').onclick = back;
   let text, gloss;
@@ -104,10 +119,11 @@ async function showBook(host, id, ui) {
   }
   if (host.dataset.book !== id) return;
   const pages = bookPages(text), total = text.de.length;
-  let english = false;
+  const tape = book.voice ? bookTape(book, ui) : null;
+  let english = false, taping = false;
 
   const finished = () => {
-    ui.win();
+    tape?.el.pause(); ui.win();
     const nb = nextBook(ui.S(), id);
     host.innerHTML = `${top}<div class="win"><h2>You read it in German.</h2><p><b lang="de">${esc(book.title)}</b> by ${esc(book.by)}: ${book.words.toLocaleString('en')} words.</p>
       <div class="row"><button type="button" class="btn bk-new">Next: ${esc(nb.title)}</button><button type="button" class="btn alt bk-first">Read it again</button></div></div>`;
@@ -126,7 +142,8 @@ async function showBook(host, id, ui) {
     const chapters = text.ch || [], ch = chapters.filter(c => c <= a).length - 1, roman = ['I', 'II', 'III', 'IV', 'V'];
     host.innerHTML = `${top}
       ${at === 0 ? `<p class="lead">${esc(book.en)}, ${esc(book.by)}, ${book.year}. ${book.who === 'Kafka' ? 'Printed as it was then, so daß is today’s dass. ' : ''}Tap any word to see what it means.</p>` : ''}
-      <div class="row tools"><button type="button" class="btn bk-play">Read it to me</button><button type="button" class="btn alt bk-slow">Slowly</button><button type="button" class="btn alt bk-stop" hidden>Stop</button><button type="button" class="pill bk-en${english ? ' on' : ''}" aria-pressed="${english}">English</button>${chapters.map((c, k) => `<button type="button" class="pill${k === ch ? ' on' : ''}" data-ch="${c}" aria-label="Chapter ${k + 1}">${roman[k]}</button>`).join('')}${ui.other ? '<button type="button" class="plain bk-other">Read a story instead</button>' : ''}</div>
+      <div class="row tools"><button type="button" class="btn bk-play">Read it to me</button><button type="button" class="btn alt bk-slow">Slowly</button>${tape ? `<button type="button" class="pill bk-human${taping ? ' on' : ''}" aria-pressed="${taping}">A real voice</button>` : ''}<button type="button" class="btn alt bk-stop" hidden>Stop</button><button type="button" class="pill bk-en${english ? ' on' : ''}" aria-pressed="${english}">English</button>${chapters.map((c, k) => `<button type="button" class="pill${k === ch ? ' on' : ''}" data-ch="${c}" aria-label="Chapter ${k + 1}">${roman[k]}</button>`).join('')}${ui.other ? '<button type="button" class="plain bk-other">Read a story instead</button>' : ''}</div>
+      ${tape ? `<div class="bk-tape"${taping ? '' : ' hidden'}><span class="bk-tape-at"></span><button type="button" class="pill bk-tape-slow${tape.el.playbackRate < 1 ? ' on' : ''}" aria-pressed="${tape.el.playbackRate < 1}">Slower</button><small>${text.ch?.length > 1 ? 'The whole chapter' : 'The whole text'}, read by a volunteer for <a href="https://librivox.org" target="_blank" rel="noopener">LibriVox</a>. Needs the internet.</small></div>` : ''}
       <div class="bk-text box" data-len="${english ? 1 : 0}"><div class="bk-prose" lang="de">${body}</p></div>
         <div class="sq bk-check"><b>Quick check: what does this mean?</b><p lang="de">${esc(text.de[check.i])}</p><div class="sq-opts">${check.opts.map(k => `<button type="button" data-k="${k}">${esc(text.en[k])}</button>`).join('')}</div></div>
         ${words.length ? `<div class="bk-words"><p>You have met ${met} of the ${words.length} dictionary words on this page.</p>${met < words.length ? '<button type="button" class="btn alt bk-learn">Learn 5 more of them</button>' : ''}</div>` : ''}
@@ -135,7 +152,13 @@ async function showBook(host, id, ui) {
       <div class="bk-nav"><button type="button" class="btn alt bk-prev"${at ? '' : ' disabled'} aria-label="Page before">Back</button><div class="bk-at"><span>Page ${at + 1} of ${pages.length}</span><i><i style="width:${Math.round((at + 1) / pages.length * 100)}%"></i></i></div>${ui.done ? `${last ? '' : '<button type="button" class="btn alt bk-next">Next page</button>'}<button type="button" class="btn bk-done">Done for today</button>` : `<button type="button" class="btn bk-next">${last ? 'Finish' : 'Next page'}</button>`}</div>`;
     const box = q('.bk-text'), pop = q('.bk-pop');
     const mark = i => { host.querySelectorAll('.ln.speaking').forEach(x => x.classList.remove('speaking')); const el = i === null ? null : q(`.ln[data-l="${i}"]`); if (el) { el.classList.add('speaking'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } if (q('.bk-stop')) q('.bk-stop').hidden = i === null; };
-    const play = rate => ui.play(text.de.slice(a, b).map(breaths), rate, k => mark(k === null ? null : a + k));
+    if (tape) {
+      tape.load(Math.min(Math.max(ch, 0), book.voice.length - 1)); q('.bk-tape-at').replaceWith(tape.el);
+      tape.el.onerror = () => { q('.bk-tape small').textContent = 'The recording could not be loaded. Are you online?'; };
+      q('.bk-human').onclick = e => { taping = !taping; q('.bk-tape').hidden = !taping; e.currentTarget.classList.toggle('on', taping); e.currentTarget.setAttribute('aria-pressed', taping); if (taping) tape.el.play().catch(() => {}); else tape.el.pause(); };
+      q('.bk-tape-slow').onclick = e => { const slow = tape.el.playbackRate === 1; tape.rate(slow ? .8 : 1); e.currentTarget.classList.toggle('on', slow); e.currentTarget.setAttribute('aria-pressed', slow); };
+    }
+    const play = rate => { tape?.el.pause(); ui.play(text.de.slice(a, b).map(breaths), rate, k => mark(k === null ? null : a + k)); };
     const pageRead = () => { // the first time you leave a page forwards it counts as read
       ui.stop();
       const now = ui.S().books[id] || [a, 0, 0];
@@ -198,7 +221,7 @@ async function showBook(host, id, ui) {
         x: () => { pop.hidden = true; host.querySelectorAll('.sw.on,.ln.on').forEach(y => y.classList.remove('on')); },
       };
       pop.querySelectorAll('[data-do]').forEach(x => x.onclick = () => does[x.dataset.do](x));
-      ui.speak(raw); inView();
+      if (!tape || tape.el.paused) ui.speak(raw); inView();
     };
   }
   const at = ui.S().books[id];

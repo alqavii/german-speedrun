@@ -226,7 +226,7 @@ function sampleColdProbe(state, { count = 12, now = Date.now(), skipKeys = [] } 
   }
   const wPool = shuffle([...wMature]).concat(shuffle([...wFallback]));
   const pPool = shuffle(Object.keys(state?.p || {}).filter(id => state.p[id]?.c && PAT[id] && !isShift(PAT[id]) && !skip.has('p:' + id)));
-  const sPool = shuffle(Object.keys(state?.s || {}).filter(k => sentItem(state, k) && strengthOf(state.s[k]) >= 7 && !skip.has(k)));
+  const sPool = shuffle(Object.keys(state?.s || {}).filter(k => k[0] !== 'd' && sentItem(state, k) && strengthOf(state.s[k]) >= 7 && !skip.has(k)));
 
   const wantWords = Math.min(wPool.length, Math.round(count * 0.67));
   const targets = [];
