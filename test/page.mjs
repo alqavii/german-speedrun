@@ -59,7 +59,7 @@ async function open([width, height], before = '', at = site) {
   return { run, problems, reload, shot: async file => fs.writeFileSync(file, Buffer.from((await to('Page.captureScreenshot', { format: 'png' })).data, 'base64')) };
 }
 /* Someone who has met the first 600 words and the patterns of A1 and A2, with some of them due */
-const middle = `const S = GAME.state, now = Date.now(), day = 864e5; S.set.onboarded = true; S.ans = 900; S.mode = 'daily';
+const middle = `const S = GAME.state, now = Date.now(), day = 864e5; S.set.onboarded = true; S.set.day = 'long'; S.ans = 900; S.mode = 'daily';
   newWords(S, { n: 600 }).forEach((w, i) => { S.w[w.id] = [3, now + (i % 40 - 6) * day, now - 9 * day, 0, 8, 5]; });
   PATTERNS.filter(p => p.level < 'B1').forEach((p, i) => { S.p[p.id] = { n: 9, ok: 8, h: '01111111', c: 1, t: now - 5 * day, box: 2, due: now + (i % 9 - 1) * day }; });
   localStorage.setItem('german-speedrun', JSON.stringify(S));`;
@@ -89,6 +89,21 @@ const jobs = {
     const rest = await q.run('return bot(400, .9, true)'); say(rest.finished, 'the day does not end on the desktop'); say(half.chats + rest.chats === 1, 'chats on both together: ' + (half.chats + rest.chats)); await new Promise(ok => setTimeout(ok, 2300));
     await p.reload(); say(await p.run(`return until(() => GAME.state.daily?.stage === 'done')`), 'the phone does not learn that the day is over'); say(await p.run(`return until(() => GAME.card?.ended && $('dr-mix'))`), 'the phone does not show the last page');
     for (const k in rest.kinds) half.kinds[k] = (half.kinds[k] || 0) + rest.kinds[k]; return [{ ...half, chats: 1 }, [...bad, ...p.problems, ...q.problems, ...half.problems, ...rest.problems].filter(x => !/401/.test(x))];
+  },
+  'jumping to A2 and B1 chats': async () => {
+    const p = await open([390, 844], `const S = GAME.state; S.set.onboarded = true; localStorage.setItem('german-speedrun', JSON.stringify(S));`), bad = [];
+    const pick = async lv => {
+      await p.run(`location.hash = 'play'; await until(() => $('dy-track')); $('dy-track').click(); await until(() => $('sheet').open && document.querySelector('[data-pick-track="${lv}"]')); document.querySelector('[data-pick-track="${lv}"]').click(); await until(() => !$('sheet').open && $('dy-go'));`);
+      return p.run(`return { unit: GAME.state.daily?.unit, kick: document.querySelector('.start .kick')?.textContent || '', wide: document.documentElement.scrollWidth > innerWidth };`);
+    };
+    const b1 = await pick('B1');
+    if (b1.unit !== 81 || !/^B1 · Chat 1 of 30/.test(b1.kick)) bad.push('B1 jump failed: ' + JSON.stringify(b1));
+    if (b1.wide) bad.push('B1 start too wide');
+    const a2 = await pick('A2');
+    if (a2.unit !== 51 || !/^A2 · Chat 1 of 30/.test(a2.kick)) bad.push('A2 jump failed: ' + JSON.stringify(a2));
+    if (a2.wide) bad.push('A2 start too wide');
+    const r = await p.run('return bot(400, .9, true)');
+    return [r, [...bad, ...played(r, p, { end: true, talk: true, chat: true })]];
   },
   'a learner in the middle': async () => { const p = await open([1280, 800], middle), r = await p.run('return bot(400, .85, true)'); return [r, played(r, p, { end: true, talk: true, story: true })]; },
   'every view, story and book': async () => {

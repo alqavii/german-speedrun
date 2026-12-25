@@ -10,7 +10,7 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 - **6,537 words and phrases** (A1–C1), the useful ones first. Every single word comes with a sentence of its own, and about 1,600 are met in two or more.
 - **Casual German** (`#casual`): 1,896 of those are texting, sweet talk, slang and everyday lines, with notes on literal meaning and tone, plus 12 text threads and 11 spoken chats. Text abbreviations (`hdl`, `vllt`) are read aloud in full, taken from a note that starts "Short for".
 - **129 strong & irregular verbs** grouped by vowel family.
-- **One short chat a day**: 50 of them, each with a few new words and one rule to find. You end by saying your side of it, and then the day is over. Nothing in it asks you to make up a text from nothing.
+- **One short chat a day (A1–B1)**: 110 chats across three tracks you can jump straight into — **A1** (50 chats, first 300 words & core grammar), **A2** (30 chats, everyday spoken & standard German), and **B1** (30 chats, work, debates, nuanced spoken & formal German). Each introduces new words and a rule or register tip, ends with you saying your side, and finishes for the day. Nothing in it asks you to make up a text from nothing.
 - **30 conversations** (A1–B2) in **Speak**: say each of your lines after the other person, then answer from memory with their line as the cue.
 - **15 real books** in **Read**, open from day one: eleven pieces by Kafka, with all of *Die Verwandlung*, and four Grimm tales, in the original German. Every word explains itself, every sentence has its English. Ten of them have a real human voice (LibriVox).
 - **46 graded interactive stories** (A1–C1, up to 300 words) in **Read** with live **Grammar Lens** toggles (Genders, Verbs, Cases, Connectors, English, Listen First), clickable words, audio, linked patterns, and comprehension checks.
@@ -51,9 +51,9 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 
 ## The daily run
 
-**A day with a chat** (`js/daily.js`, the 50 chats in `js/path.js` and `js/path-2.js`) is the usual one: about ten minutes, about six new words, and then the day is over. **Again** (yesterday's chat, your side of it), **review** (due words, several to a sentence), **new** words, today's **chat** (hear it, read it, find the rule in it), and **play** (say your side). With more than 45 words waiting there is no new chat that day.
+**A day with a chat** (`js/daily.js`, the 110 chats in `js/path.js`–`js/path-4.js`: 50 A1, 30 A2, 30 B1) is the usual one: **again** (yesterday's chat, your side of it), **review** (due words, several to a sentence), **new** words, today's **chat** (hear it, read it, find the rule or spoken-vs-standard note in it), and **play** (say your side). A1 chats use only words taught so far; A2 and B1 chats blend natural spoken and formal German with tap-to-gloss dictionary lookups. With more than 45 words waiting there is no new chat that day. You can switch straight to A1, A2, or B1 from the daily start screen.
 
-**The long run** is what you get after the fiftieth chat, or if you choose it in the settings or start above A1:
+**The long run** is what you get after the B1 chats, or if you choose it in the settings or start at B2/C1:
 
 1. **Review**: due words, patterns and sentences, as before.
 2. **Meet**: new words arrive inside a sentence written for them (`js/meet.js`), never on their own.
@@ -116,7 +116,7 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 - `js/words-2.js`: common words that `js/words.js` did not have, each on one line with its sentence and its parts
 - `js/meet.js`, `js/meet-2.js`: a sentence for each new word. `js/sentences.js`, `js/forge.js`: the bends, everyday lines and replies. `js/dialogs.js`: the conversations. `js/drills.js`: the cards made from them
 - `js/course.js`: what comes next and how a long run is shared out (DOM-free)
-- `js/daily.js`: the day with a chat (DOM-free); `js/path.js`, `js/path-2.js`: the chats themselves
+- `js/daily.js`: the day with a chat (DOM-free); `js/path.js`, `js/path-2.js` (A1), `js/path-3.js` (A2), `js/path-4.js` (B1 + reader): the chats themselves
 - `js/merge.js`: joins the saves of two devices (`node test/save.mjs` checks it). With `SAVE_PASS` set in Vercel, the cloud save only opens with that passphrase
 - `js/stories-2.js`: 18 more stories as plain text (the format is explained at the top). A word the dictionary does not know goes on the `#` line, and `node test/check.js` names any that are missing
 - `js/stories.js`: the first 28 graded stories with Grammar Lens annotations & quizzes. `cast` names each speaker, and `by` on a line says who speaks it; `castVoice()` in `js/engine.js` finds them a man's or woman's voice

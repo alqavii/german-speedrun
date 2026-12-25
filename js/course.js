@@ -49,7 +49,7 @@ const COURSE = (() => {
   CASUAL_TEXT.split('|').forEach((k, i) => { const w = by.get(k)?.find(w => w.casual); if (w) at.set(w, i - 100); });
   const main = WORDS.filter(w => !w.casual).sort((a, b) => at.get(a) - at.get(b)), side = WORDS.filter(w => w.casual).sort((a, b) => at.get(a) - at.get(b)), out = [];
   while (main.length || side.length) out.push((out.length % CASUAL_EVERY === CASUAL_EVERY - 1 && side.length ? side : main.length ? main : side).shift());
-  return uniq([...PATH.flatMap(u => u.words.map(w => WORD[w.de])).filter(Boolean), ...out]);
+  return uniq([...PATH.filter(u => u.level === 'A1').flatMap(u => u.words.map(w => WORD[w.de])).filter(Boolean), ...out]);
 })();
 const COURSE_AT = new Map(COURSE.map((w, i) => [w.id, i]));
 /* The next words you have not met. floor: the level you were placed at, so nothing easier turns up. */

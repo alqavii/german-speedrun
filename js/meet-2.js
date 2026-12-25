@@ -1653,7 +1653,7 @@ technisch | Wir haben ein *technisches* Problem. | We have a technical problem.
 nachholen | Können wir das Treffen *nachholen*? | Can we make up for the meeting another time?
 s Wachs | Die Kerze ist aus echtem *Wachs*. | The candle is made of real wax.
 furchtbar | Das Wetter ist *furchtbar*. | The weather is terrible.
-sympathisch | Dein neuer Freund ist mir sehr *sympathisch*. | I really like your new boyfriend.
+sympathisch | Deine neue Freundin ist mir sehr *sympathisch*. | I really like your new girlfriend.
 unsicher | Ich bin mir da *unsicher*. | I'm unsure about that.
 e Lieferung | Die *Lieferung* ist kostenlos. | Delivery is free.
 e Leistung | Das war eine tolle *Leistung*! | That was a great performance!

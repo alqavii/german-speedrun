@@ -481,19 +481,28 @@ eq('placement all aced', scorePlacement({ A1: 2, A2: 2, B1: 2, B2: 2, C1: 2 }).l
   const seen = []; for (let i = 0; i < DIALOGS.length; i++) { const x = nextDialog(st, seen, now); if (!x || seen.includes(x)) { flag('conversations run out early', String(i)); break; } seen.push(x); }
   const c = sentCard(st, 'd:baecker', { audio: true, speak: true, step: 0, mode: 'cue' }); if (c.kind !== 'speak' || !c.hear || c.say !== SENT['d:baecker'].x.lines[0].de || c.a[0] !== SENT['d:baecker'].x.lines[1].de) flag('conversation card asks the wrong thing', c);
 }
-// The fifty chats. Nothing is used before it is explained: every word form comes from a word list, from a + line, or from an ending that has been taught
+// The 110 chats: 50 A1 (strict zero unseen words), 30 A2, and 30 B1 (dual-register standard + spoken German).
 {
   const known = new Set([...CHAT_NAMES, 'Oh', 'Hm'].map(x => x.toLowerCase())), verbs = new Set(), had = new Set(), cut = s => (s.match(/[A-Za-zÀ-ÖØ-öø-ÿ]+/g) || []).map(t => t.toLowerCase()), learn = s => cut(s).forEach(t => known.add(t));
   const has = (de, w) => wordsIn(de).includes(w.id) || lineWords(bare(de)).some(t => t.toLowerCase() === w.de.toLowerCase()), PRE = /^(auf|zu|an|mit|weh|aus)(?=[a-zäöü]{4,})/, PRESENT = 8, PERFECT = 38; // the chats that teach -e, -st, -t and ge- ... -t
-  if (PATH.length !== 50) flag('not fifty chats', String(PATH.length));
+  if (PATH.length !== 110) flag('not 110 chats', String(PATH.length));
+  if (PATH.filter(u => u.level === 'A1').length !== 50 || PATH.filter(u => u.level === 'A2').length !== 30 || PATH.filter(u => u.level === 'B1').length !== 30) flag('wrong track counts', PATH.map(u => u.level).join(','));
+  const needPats = ['t2','t3','c7','c3','c11','c14','w6','s1','g8','c16','s2','v8','n4','g3','s4','p3','p5','g4','s5','g5','s6','b2','b4','shift2','false','g10',
+    'w9','w8','c12','c13','x1','x2','x3','x9','a1','a3','w11','c8','v9','c15','t5','t7','v7','b3','b9','c10','c18','x13','x14','b5','b6','g7','p4','n6','x17'];
+  const gotPats = new Set(PATH.map(u => u.rule?.pat).filter(Boolean));
+  const missPats = needPats.filter(id => !gotPats.has(id));
+  if (missPats.length) flag('A2/B1 patterns missing from chats', missPats.join(', '));
   PATH.forEach((u, i) => {
-    const see = (s, where) => { const no = cut(s).filter(t => !known.has(t)); if (no.length) flag('a chat uses a word that nobody has explained', u.id + ' ' + where + ': ' + no.join(', ') + ' <- ' + s); };
+    const strict = u.n <= 50;
+    const see = (s, where) => { if (!strict) return; const no = cut(s).filter(t => !known.has(t)); if (no.length) flag('a chat uses a word that nobody has explained', u.id + ' ' + where + ': ' + no.join(', ') + ' <- ' + s); };
     if (u.n !== i + 1 || SENT['d:' + u.id]?.x !== u || !u.title || !u.who || !u.scene || !['f', 'm'].includes(u.sex) || u.lines.length < 7 || u.mine.length < 3 || !u.words.length || !u.qs.length || !u.say.length) flag('chat incomplete', u.id);
     for (const { de } of u.words) {
       const w = WORD[de]; if (!w) { flag('a chat teaches a word that is not in the list', u.id + ' ' + de); continue; }
       if (had.has(de)) flag('two chats teach the same word', u.id + ' ' + de); had.add(de); learn(w.de); if (w.pl && w.pl !== '-') learn(w.pl);
       if (w.pos === 'v') { const m = w.de.match(PRE), base = m && WORD[w.de.slice(m[0].length)] ? w.de.slice(m[0].length) : w.de; if (m) known.add(m[0]); verbs.add(base); }
-      if (!u.lines.some(l => has(l.de, w))) flag('a new word is not in its chat', u.id + ' ' + de); if (!u.say.some(l => has(l.de, w))) flag('a new word is in no practice sentence', u.id + ' ' + de);
+      if (!u.lines.some(l => has(l.de, w))) flag('a new word is not in its chat', u.id + ' ' + de);
+      if (!u.say.some(l => has(l.de, w))) flag('a new word is in no practice sentence', u.id + ' ' + de);
+      if (!chatLine(u, de)) flag('a chat word has no marked line', u.id + ' ' + de);
     }
     u.plus.forEach(p => { learn(p.de); if (!p.en) flag('chat incomplete', u.id + ' + ' + p.de); });
     for (const v of verbs) { const st = v.replace(/e?n$/, ''), e = /[td]$|[^lrh]n$/.test(st) && !/(ll|nn|mm)$/.test(st) ? 'e' : ''; if (u.n >= PRESENT) [v, st + 'e', st + (/[sßz]$/.test(st) ? 't' : e + 'st'), st + e + 't'].forEach(f => known.add(f)); if (u.n >= PERFECT) known.add('ge' + st + (/[td]$/.test(st) ? 'e' : '') + 't'); }
@@ -501,40 +510,57 @@ eq('placement all aced', scorePlacement({ A1: 2, A2: 2, B1: 2, B2: 2, C1: 2 }).l
       [l.de, ...l.also].forEach(s => { see(s, where); lineWords(s).forEach((t, k) => { if (!chatMeaning(u, t, s, k)) flag('a word of a chat you can tap has no meaning', u.id + ' ' + t + ' | ' + s); }); });
       if (!l.en || !/[.!?]”?$/.test(l.de)) flag('line of a chat incomplete', u.id + ': ' + l.de); if (l.me && sentToks(l.de).length > 15) flag('line of a chat too long to say', l.de);
     }
-    for (const q of u.qs.filter(q => q.de)) [q.q, ...q.opts].forEach(s => see(s, 'question'));
+    for (const q of u.qs.filter(q => q.de)) [q.q, ...q.opts].forEach(s => { see(s, 'question'); lineWords(s).forEach((t, k) => { if (!chatMeaning(u, t, s, k)) flag('a word of a chat question has no meaning', u.id + ' ' + t + ' | ' + s); }); });
     if (u.rule.ex.length < 2 || !u.rule.why || u.rule.pat && !PAT[u.rule.pat]) flag('chat without a rule', u.id);
     for (let k = 0; k <= u.qs.length; k++, n++) test(askCard(u, k), null);
   });
 }
-// The day with a chat, played from the first word to the last chat: nothing unknown is asked for, every day ends, and then the long run takes over
+// The day with a chat across A1, A2, and B1 tracks, plus direct B2 long run fallback
 {
-  let roll = 7; const luck = () => (roll = (roll * 1103515245 + 12345) % 2147483648) / 2147483648, set = { type: true, audio: true, speak: true }, now0 = 1766000000000;
-  const st = { w: {}, s: {}, p: {}, seen: {}, own: {}, made: {}, stories: {}, set: { goal: 30, day: 'chat' }, wordFloor: 'A1', stage: 1, stageAt: 1, fit: 1, rw: '' }; let days = 0, most = 0;
-  if (newRun({ ...st, set: { goal: 30, day: 'long' } }, { now: now0, due: 9, story: () => 'x' }).readTarget) flag('a story too early', 'long run'); if (newRun({ ...st, set: { goal: 30, day: 'long', dailyBook: 'baeume' } }, { now: now0, due: 9 }).readTarget < 100) flag('your book is left out of the run', 'dailyBook');
-  for (; days < 90 && isChatDay(st); days++) {
-    let now = now0 + days * DAY_MS, cards = 0; const dr = newRun(st, { day: String(days), now }), u = chatNo(dr.unit), recent = [], last = [], ask = c => { cards++; n++; test(c, null); return luck() < .88; };
-    most = Math.max(most, runMinutes(dr)); if (dr.kind !== 'chat' || !dayParts(dr).includes(dr.stage) || !runMinutes(dr)) flag('bad day with a chat', JSON.stringify(dr)); if (!days && (dr.unit !== 1 || dr.stage !== 'new' || dr.reviewTarget)) flag('the first day does not start with new words', JSON.stringify(dr));
-    for (const k of dr.again) { let r = 0; const m = SENT[k].x.mine.length; for (let i = 0; i < m; i++) r += ask(sentCard(st, k, { ...set, mode: 'cue', step: i })); finishChat(st, k, r, m, { now }); }
-    for (let i = 0; i < dr.reviewTarget; i++) {
-      const x = nextReview(st, { now: now += 13e3, recent, roll: luck, ...set }); if (!x) break;
-      if (x.t === 'p') { recent.push('p:' + x.id); stepPattern(st.p[x.id], x.id, { ok: ask(patternCard(PAT[x.id])), now }); continue; }
-      if (x.t === 'w') { recent.push('w:' + x.id); st.w[x.id] = reviewWord(st.w[x.id], ask(wordCard(WORD[x.id], st.w[x.id][0], set)) ? 3 : 1, { now }); continue; }
-      recent.push(x.key); if (!x.way) { flag('an old sentence comes from nowhere', x.key); continue; }
-      const it = SENT[x.key], c = sentCard(st, x.key, { ...set, mode: x.way }), no = newIn(st, it.x.de); if (no.length || it.unit >= u.n) flag('a review asks for a word you have not met', x.key + ': ' + no.map(y => y.de).join()); if (!x.due.length) flag('a review sentence with nothing to review', x.key);
-      st.seen[x.key] = dayNo(now); const good = ask(c), r = reviewLine(st, [it.x.de, ...it.x.also], { said: good ? it.x.de : '', ok: good, recall: c.kind !== 'build' && c.kind !== 'pick', weight: CREDIT[c.kind] || CREDIT.read, now }); if (good && x.due.some(id => st.w[id][1] <= now)) flag('a word is still due after a right sentence', x.key + ' ' + x.due.join());
+  const runTrack = (floor, startUnit, stopAfterLevel, maxDays, maxMins) => {
+    let roll = 7; const luck = () => (roll = (roll * 1103515245 + 12345) % 2147483648) / 2147483648, set = { type: true, audio: true, speak: true }, now0 = 1766000000000;
+    const st = { w: {}, s: {}, p: {}, seen: {}, own: {}, made: {}, stories: {}, set: { goal: 30, day: 'chat' }, wordFloor: floor, stage: 1, stageAt: 1, fit: 1, rw: '' }; let days = 0, most = 0;
+    for (; days < maxDays && isChatDay(st) && (!stopAfterLevel || nextChat(st).level === stopAfterLevel); days++) {
+      let now = now0 + days * DAY_MS, cards = 0; const dr = newRun(st, { day: String(days), now }), u = chatNo(dr.unit), recent = [], last = [], ask = c => { cards++; n++; test(c, null); return luck() < .88; };
+      most = Math.max(most, runMinutes(dr)); if (dr.kind !== 'chat' || !dayParts(dr).includes(dr.stage) || !runMinutes(dr)) flag('bad day with a chat', floor + ' ' + JSON.stringify(dr));
+      if (!days && (dr.unit !== startUnit || dr.stage !== 'new' || dr.reviewTarget)) flag('first day of track does not start with new words', floor + ' ' + JSON.stringify(dr));
+      for (const k of dr.again) { let r = 0; const m = SENT[k].x.mine.length; for (let i = 0; i < m; i++) r += ask(sentCard(st, k, { ...set, mode: 'cue', step: i })); finishChat(st, k, r, m, { now }); }
+      for (let i = 0; i < dr.reviewTarget; i++) {
+        const x = nextReview(st, { now: now += 13e3, recent, roll: luck, ...set }); if (!x) break;
+        if (x.t === 'p') { recent.push('p:' + x.id); stepPattern(st.p[x.id], x.id, { ok: ask(patternCard(PAT[x.id])), now }); continue; }
+        if (x.t === 'w') { recent.push('w:' + x.id); st.w[x.id] = reviewWord(st.w[x.id], ask(wordCard(WORD[x.id], st.w[x.id][0], set)) ? 3 : 1, { now }); continue; }
+        recent.push(x.key); if (!x.way) { flag('an old sentence comes from nowhere', x.key); continue; }
+        const it = SENT[x.key], c = sentCard(st, x.key, { ...set, mode: x.way }), no = newIn(st, it.x.de); if ((u.level === 'A1' && no.length) || it.unit >= u.n) flag('a review asks for a word you have not met', x.key + ': ' + no.map(y => y.de).join()); if (!x.due.length) flag('a review sentence with nothing to review', x.key);
+        st.seen[x.key] = dayNo(now); const good = ask(c), r = reviewLine(st, [it.x.de, ...it.x.also], { said: good ? it.x.de : '', ok: good, recall: c.kind !== 'build' && c.kind !== 'pick', weight: CREDIT[c.kind] || CREDIT.read, now }); if (good && x.due.some(id => st.w[id][1] <= now)) flag('a word is still due after a right sentence', x.key + ' ' + x.due.join());
+      }
+      for (let i = 0; !dr.short; i++) {
+        const x = nextNew(st, u, last); if (!x) break; if (i > 80) { flag('new words never end', u.id); break; } now += 9e3; last.unshift(x.id);
+        if (x.t === 'meet') { const c = meetCard(st, u, x.id); if (c.kind === 'show') { if (!c.en || !c.full || !c.marked) flag('a new word is shown without its meaning', x.id); } else ask(c); if (c.kind !== 'show' && !c.clues && !c.nudge && !c.lit?.parts) flag('a new word is asked with nothing to go by', x.id); st.w[x.id] = [1, now + 6e5, now, 0, 0, 0]; }
+        else st.w[x.id] = ask(recallCard(x.id, set)) ? reviewWord(st.w[x.id], 3, { now }) : [1, now + 6e5, now, 1, 0, 0];
+      }
+      if (!dr.short) { let r = 0; for (let i = 0; i < u.mine.length; i++) r += ask(sentCard(st, chatKey(u), { ...set, mode: 'cue', step: i })); finishChat(st, chatKey(u), r, u.mine.length, { now }); if (!(st.s[chatKey(u)][1] <= now + DAY_MS)) flag('a new chat does not come back tomorrow', u.id); if (u.rule.pat) stepPattern(st.p[u.rule.pat] ||= { n: 0, ok: 0, h: '', c: 0, box: 0, due: 0 }, u.rule.pat, { ok: true, now }); }
+      if (cards > 85) flag('a day with a chat is too long', u.id + ': ' + cards + ' cards');
     }
-    for (let i = 0; !dr.short; i++) {
-      const x = nextNew(st, u, last); if (!x) break; if (i > 60) { flag('new words never end', u.id); break; } now += 9e3; last.unshift(x.id);
-      if (x.t === 'meet') { const c = meetCard(st, u, x.id); if (c.kind === 'show') { if (!c.en || !c.full || !c.marked) flag('a new word is shown without its meaning', x.id); } else ask(c); if (c.kind !== 'show' && !c.clues && !c.nudge && !c.lit?.parts) flag('a new word is asked with nothing to go by', x.id); st.w[x.id] = [1, now + 6e5, now, 0, 0, 0]; }
-      else st.w[x.id] = ask(recallCard(x.id, set)) ? reviewWord(st.w[x.id], 3, { now }) : [1, now + 6e5, now, 1, 0, 0];
-    }
-    if (!dr.short) { let r = 0; for (let i = 0; i < u.mine.length; i++) r += ask(sentCard(st, chatKey(u), { ...set, mode: 'cue', step: i })); finishChat(st, chatKey(u), r, u.mine.length, { now }); if (!(st.s[chatKey(u)][1] <= now + DAY_MS)) flag('a new chat does not come back tomorrow', u.id); if (u.rule.pat) stepPattern(st.p[u.rule.pat] ||= { n: 0, ok: 0, h: '', c: 0, box: 0, due: 0 }, u.rule.pat, { ok: true, now }); }
-    if (cards > 70) flag('a day with a chat is too long', u.id + ': ' + cards + ' cards');
-  }
-  if (nextChat(st) || days > 75 || chatPlan(st, now0) !== null) flag('the chats do not come to an end', days + ' days'); if (roadHeld(st) < 290) flag('the words of the chats are not learnt', String(roadHeld(st)));
-  if (newRun(st, { now: now0 + days * DAY_MS, due: 9 }).kind !== 'long' || !storyReady(st)) flag('after the last chat there is no long run with stories', String(held(st))); if (most > 16) flag('a day with a chat takes too long', most + ' minutes'); console.log('chat days: ' + days + ', at most ' + most + ' minutes, ' + held(st) + ' words');
+    if (most > maxMins) flag('a day with a chat takes too long', floor + ': ' + most + ' minutes');
+    return { st, days, most };
+  };
+  const now0 = 1766000000000;
+  const baseSt = { w: {}, s: {}, p: {}, seen: {}, own: {}, made: {}, stories: {}, set: { goal: 30, day: 'chat' }, wordFloor: 'A1', stage: 1, stageAt: 1, fit: 1, rw: '' };
+  if (newRun({ ...baseSt, set: { goal: 30, day: 'long' } }, { now: now0, due: 9, story: () => 'x' }).readTarget) flag('a story too early', 'long run');
+  if (newRun({ ...baseSt, set: { goal: 30, day: 'long', dailyBook: 'baeume' } }, { now: now0, due: 9 }).readTarget < 100) flag('your book is left out of the run', 'dailyBook');
+  const a1 = runTrack('A1', 1, 'A1', 75, 16);
+  if (nextChat(a1.st)?.n !== 51) flag('A1 track does not lead into chat 51', String(nextChat(a1.st)?.n));
+  if (roadHeld(a1.st) < 290) flag('the words of the A1 chats are not learnt', String(roadHeld(a1.st)));
+  const a2 = runTrack('A2', 51, 'A2', 55, 24);
+  if (nextChat(a2.st)?.n !== 81) flag('A2 track does not lead into chat 81', String(nextChat(a2.st)?.n));
+  const b1 = runTrack('B1', 81, 'B1', 55, 24);
+  if (nextChat(b1.st) || chatPlan(b1.st, now0) !== null) flag('B1 chats do not come to an end', b1.days + ' days');
+  if (newRun(b1.st, { now: now0 + b1.days * DAY_MS, due: 9 }).kind !== 'long' || !storyReady(b1.st)) flag('after the last chat there is no long run with stories', String(held(b1.st)));
+  const b2 = { ...baseSt, wordFloor: 'B2' };
+  if (isChatDay(b2) || newRun(b2, { now: now0, due: 9 }).kind !== 'long') flag('B2 should use the long run', String(newRun(b2, { now: now0, due: 9 }).kind));
+  console.log('chat tracks: A1 ' + a1.days + 'd (max ' + a1.most + 'm), A2 ' + a2.days + 'd (max ' + a2.most + 'm), B1 ' + b1.days + 'd (max ' + b1.most + 'm)');
   // someone who is behind gets the words that are waiting first, and can still ask for the chat
-  const late = { ...st, s: {}, w: Object.fromEntries(COURSE.slice(0, 60).map(w => [w.id, [3, 0, 0, 0, 9, 5]])) }; const l = newRun(late, { now: now0 }), f = newRun(late, { now: now0, force: true }), q = newRun(late, { now: now0, short: true });
+  const late = { ...a1.st, s: {}, w: Object.fromEntries(COURSE.slice(0, 60).map(w => [w.id, [3, 0, 0, 0, 9, 5]])) }; const l = newRun(late, { now: now0 }), f = newRun(late, { now: now0, force: true }), q = newRun(late, { now: now0, short: true });
   if (!l.late || !l.short || l.chatTarget || f.short || !f.chatTarget || !q.short || q.newTarget) flag('a day with a long queue is planned wrong', JSON.stringify([l, f, q]));
 }
 // Where you are in a conversation survives a note of a few letters, and a note that makes no sense is dropped

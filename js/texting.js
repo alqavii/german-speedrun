@@ -4,7 +4,7 @@ const TEXTERS = [
   { id: 'lena', name: 'Lena', who: 'your girlfriend', sex: 'f', hue: 350, face: { skin: '#f6cfb5', hair: '#8a4a2b', style: 'long', top: '#e86a8a' }, openers: [
     { de: 'Naaa Schatz, was machst du gerade? 😘', en: 'Heyyy darling, what are you doing right now?', ideas: [['lieg noch im Bett, und du?', 'still lying in bed, and you?'], ['ich denk an dich', "I'm thinking of you"], ['bin gerade auf Arbeit', "I'm at work right now"]] },
     { de: 'Ich hab endlich Feierabend! Wie war dein Tag?', en: "I'm finally off work! How was your day?", ideas: [['war ganz okay, und deiner?', 'it was all right, and yours?'], ['stressig, ich bin müde', "stressful, I'm tired"], ['jetzt besser, weil du schreibst', "better now that you're texting"]] }] },
-  { id: 'jonas', name: 'Jonas', who: 'your boyfriend', sex: 'm', hue: 205, face: { skin: '#f3c9a5', hair: '#d9a441', style: 'beard', top: '#3f7fb5' }, openers: [
+  { id: 'jonas', name: 'Jonas', who: 'your flatmate', sex: 'm', hue: 205, face: { skin: '#f3c9a5', hair: '#d9a441', style: 'beard', top: '#3f7fb5' }, openers: [
     { de: 'Moin. Schon wach?', en: 'Morning. Awake yet?', ideas: [['ja, gerade aufgestanden', 'yes, just got up'], ['nee, noch fünf Minuten', 'nah, five more minutes'], ['Moin! Hast du gut geschlafen?', 'Morning! Did you sleep well?']] },
     { de: 'Ich koch heute Abend. Worauf hast du Hunger?', en: "I'm cooking tonight. What are you hungry for?", ideas: [['auf Pasta!', 'pasta!'], ['überrasch mich', 'surprise me'], ['soll ich was mitbringen?', 'should I bring anything?']] }] },
   { id: 'mia', name: 'Mia', who: 'your new match', sex: 'f', hue: 290, face: { skin: '#e2a982', hair: '#2b2233', style: 'bun', top: '#9a6bd1' }, openers: [

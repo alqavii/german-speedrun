@@ -11,7 +11,7 @@ const CTEST_PASSAGES = [
   {
     id: 'ct_a1_1', level: 'A1', title: 'Am Samstagmorgen', topic: 'Weekend routine',
     skip: ['Bäcker', 'Sonntag', 'Samstag', 'Thomas', 'Küche'],
-    text: 'Am Samstag schlafe ich immer lange und trinke zuerst Kaffee. Danach gehe ich zu Fuß in die kleine Stadt und kaufe frisches Brot bei dem freundlichen Mann im Laden. Mein Freund kommt um elf Uhr vorbei und bringt warme Brötchen für uns beide mit. Wir sitzen zusammen am Tisch, essen Käse und Obst und reden über die ganze Woche. Nach dem Essen räumen wir schnell alles auf und machen einen langen Spaziergang durch den ruhigen Park hinter dem Bahnhof. Dort scheint die Sonne sehr warm und viele Kinder spielen laut auf der grünen Wiese.',
+    text: 'Am Samstag schlafe ich immer lange und trinke zuerst Kaffee. Danach gehe ich zu Fuß in die kleine Stadt und kaufe frisches Brot bei dem freundlichen Mann im Laden. Meine Freundin kommt um elf Uhr vorbei und bringt warme Brötchen für uns beide mit. Wir sitzen zusammen am Tisch, essen Käse und Obst und reden über die ganze Woche. Nach dem Essen räumen wir schnell alles auf und machen einen langen Spaziergang durch den ruhigen Park hinter dem Bahnhof. Dort scheint die Sonne sehr warm und viele Kinder spielen laut auf der grünen Wiese.',
   },
   {
     id: 'ct_a1_2', level: 'A1', title: 'Im Supermarkt', topic: 'Shopping',

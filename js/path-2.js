@@ -1003,23 +1003,3 @@ s Oma kennt die ganze Welt. = Grandma knows the whole world.
 s Das weiß ich selbst! = I know that myself!
 s Hast du das selbst geschrieben? = Did you write that yourself?
 `;
-
-/* ---------- Reader ---------- */
-const PATH = (() => {
-  const out = [], cut = (s, by) => s.split(by).map(x => x.trim()), eq = s => { const i = s.indexOf(' = '); return i < 0 ? [s.trim(), ''] : [s.slice(0, i).trim(), s.slice(i + 3).trim()]; };
-  const ask = s => { const [q, a] = eq(s), opts = cut(a, ' / '); return { q, a: opts[0], opts }; };
-  let u = null;
-  for (const raw of (PATH_TEXT_1 + PATH_TEXT_2).split('\n')) {
-    const l = raw.trim(); if (!l) continue;
-    const kind = l[0], rest = l.slice(1).trim();
-    if (kind === '#') { const [n, title, who, sex, scene] = cut(rest, '|'); out.push(u = { n: +n, id: 'c' + n.padStart(2, '0'), level: 'A1', title, who, sex, scene, words: [], plus: [], lines: [], rule: null, qs: [], say: [] }); }
-    else if (kind === 'w') { const [de, clue = '', why = ''] = cut(rest, '|'); u.words.push({ de, clue, why }); }
-    else if (kind === '+') { const [de, en] = eq(rest); u.plus.push({ de, en }); }
-    else if (kind === '<' || kind === '>') { const [de, en] = eq(rest), [main, ...also] = cut(de, ' / '); u.lines.push({ me: kind === '>', de: main, also, en }); }
-    else if (kind === 'r') { const [pat, ex, q, title, why] = cut(rest, '|'); u.rule = { pat: pat === '-' ? '' : pat, ex: cut(ex, ' ; ').map(x => { const [de, en] = eq(x); return { de, en }; }), ...ask(q), title, why }; }
-    else if (kind === 'q' || kind === 'Q') u.qs.push({ ...ask(rest), de: kind === 'q' });
-    else if (kind === 's') { const [de, en] = eq(rest), [main, ...also] = cut(de, ' / '); u.say.push({ de: main, also, en }); }
-  }
-  for (const x of out) x.mine = x.lines.map((l, i) => l.me ? i : -1).filter(i => i >= 0);
-  return out;
-})();

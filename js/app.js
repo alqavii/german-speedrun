@@ -1748,24 +1748,40 @@ function partText(dr, s) {
     story: ['A story', plural(n, 'word')],
   }[s];
 }
-const onRoad = () => !(LEVEL_IDX[S.wordFloor] || 0);
-const roadHtml = () => `${chatRoad(chatsOpen(S))}<p class="fine">${chatsOpen(S)} of ${PATH_END} chats, ${roadHeld(S)} of the first 300 words</p>`;
+const onRoad = () => onChatTrack(S);
+const trackLabel = u => { const t = trackOf(u.level); return t ? `${u.level} · Chat ${u.n - t.from + 1} of ${t.to - t.from + 1}` : `Chat ${u.n} of ${PATH_END}`; };
+const roadHtml = (u = nextChat(S)) => {
+  const t = trackOf(u?.level || S.wordFloor) || PATH_TRACKS[0], total = t.to - t.from + 1, done = trackDone(S, t);
+  return `${chatRoad(done, t)}<p class="fine">${done} of ${total} ${t.level} chats, ${trackHeld(S, t)} of ${trackWords(t)} words</p>`;
+};
+function openTrackSheet() {
+  const info = [
+    ['A1', 'Chats 1–50 · First 300 words & core grammar'],
+    ['A2', 'Chats 51–80 · Everyday & spoken German, dative, reflexives, past'],
+    ['B1', 'Chats 81–110 · Work, debates, nuanced spoken & formal German'],
+  ];
+  openSheet(`<h2 id="s-title">Choose your chat level</h2><p class="lead">Jump straight to the track that fits you. Your saved progress stays intact.</p><div class="choices">${info.map(([lv, desc]) => `<button type="button" class="choice-card${S.wordFloor === lv ? ' on' : ''}" data-pick-track="${lv}"><b>${lv}</b><span>${esc(desc)}</span></button>`).join('')}</div><div class="row"><button class="btn alt" id="s-close" type="button">Close</button></div>`);
+  $('sheet').querySelectorAll('[data-pick-track]').forEach(b => b.onclick = () => {
+    const lv = b.dataset.pickTrack; S.wordFloor = lv; S.set.day = 'chat'; $('sheet').close();
+    const now = ensureDailyRun(); if (untouched(now)) { makeRun(); save(); next(); } else anotherRun();
+  });
+}
 function showStart(dr) {
   if (untouched(dr)) dr = makeRun(); // planned again with what is waiting now
   const u = dr.kind === 'chat' ? chatNo(dr.unit) : null, begun = !!dr.talk || dayParts(dr).some(s => partOf(dr, s).done), mins = runMinutes(dr), at = dayParts(dr).indexOf(dr.stage), waiting = dueIds(S, NOW()).length;
   const rest = u ? { ...dr, newTarget: 0, chatTarget: 0, playTarget: 0 } : { ...dr, newTarget: 0, talkTarget: 0, speakTarget: 0, readTarget: 0 }, only = !dr.short && ['again', 'review'].includes(dr.stage) && dayParts(rest).some(s => partLeft(rest, s)) ? runMinutes(rest) : 0;
   const head = !u ? ['The long run', dr.short ? 'Only what is waiting' : 'Your daily run', dr.short ? '' : 'Reviews first, then new words, then whole sentences.']
     : dr.late ? ['Today', 'The words that are waiting', `${plural(waiting, 'word')} waiting: a new chat would only add to the pile. “${u.title}” comes when it is smaller.`]
-      : dr.short ? ['Today', 'Only the reviews', `“${u.title}” is there when you want it.`] : [`Chat ${u.n} of ${PATH_END}`, u.title, u.scene];
+      : dr.short ? ['Today', 'Only the reviews', `“${u.title}” is there when you want it.`] : [trackLabel(u), u.title, u.scene];
   drawDailyBar(); drawCheckupBanner(); $('rack').innerHTML = '';
   const days = streakDays(); headLine('Today', days > 1 ? `${days} days in a row.` : 'A little every day is what counts.');
   $('card').innerHTML = `<div class="win start"><div><p class="kick">${esc(head[0])}</p><h2>${esc(head[1])}</h2>${head[2] ? `<p>${esc(head[2])}</p>` : ''}</div>
     <button class="btn go" id="dy-go" type="button">${begun ? `Continue, ${plural(mins, 'minute')} left` : `Start, about ${plural(mins, 'minute')}`}</button>
     <ol class="parts">${dayParts(dr).map((s, i) => { if (!partOf(dr, s).target) return ''; const [what, much] = partText(dr, s); return `<li class="${i < at ? 'done' : i === at && begun ? 'now' : ''}"><b>${PART_NAMES[s]}</b><span>${esc(what)}</span><small>${i < at ? 'done' : much}</small></li>`; }).join('')}</ol>
-    <div class="row alts">${only ? `<button class="plain" id="dy-only" type="button">Only the reviews, ${plural(only, 'minute')}</button>` : ''}${u && dr.short ? '<button class="plain" id="dy-anyway" type="button">The chat anyway</button>' : ''}${u ? '<button class="plain" id="dy-kind" data-to="long" type="button">The long run instead</button>' : onRoad() && nextChat(S) ? '<button class="plain" id="dy-kind" data-to="chat" type="button">The chat instead</button>' : ''}${pastChats().length ? '<button class="plain" id="dy-past" type="button">The story so far</button>' : ''}</div>
-    ${u ? roadHtml() : ''}</div>`;
+    <div class="row alts">${only ? `<button class="plain" id="dy-only" type="button">Only the reviews, ${plural(only, 'minute')}</button>` : ''}${u && dr.short ? '<button class="plain" id="dy-anyway" type="button">The chat anyway</button>' : ''}${u ? '<button class="plain" id="dy-kind" data-to="long" type="button">The long run instead</button>' : onRoad() && nextChat(S) ? '<button class="plain" id="dy-kind" data-to="chat" type="button">The chat instead</button>' : ''}${onRoad() ? `<button class="plain" id="dy-track" type="button">Switch level (${S.wordFloor})</button>` : ''}${pastChats().length ? '<button class="plain" id="dy-past" type="button">The story so far</button>' : ''}</div>
+    ${u ? roadHtml(u) : ''}</div>`;
   const go = () => openDay(ensureDailyRun()), on = (id, f) => { if ($(id)) $(id).onclick = f; };
-  on('dy-go', go); on('dy-only', () => anotherRun({ short: true })); on('dy-anyway', () => anotherRun({ force: true })); on('dy-past', openPast);
+  on('dy-go', go); on('dy-only', () => anotherRun({ short: true })); on('dy-anyway', () => anotherRun({ force: true })); on('dy-track', openTrackSheet); on('dy-past', openPast);
   on('dy-kind', () => { S.set.day = $('dy-kind').dataset.to; const now = ensureDailyRun(); if (untouched(now)) { makeRun(); save(); next(); } else anotherRun(); });
   cur = { root: $('card'), done: true, ok: false, next: go, start: true, timer: 0 }; hud();
 }
@@ -1775,7 +1791,7 @@ const chatUi = (u, more) => ({ hears: canListenNow, stop: stopStoryAudio, speak:
 /* Today's chat to hear and read. The questions about it are cards again. */
 function showChat(dr, u) {
   drawDailyBar(); drawCheckupBanner(); $('rack').innerHTML = '';
-  headLine(u.title, `Chat ${u.n} of ${PATH_END}, with ${u.who}`);
+  headLine(u.title, `${trackLabel(u)}, with ${u.who}`);
   $('card').innerHTML = ''; $('card').classList.remove('enter'); $('card-shell').scrollTop = 0;
   cur = { root: $('card'), done: false, ok: false, timer: 0, reading: true };
   chatPage($('card'), u, chatUi(u, { done: tapped => {
@@ -1787,7 +1803,7 @@ function showChat(dr, u) {
 /* Your side of a chat once more, for fun. When it comes back stays as it was. */
 function sayAgain(key) { talk = { key, steps: cueSteps(key), i: 0, right: 0, all: 0, cues: true, of: '', once: true }; S.mode = 'speak'; S.focus = ''; if ($('sheet').open) $('sheet').close(); playNow(); }
 /* Every chat behind you, to hear and read again. Whoever moved up a level keeps those they had. */
-const pastChats = () => onRoad() ? PATH.slice(0, chatsOpen(S)) : PATH.filter(u => chatDone(S, u));
+const pastChats = () => PATH.filter(u => chatDone(S, u) || (onRoad() && u.n >= trackStart(S) && u.n <= chatsOpen(S)));
 function openPast() {
   const l = pastChats().reverse(); if (!l.length) return;
   openSheet(`<h2 id="s-title">The story so far</h2><p class="lead">${l.length === 1 ? 'One chat' : `${l.length} chats`}, the latest first. Tap a word to see what it means.</p><div id="past"></div><div class="row"><button class="btn alt" id="s-close" type="button">Close</button></div>`);
@@ -1797,7 +1813,7 @@ function openPast() {
 function showDailyResults(dr) {
   setPlayChrome(true); setRunning(false); drawDailyBar(); drawCheckupBanner(true); $('rack').innerHTML = '';
   if (isOpenRun(dr)) { openRun = ''; sfx.win(); } // the tune plays when you get here, not each time you look
-  const u = dr.kind === 'chat' ? chatNo(dr.unit) : null, played = !!u && dr.dialogs.includes(chatKey(u)), fast = storyReady(S), days = streakDays(), later = NOW() + DAY_MS;
+  const u = dr.kind === 'chat' ? chatNo(dr.unit) : null, ut = u && trackOf(u.level), played = !!u && dr.dialogs.includes(chatKey(u)), fast = storyReady(S), days = streakDays(), later = NOW() + DAY_MS;
   const newW = dr.newWordIds.map(id => WORD[id]).filter(Boolean), cracked = dr.crackedIds.map(id => PAT[id]).filter(Boolean), reads = (dr.read || []).map(storyById).filter(s => s && S.stories[s.id]?.done), spoke = dr.dialogs.map(k => SENT[k]).filter(x => x && !x.path);
   const month = knownInAMonth(S), more = nextChat(S), rest = dr.short && newRun(S, { now: NOW(), force: true, skip: true, due: 0 }), wait = [...Object.values(S.w).map(w => w[1]), ...Object.values(S.p).filter(p => p.c).map(p => p.due), ...Object.keys(S.s).filter(k => k[0] !== 'd').map(k => S.s[k][1])].filter(t => t <= later).length, plan = newRun(S, { now: later, due: wait });
   const coming = plan.kind !== 'chat' ? wait ? `Tomorrow ${plural(wait, 'card')} will be ready to review.` : 'Nothing is due tomorrow, so it will be all new ground.' : `Tomorrow, about ${plural(runMinutes(plan), 'minute')}: ${plan.late ? 'the words that are waiting' : `“${chatNo(plan.unit).title}”`}${plan.late || !dueIds(S, later).length ? '' : `, and ${plural(dueIds(S, later).length, 'word')} to remember`}.`;
@@ -1805,7 +1821,7 @@ function showDailyResults(dr) {
   headLine('Done for today', days > 1 ? `${days} days in a row.` : 'See you tomorrow.');
   $('card').innerHTML = `<div class="win finish">
     <h2>${dr.short ? 'The reviews are done' : 'That is all for today'}</h2>
-    ${nums(u ? [[chatsOpen(S), `of ${PATH_END} chats`], [roadHeld(S), 'of the first 300 words'], ...(newW.length ? [[`+${newW.length}`, 'new today']] : []), [days, days === 1 ? 'day in a row' : 'days in a row']]
+    ${nums(u ? [[trackDone(S, ut), `of ${ut.to - ut.from + 1} ${ut.level} chats`], [trackHeld(S, ut), `of ${trackWords(ut)} ${ut.level} words`], ...(newW.length ? [[`+${newW.length}`, 'new today']] : []), [days, days === 1 ? 'day in a row' : 'days in a row']]
     : [[dr.n, 'cards'], [`${dr.n ? Math.round(dr.ok / dr.n * 100) : 100}%`, 'right'], [days, days === 1 ? 'day in a row' : 'days in a row'], [`${month}${month > dr.base ? `<small> +${month - dr.base} today</small>` : ''}`, 'words you would still know in a month']])}
     ${rest && rest.stage !== 'done' ? `<button class="btn" id="dr-go" type="button">${rest.kind === 'chat' ? 'Now the chat' : 'Now the new part'}, about ${plural(runMinutes(rest), 'minute')}</button>` : ''}
     ${played ? `<p><b>${esc(u.rule.title)}.</b> ${esc(u.rule.why)}</p>` : ''}
@@ -1814,7 +1830,7 @@ function showDailyResults(dr) {
     ${cracked.length ? `<p>Patterns cracked: ${cracked.map(p => `<b>${esc(p.title)}</b>`).join(', ')}</p>` : ''}
     ${dr.book ? `<p>You read a page of <b lang="de">${esc(BOOK[dr.book].title)}</b> (${esc(BOOK[dr.book].by)}).</p>` : reads.length ? `<p>Read: ${reads.map(s => `<b>${esc(s.title)}</b> (${s.level})`).join(', ')}</p>` : ''}
     <p>${coming}</p>
-    ${u ? roadHtml() : ''}
+    ${u ? roadHtml(u) : ''}
     ${fast ? `<div class="finisher-box">
       <div><b>One minute for speed</b><small>Only words you know. The aim is to answer without thinking.</small></div>
       <div class="row"><button class="btn alt" id="dr-known-blitz" type="button">Start the minute</button><button class="btn alt" id="dr-speak" type="button">Another conversation</button></div>
@@ -2990,7 +3006,7 @@ function drawProgress() {
       ${tog('slow', 'Slow voice', 'Speaks at 0.7 speed')}
       <div class="set"><span>Typing cards<small>Off means tapping only, More means extra typing</small></span><button type="button" data-typemode>${{ off: 'Off', normal: 'Normal', more: 'More' }[S.set.typeMode]}</button></div>
       ${tog('speak', 'Speaking cards', canSpeechRec ? 'Say German words and phrases aloud using your microphone' : 'Not supported in this browser (try Chrome, Edge, or Safari)')}
-      ${onRoad() && nextChat(S) ? `<div class="set"><span>Your day<small>${S.set.day === 'long' ? 'Reviews, new words, sentences and a conversation. As long as your daily goal.' : 'One small chat with about six new words, around ten minutes.'}</small></span><button type="button" data-daykind>${S.set.day === 'long' ? 'Long run' : 'A chat'}</button></div>` : ''}
+      ${onRoad() && nextChat(S) ? `<div class="set"><span>Your day<small>${S.set.day === 'long' ? 'Reviews, new words, sentences and a conversation. As long as your daily goal.' : 'One short chat a day (A1–B1), around ten minutes.'}</small></span><button type="button" data-daykind>${S.set.day === 'long' ? 'Long run' : 'A chat'}</button></div>` : ''}
       <div class="set"><span>New words per day<small>${isChatDay(S) ? 'Outside the chats. ' : ''}${S.set.newWords ? 'Daily target' : 'Auto adds more when you get most right'} (${newWordsToday()} of ${newWordsGoal()} met today)</small></span><button type="button" data-newwords>${S.set.newWords || 'Auto'}</button></div>
       <div class="set"><span>Vocab level<small>Minimum level for new words in Mix</small></span><button type="button" data-wfloor>${S.wordFloor}</button></div>
       <div class="set"><span>Streak shields<small>${S.grace.shields} of 3 (earn 1 per finished print)</small></span><span class="badge">${S.grace.shields ? '🛡️'.repeat(S.grace.shields) : 'None'}</span></div>
@@ -3033,7 +3049,7 @@ $('stats').onclick = e => {
   if (set) { S.set[set] = !S.set[set]; save(); hud(); drawProgress(); }
   if ('typemode' in b.dataset) { const o = ['off', 'normal', 'more']; S.set.typeMode = o[(o.indexOf(S.set.typeMode) + 1) % 3]; S.set.type = S.set.typeMode !== 'off'; save(); drawProgress(); }
   if ('newwords' in b.dataset) { const o = NEW_WORDS; S.set.newWords = o[(o.indexOf(S.set.newWords) + 1) % o.length]; save(); drawProgress(); }
-  if ('wfloor' in b.dataset) { S.wordFloor = LEVEL_ORDER[(LEVEL_ORDER.indexOf(S.wordFloor) + 1) % LEVEL_ORDER.length]; save(); drawProgress(); }
+  if ('wfloor' in b.dataset) { S.wordFloor = LEVEL_ORDER[(LEVEL_ORDER.indexOf(S.wordFloor) + 1) % LEVEL_ORDER.length]; if (untouched(todaysRun())) S.daily = null; save(); drawProgress(); }
   if ('daykind' in b.dataset) { S.set.day = S.set.day === 'long' ? 'chat' : 'long'; save(); drawProgress(); }
   if ('auto' in b.dataset) { S.set.auto = !S.set.auto; save(); drawProgress(); }
   if ('theme' in b.dataset) { const o = ['auto', 'light', 'dark']; S.set.theme = o[(o.indexOf(S.set.theme) + 1) % 3]; save(); applyTheme(); drawProgress(); }
@@ -3399,7 +3415,7 @@ function startBossExam(lv) {
     addStrandMinutes(S, devId, 'l', 5);
     host.innerHTML = `<div class="ck-run">
       <h2>${out.passed ? `${lv} exam passed` : `${lv} exam: ${out.weighted}%`}</h2>
-      <p class="lead">${esc(out.reason)}${road && !onRoad() ? ' The short chats are behind you: from now on your day is the long run, with new words in whole sentences. The chats you had stay under Read.' : ''}</p>
+      <p class="lead">${esc(out.reason)}${road && onRoad() ? ` The ${S.wordFloor} chats are open now.` : road && !onRoad() ? ' The short chats are behind you: from now on your day is the long run, with new words in whole sentences. The chats you had stay under Read.' : ''}</p>
       <div class="ck-metrics">
         <div class="ck-metric"><b>${out.sections.ctestPct}%</b><span>Text with gaps, counts 40%</span></div>
         <div class="ck-metric"><b>${out.sections.eitPct}%</b><span>Listen and repeat, counts 35%</span></div>

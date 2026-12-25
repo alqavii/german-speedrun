@@ -9,16 +9,30 @@
    play     you say your side of it */
 
 const PATH_END = PATH.length, chatKey = u => 'd:' + u.id, chatNo = n => PATH[n - 1] || null, CHAT_LINES = SENT_OF.c;
+const PATH_TRACKS = [
+  { level: 'A1', from: 1, to: 50 },
+  { level: 'A2', from: 51, to: 80 },
+  { level: 'B1', from: 81, to: 110 },
+];
+const trackOf = lv => PATH_TRACKS.find(t => t.level === lv) || null;
+const trackUnits = lv => { const t = trackOf(lv); return t ? PATH.slice(t.from - 1, t.to) : []; };
+const trackStart = state => trackOf(state.wordFloor)?.from || 0;
+const onChatTrack = state => !!trackOf(state.wordFloor);
+const chatTrackOf = state => trackOf(nextChat(state)?.level || state.wordFloor) || PATH_TRACKS[0];
+const trackDone = (state, t) => { const u = nextChat(state); return !u ? t.to - t.from + 1 : u.n <= t.from ? 0 : Math.min(t.to - t.from + 1, u.n - t.from); };
+const trackHeld = (state, t) => trackUnits(t.level).reduce((n, u) => n + u.words.filter(w => strengthOf(state.w?.[w.de]) > 0).length, 0);
+const trackWords = t => trackUnits(t.level).reduce((n, u) => n + u.words.length, 0);
 const chatDone = (state, u) => !!state.s?.[chatKey(u)];
-/* The next chat: the one after the last you played. Before the first, the one where you meet a word for the first time, so whoever knows some words starts further on. */
+/* The next chat: the one after the last you played within or above your track. Before any on your track, the first with an unseen word. */
 function nextChat(state) {
-  for (let i = PATH_END - 1; i >= 0; i--) if (chatDone(state, PATH[i])) return PATH[i + 1] || null;
-  return PATH.find(u => u.words.some(w => !state.w?.[w.de])) || null;
+  const start = trackStart(state); if (!start) return null;
+  for (let i = PATH_END - 1; i >= start - 1; i--) if (chatDone(state, PATH[i])) return PATH[i + 1] || null;
+  return PATH.slice(start - 1).find(u => u.words.some(w => !state.w?.[w.de])) || null;
 }
 /* How many chats are behind you. Only their sentences may turn up. */
-const chatsOpen = state => { const u = (LEVEL_IDX[state.wordFloor] || 0) > 0 ? null : nextChat(state); return u ? u.n - 1 : PATH_END; };
-/* Has the day a chat in it? In the settings it can be the long run of cards instead, and after the fiftieth chat it always is. */
-const isChatDay = state => !(LEVEL_IDX[state.wordFloor] || 0) && state.set?.day !== 'long' && !!nextChat(state);
+const chatsOpen = state => { const u = onChatTrack(state) ? nextChat(state) : null; return u ? u.n - 1 : PATH_END; };
+/* Has the day a chat in it? Available on A1, A2, and B1 tracks; in the settings it can be the long run instead. */
+const isChatDay = state => onChatTrack(state) && state.set?.day !== 'long' && !!nextChat(state);
 /* Words you have pulled out of memory at least once, all of them and those of the chats */
 const held = state => Object.keys(state.w || {}).filter(id => WORD[id] && strengthOf(state.w[id]) > 0).length;
 const roadHeld = state => PATH.reduce((n, u) => n + u.words.filter(w => strengthOf(state.w?.[w.de]) > 0).length, 0);
@@ -27,8 +41,8 @@ const STORY_WORDS = 300;
 const storyReady = state => (LEVEL_IDX[state.wordFloor] || 0) > 0 || !!state.set?.dailyBook || held(state) >= STORY_WORDS;
 
 /* ---------- What you can read already ---------- */
-const CHAT_NAMES = uniq(['Tom', 'Tim', 'Anna', 'Lena', 'Ben', 'Bruno', 'Mia', 'Krause', 'Kafka', ...PATH.map(u => u.who).filter(n => /^[A-ZÄÖÜ]\w+$/.test(n) && !WORD['e ' + n])]);
-for (const n of CHAT_NAMES) STORY_GLOSS[n] ||= [n, '', n === 'Bruno' ? 'a name: Anna’s dog' : 'a name'];
+const CHAT_NAMES = uniq(['Tom', 'Tim', 'Anna', 'Lena', 'Ben', 'Bruno', 'Mia', 'Krause', 'Kafka', 'Nora', 'Lukas', 'Weber', 'Richter', 'Berg', 'Klara', 'Maja', 'Laura', 'Paul', 'Jonas', 'Berlin', 'Hamburg', 'Spree', 'Köln', 'München', 'Wien', 'Leipzig', 'Frankfurt', 'Brandenburg', ...PATH.map(u => u.who).filter(n => /^[A-ZÄÖÜ]\w+$/.test(n) && !WORD['e ' + n] && !WORD['r ' + n] && !WORD['s ' + n])]);
+for (const n of CHAT_NAMES) STORY_GLOSS[n] ||= [n, '', n === 'Bruno' ? 'a name: Anna’s dog' : /^(Berlin|Hamburg|Spree|Köln|München|Wien|Leipzig|Frankfurt|Brandenburg)$/.test(n) ? (n === 'Spree' ? 'the river Spree' : n) : 'a name'];
 STORY_GLOSS.Hm ||= ['hm', '', 'hm (thinking)'];
 /* The small words and forms a chat explains itself (its + lines), one by one: bin -> am */
 const chatForms = u => u.forms ??= new Map(u.plus.flatMap(p => { const d = p.de.split(', '), e = p.en.split(', '); return d.length === e.length ? d.map((x, i) => [x.toLowerCase(), e[i]]) : []; }));
@@ -97,17 +111,18 @@ const dueIds = (state, now = Date.now()) => Object.keys(state.w || {}).filter(id
 /* The chats to say again today: the latest one first, then the one that has waited longest. Someone who starts further on warms up with the chat before. */
 const AGAIN_LINES = 10;
 function againChats(state, u, now = Date.now(), max = 2) {
-  const done = PATH.filter(x => chatDone(state, x)), due = done.filter(x => state.s[chatKey(x)][1] <= now), last = due.at(-1);
-  const l = !done.length ? u?.n > 1 ? [PATH[u.n - 2]] : [] : last ? [last, ...due.filter(x => x !== last).sort((a, b) => state.s[chatKey(a)][1] - state.s[chatKey(b)][1])] : []; let n = 0;
+  const start = trackStart(state) || 1;
+  const done = PATH.filter(x => x.n >= start && chatDone(state, x)), due = done.filter(x => state.s[chatKey(x)][1] <= now), last = due.at(-1);
+  const l = !done.length ? u && u.n > start ? [PATH[u.n - 2]] : [] : last ? [last, ...due.filter(x => x !== last).sort((a, b) => state.s[chatKey(a)][1] - state.s[chatKey(b)][1])] : []; let n = 0;
   return l.filter((x, i) => i < max && (n += x.mine.length) <= AGAIN_LINES).map(chatKey);
 }
 /* The sentence that brings back the most words that are waiting, and one you have not had lately. not: keys to leave out. */
 function pickLine(state, { now = Date.now(), not = () => false, roll = Math.random } = {}) {
-  const today = dayNo(now), to = chatsOpen(state); let best = null, top = 0;
+  const today = dayNo(now), to = chatsOpen(state), start = trackStart(state) || 1; let best = null, top = 0;
   for (const it of CHAT_LINES) {
     if (it.unit > to) break; if (not(it.key)) continue;
     const due = itemWords(it).filter(id => state.w?.[id]?.[1] <= now); if (!due.length) continue;
-    const last = state.seen?.[it.key], ago = last ? today - last : 99, s = 1 + due.length + (!last ? .4 : ago < 2 ? -2.5 : ago < 7 ? -.8 : 0) - (it.chat ? .5 : 0) - Math.max(0, it.n - 8) * .12 + roll() * .6;
+    const last = state.seen?.[it.key], ago = last ? today - last : 99, s = 1 + due.length + (it.unit >= start ? .6 : 0) + (!last ? .4 : ago < 2 ? -2.5 : ago < 7 ? -.8 : 0) - (it.chat ? .5 : 0) - Math.max(0, it.n - 8) * .12 + roll() * .6;
     if (s > top) { top = s; best = { key: it.key, due }; }
   }
   return best;
@@ -147,7 +162,7 @@ const EARLY_WORDS = 900, _EARLY = {}, earlyOf = pos => _EARLY[pos] ??= COURSE.sl
 function meetCard(state, u, id) {
   const w = WORD[id], own = u.words.find(x => x.de === id) || { clue: '', why: '' }, ex = chatLine(u, id) || getWordExample(w), lit = literalOf(w), like = own.clue === '~', pairs = own.clue && !like ? own.clue.split(', ') : null;
   const base = cleanText(ex.match || '') !== cleanText(w.de) || ART[w.g] ? withArt(w) + (ART[w.g] && w.pl && w.pl !== '-' ? `, die ${w.pl}` : '') : '', line = { ...ex, unit: u.n };
-  const c = { key: 'w:' + id, src: { t: 'w', id }, say: ex.de, sayAfter: cleanText(ex.de) === cleanText(w.de) ? ex.de : `${withArt(w).replace(/\s*\.\.\./g, '')}. ${ex.de}`, full: withArt(w), en: w.en, g: w.g, ev: `${withArt(w)} = ${w.en}`, q: ex.de, deq: true, marked: ex.marked, sent: true, note: true, lit, why: own.why || (w.note ? noteBeside(w.note, lit) : ''), example: line, sub: base ? chip(base) : '', a: w.en, chatNew: true, fresh: newIn(state, ex.de, { skip: ex.marked.match(/\*(.+?)\*/g).join(' '), unit: u }) };
+  const c = { key: 'w:' + id, src: { t: 'w', id }, say: ex.de, sayAfter: cleanText(ex.de) === cleanText(w.de) ? ex.de : `${withArt(w).replace(/\s*\.\.\./g, '')}. ${ex.de}`, full: withArt(w), en: w.en, g: w.g, ev: `${withArt(w)} = ${w.en}`, q: ex.de, deq: true, marked: ex.marked, sent: true, note: true, lit, why: own.why || (w.note ? noteBeside(w.note, lit) : ''), example: line, sub: base ? chip(base) : '', a: w.en, chatNew: true, fresh: newIn(state, ex.de, { skip: (ex.marked?.match(/\*(.+?)\*/g) || []).join(' '), unit: u }) };
   if (!own.clue && !lit?.parts) return { ...c, kind: 'show', mode: 'show', ask: 'A new word' };
   return { ...c, kind: 'pick', mode: 'meet', ask: 'What could the marked word mean?', dir: 'de-en', opts: few(w.en, lookalikes(w, 'en', 3, earlyOf(w.pos))), ...(pairs ? { clues: pairs, cluesHead: 'You can work it out from these' } : like ? { nudge: 'It looks like English.' } : { guess: true }) };
 }

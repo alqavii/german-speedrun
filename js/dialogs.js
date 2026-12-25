@@ -231,7 +231,7 @@ const DIALOG_TEXT = `
 < Ja, in ganz Europa ohne Gebühren. = Yes, all over Europe without fees.
 > Wie lange dauert es, bis die Karte kommt? = How long does it take until the card arrives?
 
-# date | B1 | Das zweite Date | Alex | f | Walking home after dinner
+# date | B1 | Das zweite Date | Laura | f | Walking home after dinner
 < Der Abend war echt schön. = It was a really lovely evening.
 > Fand ich auch. Ich hab lange nicht mehr so gelacht. = I thought so too. I haven't laughed like that in a long time.
 < Sehen wir uns wieder? = Will we see each other again?

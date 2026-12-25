@@ -50,7 +50,7 @@ function chatPage(host, u, ui) {
 
 /* The chats behind you, as one story. uiOf(u) gives each one its voices. */
 function chatList(host, units, uiOf) {
-  host.innerHTML = units.map(u => `<details class="past" data-u="${u.n}"><summary><b>${esc(u.title)}</b><span>${u.n}</span></summary></details>`).join('');
+  host.innerHTML = units.map(u => { const t = trackOf(u.level); return `<details class="past" data-u="${u.n}"><summary><b>${esc(u.title)}</b><span>${u.level} · ${t ? u.n - t.from + 1 : u.n}</span></summary></details>`; }).join('');
   host.querySelectorAll('.past').forEach(d => d.ontoggle = () => {
     const u = chatNo(+d.dataset.u), ui = uiOf(u); ui.stop(); if (!d.open || d.querySelector('.dlg-log')) return;
     host.querySelectorAll('.past[open]').forEach(x => { if (x !== d) x.open = false; });
@@ -61,5 +61,8 @@ function chatList(host, units, uiOf) {
   });
 }
 
-/* Fifty blocks of ink, one for each chat */
-const chatRoad = done => `<div class="road" role="img" aria-label="${done} of ${PATH_END} chats">${PATH.map(u => `<i class="${u.n <= done ? 'on' : u.n === done + 1 ? 'now' : ''}"></i>`).join('')}</div>`;
+/* Blocks of ink for one track's chats (A1: 50, A2: 30, B1: 30) */
+const chatRoad = (done, track = PATH_TRACKS[0]) => {
+  const units = trackUnits(track.level), cols = units.length > 30 ? 25 : 15;
+  return `<div class="road" style="--cols:${cols}" role="img" aria-label="${done} of ${units.length} ${track.level} chats">${units.map((_, i) => `<i class="${i + 1 <= done ? 'on' : i + 1 === done + 1 ? 'now' : ''}"></i>`).join('')}</div>`;
+};
