@@ -145,6 +145,16 @@ const EIT_BANK = [
   { id: 'eit_6b3', stage: 6, level: 'C1', form: 'B', syl: 19, de: 'Je genauer man das Problem betrachtet, desto klarer wird die beste Lösung.', en: 'The more closely one examines the problem, the clearer the best solution becomes.', syntax: { kind: 'complex', mustOrder: ['je', 'betrachtet', 'desto', 'wird'] } },
 ];
 
+/* The same six steps in plain words, as the learner sees them: [what is new, an example, its meaning] */
+const ORDER_STEP = [null,
+  ['who does what', 'Ich kaufe Brot.', 'I buy bread.'],
+  ['the verb stays second', 'Morgen fahre ich.', 'Tomorrow go I: I am going tomorrow.'],
+  ['a verb in two parts', 'Ich muss das Fenster zumachen.', 'I must the window close: I have to close the window.'],
+  ['someone gets something', 'Er erklärt mir die Regel.', 'He explains to me the rule.'],
+  ['the verb goes last', 'Wir bleiben hier, weil es regnet.', 'We stay here, because it rains.'],
+  ['sentences inside sentences', 'Der Mann, dem ich helfe, ist alt.', 'The man whom I help is old.'],
+];
+
 /* Maps every BENDS family in js/sentences.js to its Pienemann acquisition stage (1–6). */
 const BEND_STAGE = {
   // Stage 1: SVO & basic questions
@@ -188,9 +198,9 @@ const FLUENCY_PROMPTS = [
 
 /* Curated external native-audio listening links for the Progress 4-Strand Input logger. */
 const NATIVE_AUDIO_LINKS = [
-  { level: 'A1', name: 'DW Nicos Weg (A1)', note: 'Real German story video course with slow, clear dialogue.', url: 'https://learngerman.dw.com/de/nicos-weg/c-36519687' },
-  { level: 'A2', name: 'Slow German (Annika Rubens)', note: 'Short cultural episodes at clear, natural speed.', url: 'https://slowgerman.com/' },
-  { level: 'A2', name: 'Easy German (YouTube & Podcast)', note: 'Street interviews & real talk — use German subtitles only.', url: 'https://www.easygerman.org/podcast' },
-  { level: 'B1', name: 'Tagesschau in Einfacher Sprache', note: 'Daily German news spoken clearly with simple sentences.', url: 'https://www.tagesschau.de/inland/einfache-sprache' },
-  { level: 'B2', name: 'Deutschlandfunk Kultur', note: 'Full-speed native radio reports, essays, and interviews.', url: 'https://www.deutschlandfunkkultur.de/' },
+  { level: 'A1', name: 'DW Nicos Weg (A1)', note: 'A video story in slow, clear German.', url: 'https://learngerman.dw.com/de/nicos-weg/c-36519687' },
+  { level: 'A2', name: 'Slow German (Annika Rubens)', note: 'Short episodes about life in Germany, spoken clearly.', url: 'https://slowgerman.com/' },
+  { level: 'A2', name: 'Easy German (YouTube & Podcast)', note: 'Street interviews and everyday talk. Switch on the German subtitles.', url: 'https://www.easygerman.org/podcast' },
+  { level: 'B1', name: 'Tagesschau in Einfacher Sprache', note: 'The news of the day in simple sentences.', url: 'https://www.tagesschau.de/inland/einfache-sprache' },
+  { level: 'B2', name: 'Deutschlandfunk Kultur', note: 'Radio reports and interviews at full speed.', url: 'https://www.deutschlandfunkkultur.de/' },
 ];

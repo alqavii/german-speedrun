@@ -1,12 +1,24 @@
 // Plays the app by itself. Paste into the browser console: await bot(60, .85) plays 60 cards and gets 85% right.
 // test/page.mjs runs it in a hidden Chrome. Stops early at the end of the daily run when stopAtEnd is set.
 window.bot = async (n = 60, skill = .85, stopAtEnd = false) => {
-  const wait = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), out = { kinds: {}, panels: [], stories: [], problems: [], finished: false };
+  const wait = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), out = { kinds: {}, panels: [], stories: [], chats: 0, starts: 0, problems: [], finished: false };
   const wide = what => { if (document.documentElement.scrollWidth > innerWidth) out.problems.push('too wide: ' + what); };
   if ($('w-new')) { $('w-new').click(); await wait(30); }
   for (let i = 0; i < n; i++) {
     const me = GAME.card; if (!me) break;
     if (!me.card) {
+      if (me.start) { // the first page of the day
+        out.starts++; wide('start'); if (!$('dy-go') || !me.root.querySelector('.parts li')) out.problems.push('the first page is empty'); if (/undefined|NaN/.test(me.root.textContent)) out.problems.push('broken text on the first page');
+        $('dy-go').click(); await wait(20); if (GAME.card?.start) { out.problems.push('the day does not start'); break; } continue;
+      }
+      const chat = me.root.querySelector('.chat-page');
+      if (chat) { // today's chat: show the text, tap every word of it, go on
+        const log = chat.querySelector('.dlg-log'), pop = chat.querySelector('.word-pop'), title = $('pname').textContent; wide('chat ' + title); out.chats++;
+        if (log.classList.contains('veiled')) chat.querySelector('[data-do="show"]').click();
+        if (log.classList.contains('veiled') || chat.querySelector('.chat-on').hidden) out.problems.push('the chat stays hidden: ' + title);
+        for (const w of log.querySelectorAll('.sw')) { w.click(); if (pop.hidden || !pop.querySelector('.en')?.textContent.trim()) out.problems.push(`no meaning in ${title}: ${w.textContent}`); }
+        chat.querySelector('.chat-on').click(); await wait(20); continue;
+      }
       if ($('ds-body')) { // a story: look, tap some words, fill the gaps, answer the questions
         const story = GAME.state.daily.storyId, body = $('ds-body'), words = [...body.querySelectorAll('.sw')]; wide('story ' + story);
         if ($('ds-show')) $('ds-show').click();

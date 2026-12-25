@@ -28,11 +28,13 @@ function addStrandMinutes(state, devId, strand, mins, date = new Date()) {
   if (skeys.length > 16) for (const k of skeys.slice(0, skeys.length - 16)) delete state.strands[k];
 }
 
+/* What to do about the part that got the least. first: the same for the first 300 words, when stories and speed are still too much */
 const STRAND_TIPS = {
-  l: 'Language is lightest this week — run a Daily Run or crack a pattern.',
-  i: 'Input is lightest this week — read a story/book or log 15m of native German audio.',
-  o: 'Output is lightest this week — play your part in a conversation under Speak, or send a few texts.',
-  f: 'Fluency is lightest this week — do a Known-Reflex Blitz or a 4/3/2 speaking sprint.',
+  l: 'Cards got the least time this week. The daily run is mostly that.',
+  i: 'Listening and reading got the least time this week. Read a story, or listen to real German for a while.',
+  o: 'Speaking got the least time this week. Play your side of a conversation under Speak, or send a few texts.',
+  f: 'Speed got the least time this week. Try a minute of Blitz, or tell the same thing three times, faster each time.',
+  first: { l: 'Cards got the least time this week. The daily run is mostly that.', i: 'Listening and reading got the least time this week. Hear the story so far once more.', o: 'Speaking got the least time this week. Say your side of an old chat again.' },
 };
 function strandSummary(state, date = new Date()) {
   const wk = isoWeekKey(date);
@@ -42,8 +44,8 @@ function strandSummary(state, date = new Date()) {
   const pct = totalMins > 0
     ? { l: Math.round(totals.l / totalMins * 100), i: Math.round(totals.i / totalMins * 100), o: Math.round(totals.o / totalMins * 100), f: Math.round(totals.f / totalMins * 100) }
     : { l: 0, i: 0, o: 0, f: 0 };
-  const lowestStrand = ['f', 'o', 'i', 'l'].sort((a, b) => totals[a] - totals[b])[0];
-  return { week: wk, totals, totalMins, pct, lowestStrand, tip: totalMins < 5 ? 'Each strand aims for ~25% of your week.' : STRAND_TIPS[lowestStrand] };
+  const ready = storyReady(state || {}), lowestStrand = ['l', 'i', 'o', ...(ready ? ['f'] : [])].sort((a, b) => totals[a] - totals[b])[0]; // speed comes last, and not before there is something to be quick with
+  return { week: wk, totals, totalMins, pct, lowestStrand, tip: totalMins < 5 ? 'The best mix is about a quarter of your time for each.' : (ready ? STRAND_TIPS : STRAND_TIPS.first)[lowestStrand] };
 }
 
 const FILLER_RE = /^(äh+|ähm+|hm+|uh+|um+)$/i;
@@ -60,11 +62,13 @@ function calcFluencyStats(transcript, durationSec, pauses = 0) {
   return { words, wpm: Math.round(words / sec * 60), pauses: Math.max(0, pauses | 0), fillers };
 }
 
+const writeMarks = ai => `<p><b>About level ${esc(ai.cefr)}</b></p><p>Task ${ai.scores.task} of 5, sentences ${ai.scores.syntax} of 5, correct German ${ai.scores.accuracy} of 5, variety ${ai.scores.range} of 5.</p>`;
+
 /* Browser UI: mounts a 4/3/2 (90->60->45s) or Quick Retell (60->40s) sprint inside `host`.
    Supports Web Speech API (with Android auto-restart) AND timed free-writing fallback. */
 function mountFluencySprint(host, opts = {}) {
   const {
-    title = '4/3/2 Fluency Sprint',
+    title = 'Say it three times',
     prompt = 'Talk about your topic non-stop.',
     cues = [],
     preset = 'full', // 'full' = [90,60,45], 'retell' = [60,40]
@@ -89,13 +93,13 @@ function mountFluencySprint(host, opts = {}) {
 
   const renderIntro = () => {
     host.innerHTML = `<div class="fluency-box">
-      <p class="ask"><span>${preset === 'retell' ? 'Quick Retell' : '4/3/2 Fluency Sprint'}</span><span>${durations.map(d => d + 's').join(' → ')}</span></p>
+      <p class="ask"><span>${preset === 'retell' ? 'Say it twice, faster the second time' : 'Say it three times, faster each time'}</span><span>${durations.join(', ')} seconds</span></p>
       <h3>${esc(title)}</h3>
       <p class="lead">${esc(prompt)}</p>
       ${cues.length ? `<div class="exs">${cues.map(c => `<span lang="de">${esc(c)}</span>`).join('')}</div>` : ''}
-      <p class="note">Zero new words — repeat the exact same ideas faster each round to build automaticity.</p>
+      <p class="note">Use words you know, and say the same things every time. That is what makes them come quickly.</p>
       <div class="row">
-        <button class="btn" id="fl-start" type="button">${mode === 'speak' ? 'Start speaking' : 'Start timed writing'}</button>
+        <button class="btn" id="fl-start" type="button">${mode === 'speak' ? 'Start speaking' : 'Start writing'}</button>
         ${SpeechRec ? `<button class="btn alt" id="fl-toggle" type="button">${mode === 'speak' ? 'Type instead' : 'Speak instead'}</button>` : ''}
         <button class="plain" id="fl-close" type="button">Back</button>
       </div>
@@ -123,12 +127,12 @@ function mountFluencySprint(host, opts = {}) {
 
   const renderBetween = prev => {
     host.innerHTML = `<div class="fluency-box">
-      <p class="ask"><span>Round ${prev.pass} done</span><span>Next: ${durations[pass]}s</span></p>
-      <h3>${prev.wpm} WPM · ${prev.words} words</h3>
-      <p class="lead">${mode === 'speak' && prev.pauses ? `${prev.pauses} pause${prev.pauses > 1 ? 's' : ''} over 2.5s. ` : ''}Now tell the exact same story in <b>${durations[pass]} seconds</b> — smoother and faster.</p>
+      <p class="ask"><span>Round ${prev.pass} done</span><span>Next: ${durations[pass]} seconds</span></p>
+      <h3>${prev.words} words, ${prev.wpm} a minute</h3>
+      <p class="lead">${mode === 'speak' && prev.pauses ? `${prev.pauses} long pause${prev.pauses > 1 ? 's' : ''}. ` : ''}Now tell the same story in <b>${durations[pass]} seconds</b>.</p>
       <div class="row">
-        <button class="btn" id="fl-next" type="button">Start round ${pass + 1} (${durations[pass]}s)</button>
-        <button class="plain" id="fl-stop" type="button">Finish early</button>
+        <button class="btn" id="fl-next" type="button">Start round ${pass + 1}</button>
+        <button class="plain" id="fl-stop" type="button">Stop here</button>
       </div>
     </div>`;
     host.querySelector('#fl-next').onclick = startPass;
@@ -147,10 +151,10 @@ function mountFluencySprint(host, opts = {}) {
       ${cues.length ? `<div class="exs">${cues.map(c => `<span lang="de">${esc(c)}</span>`).join('')}</div>` : ''}
       <div class="eit-bar"><i id="fl-bar" style="width:100%"></i></div>
       ${mode === 'speak'
-        ? `<p class="fluency-live" id="fl-live" lang="de">Listening… start talking!</p>`
+        ? `<p class="fluency-live" id="fl-live" lang="de">Listening. Start talking.</p>`
         : `<textarea class="fluency-in" id="fl-in" rows="4" lang="de" placeholder="Schreib einfach weiter…" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>`}
       <div class="row">
-        <button class="btn alt" id="fl-done-now" type="button">Done with round</button>
+        <button class="btn alt" id="fl-done-now" type="button">Done</button>
         <button class="plain" id="fl-cancel" type="button">Cancel</button>
       </div>
     </div>`;
@@ -211,13 +215,13 @@ function mountFluencySprint(host, opts = {}) {
     const totalMins = Math.max(1, Math.round(results.reduce((s, r) => s + r.elapsed, 0) / 60 * 2) / 2);
     onFinish({ bestWpm, gain, totalMins, results, lastText: last?.text || '' });
     host.innerHTML = `<div class="win fluency-done">
-      <h2>Fluency sprint complete</h2>
-      <div class="sprint-cols">${results.map(r => `<div class="sprint-col"><span>Round ${r.pass} · ${r.dur}s</span><b>${r.wpm} WPM</b><small>${r.words} words${mode === 'speak' ? ` · ${r.pauses} pauses` : ''}</small></div>`).join('')}</div>
-      <p>${gain > 0 ? `<b>+${gain}% faster</b> from round 1 to round ${results.length}!` : `Best pace: <b>${bestWpm} WPM</b>.`} Logged +${totalMins} min to Fluency.</p>
+      <h2>Done</h2>
+      <div class="sprint-cols">${results.map(r => `<div class="sprint-col"><span>Round ${r.pass}, ${r.dur} seconds</span><b>${r.wpm}</b><small>words a minute${mode === 'speak' && r.pauses ? `, ${r.pauses} long pause${r.pauses > 1 ? 's' : ''}` : ''}</small></div>`).join('')}</div>
+      <p>${gain > 0 ? `<b>${gain}% faster</b> in round ${results.length} than in round 1.` : `Your fastest round had <b>${bestWpm} words a minute</b>.`}</p>
       <div id="fl-ai-out"></div>
       <div class="row">
-        ${askTutor && last?.text ? '<button class="btn alt" id="fl-ai" type="button">Check final round with AI</button>' : ''}
-        <button class="btn" id="fl-again" type="button">Run again</button>
+        ${askTutor && last?.text ? '<button class="btn alt" id="fl-ai" type="button">Check my last round</button>' : ''}
+        <button class="btn" id="fl-again" type="button">Once more</button>
         <button class="btn alt" id="fl-exit" type="button">Done</button>
       </div>
     </div>`;
@@ -229,13 +233,13 @@ function mountFluencySprint(host, opts = {}) {
       const outEl = host.querySelector('#fl-ai-out');
       const { out, fail } = await askTutor({ job: 'cefr', said: last.text, task: prompt, level });
       if (destroyed) return;
-      if (fail) { outEl.innerHTML = `<p class="note">${esc(fail)}</p>`; aiBtn.disabled = false; aiBtn.textContent = 'Check final round with AI'; return; }
+      if (fail) { outEl.innerHTML = `<p class="note">${esc(fail)}</p>`; aiBtn.disabled = false; aiBtn.textContent = 'Check my last round'; return; }
       aiBtn.remove();
-      outEl.innerHTML = `<div class="card-note"><p><b>CEFR estimate: ${esc(out.cefr)}</b> · Task ${out.scores.task}/5 · Syntax ${out.scores.syntax}/5 · Accuracy ${out.scores.accuracy}/5 · Range ${out.scores.range}/5</p>
+      outEl.innerHTML = `<div class="card-note">${writeMarks(out)}
         <p>${esc(out.strengths)}</p><p><b>Fix first:</b> ${esc(out.fixFirst)}</p>
-        ${out.bestSentence ? `<p class="sol" lang="de">${esc(out.bestSentence)}</p><p class="note">${esc(out.bestEn)}</p>${onSaveOwn ? '<button class="plain" id="fl-save-own" type="button">Save best sentence to review</button>' : ''}` : ''}</div>`;
+        ${out.bestSentence ? `<p class="sol" lang="de">${esc(out.bestSentence)}</p><p class="note">${esc(out.bestEn)}</p>${onSaveOwn ? '<button class="plain" id="fl-save-own" type="button">Keep the best sentence as a card</button>' : ''}` : ''}</div>`;
       const so = outEl.querySelector('#fl-save-own');
-      if (so && onSaveOwn) so.onclick = () => { onSaveOwn(out.bestSentence, out.bestEn); so.textContent = 'Saved!'; so.disabled = true; };
+      if (so && onSaveOwn) so.onclick = () => { onSaveOwn(out.bestSentence, out.bestEn); so.textContent = 'Kept'; so.disabled = true; };
     };
   };
 

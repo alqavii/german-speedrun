@@ -57,8 +57,9 @@ function expectedMs(card, touch = false) {
     : card.kind === 'speak' ? 5500 : card.kind === 'fix' ? 5500 : 2300 + Math.min(q, 90) * 38;
   return ms + (card.hear ? 2200 : 0);
 }
+/* Tiles show you every word, so building a sentence proves the order, not that you could have found the word. */
 function gradeOf(card, ok, { ms = 0, helped = false, touch = false } = {}) {
-  const recall = isRecall(card), pace = ms > 0 ? ms / expectedMs(card, touch) : 1.2;
+  const recall = isRecall(card) && !(card.kind === 'build' && card.src?.t === 'w'), pace = ms > 0 ? ms / expectedMs(card, touch) : 1.2;
   return { recall, quick: ok && !helped && pace < 1, grade: !ok ? 1 : helped || pace > 2.6 ? 2 : recall && pace < 1 ? 4 : 3 };
 }
 const isRecall = card => ['type', 'build', 'speak'].includes(card.kind);
@@ -209,22 +210,22 @@ function calibrateFromProbe(state, outcomes = [], now = Date.now()) {
   };
 }
 
-/* Discreet checkup nudge for Play when a checkup or CEFR Boss Exam is due. */
+/* A quiet hint on the last page of a day that a checkup or a level exam would be worth it. Before you know about 120 words there is nothing to measure. */
+const CHECKUP_WORDS = 120;
 function checkupDue(state, now = Date.now()) {
-  if (!state || (state.ans || 0) < 25) return null;
+  if (!state || (state.ans || 0) < 25 || !(LEVEL_IDX[state.wordFloor] || 0) && Object.values(state.w || {}).filter(w => strengthOf(w) > 0).length < CHECKUP_WORDS) return null;
   const list = Array.isArray(state.checkups) ? state.checkups : [];
   const last = list.length ? Math.max(...list.map(c => c.at || 0)) : 0;
   if (!last && state.ans >= 40) {
-    return { reason: 'baseline', label: 'Take your first 5-min Checkup to measure real transfer.' };
+    return { reason: 'baseline', label: 'See how well it sticks: your first checkup takes five minutes.' };
   }
-  // Check CEFR Boss Exam readiness (>=60% patterns cracked on current level, exam not yet passed)
-  const lvIdx = typeof maxUnlockedLevelIdx === 'function' ? maxUnlockedLevelIdx(state) : 0;
-  const curLv = LEVEL_ORDER[Math.min(LEVEL_ORDER.length - 1, lvIdx)];
+  // The exam of your level: most of its patterns are cracked, most of its words are known, and it is not passed yet
+  const lvIdx = maxUnlockedLevelIdx(state), curLv = LEVEL_ORDER[lvIdx], enough = wordsKnown(state, LEVEL_WORDS) >= .8 * (LEVEL_WORDS[LEVEL_ORDER[lvIdx + 1]] || 6000);
   const lvPats = PATTERNS.filter(p => p.level === curLv && !isShift(p));
   const crackedLv = lvPats.filter(p => state.p?.[p.id]?.c).length;
   const passedBoss = list.some(c => c.kind === 'boss' && c.lv === curLv && c.passed);
-  if (lvPats.length && crackedLv / lvPats.length >= 0.6 && !passedBoss) {
-    return { reason: 'exam', level: curLv, label: `Ready for the ${curLv} Boss Exam? Pass to verify & unlock ahead.` };
+  if (enough && lvPats.length && crackedLv / lvPats.length >= 0.6 && !passedBoss) {
+    return { reason: 'exam', level: curLv, label: `You could take the ${curLv} exam now. Pass it, and the next level opens.` };
   }
   const daysSince = (now - last) / DAY_MS;
   const playedRecent = Object.keys(state.days || {}).some(k => {
@@ -232,7 +233,7 @@ function checkupDue(state, now = Date.now()) {
     return Number.isFinite(dt) && now - dt <= 3 * DAY_MS;
   });
   if (last && daysSince >= 10 && playedRecent) {
-    return { reason: 'weekly', label: 'Time for a 5-min Checkup — test unseen transfer & word order.' };
+    return { reason: 'weekly', label: 'Ten days since the last checkup. Five minutes show what has changed.' };
   }
   return null;
 }

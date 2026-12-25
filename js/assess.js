@@ -158,7 +158,7 @@ function scoreEIT(item, response, { spoken = false } = {}) {
   if (rToks.length === tToks.length) {
     for (let i = 0; i < tToks.length; i++) {
       if (tToks[i] !== rToks[i] && caseSet.has(tToks[i]) && caseSet.has(rToks[i])) {
-        morphNote = `Check ending: ${tToks[i]} (heard ${rToks[i]})`;
+        morphNote = `${tToks[i]}, not ${rToks[i]}`;
         break;
       }
     }
@@ -364,9 +364,7 @@ function scoreAdaptivePlacement(ctResults = [], eitResults = []) {
     routeIndex: firstOpen < 0 ? 0 : firstOpen,
     preCrackIds,
     preWordIds,
-    summary: best === 'A1'
-      ? `Starting at A1 (syntax stage S${stage}). You’ll build fast wins on core words and verb placement.`
-      : `Placed at ${best} (syntax stage S${stage}). Earlier levels are fast-forwarded with light check-in reviews.`,
+    summary: startText(best),
   };
 }
 
@@ -406,9 +404,9 @@ function scoreBossExam(level, { ctestPct = 0, eitAvg = 0, probePct = 0, missedTa
     stage,
     missedTags,
     reason: passed
-      ? `Passed ${level} (${weighted}%)! Next tier (${LEVEL_ORDER[nextIdx]}) is unlocked.`
+      ? `${weighted}% in total.${LEVEL_ORDER[nextIdx] === level ? '' : ` ${LEVEL_ORDER[nextIdx]} is open now.`}`
       : !floorOk
-        ? `Scored ${weighted}%, but one section fell below 55% — strengthen your weak tag and retry.`
-        : `Scored ${weighted}% (need 75% to pass). Keep drilling and try again soon.`,
+        ? `${weighted}% in total, but one part is below 55%. Give that part some practice, then try again.`
+        : `${weighted}% in total, and you need 75%. Try again in a few weeks.`,
   };
 }

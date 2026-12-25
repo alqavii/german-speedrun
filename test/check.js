@@ -28,7 +28,7 @@ for (const p of PATTERNS) {
   for (const k of ['title', 'teaser', 'rule', 'hook', 'trap']) if (p[k] && ['*', '~~'].some(x => hl(p[k]).includes(x))) flag('stray mark in ' + k, p.id);
 }
 const test = (c, p) => {
-  for (const k of ['ask', 'full', 'ev', 'say', 'kind', 'key']) if (!c[k]) flag('missing ' + k, c);
+  for (const k of ['ask', 'full', 'ev', 'say', 'kind', 'key']) if (!c[k] && !(k === 'say' && c.quiz)) flag('missing ' + k, c); // a question about a chat can have an English answer
   if (!c.q && !c.hear) flag('no question', c);
   if (/undefined|\\bnull\\b(?! acht| Uhr)|NaN/.test([c.q, c.sub, c.full, c.en, c.opts].join(' ').replace('null = ', ''))) flag('broken text', c);
   if ((c.full.match(/\\*/g) || []).length % 2) flag('odd stars', c);
@@ -57,15 +57,32 @@ const test = (c, p) => {
   const em = explainMiss(c, c.opts?.[0] || '', p); if (typeof em !== 'string') flag('bad explainMiss', c); if (p?.hook && em === p.hook) flag('tip is not about this card', c); if (p && !em) flag('no tip on a miss', c);
 };
 let n = 0;
-if (shard) { wordCards(WORDS.filter((_, i) => i % SHARDS === shard - 1)); return { bad: Object.entries(bad).map(([k, v]) => [k, [...v]]), n }; }
+if (shard) { const part = (_, i) => i % SHARDS === shard - 1; wordCards(WORDS.filter(part)); sentCards([...Object.keys(SENT), 'o:x'].filter(part)); return { bad: Object.entries(bad).map(([k, v]) => [k, [...v]]), n }; }
 for (const p of PATTERNS) { for (const t of [false, true]) for (let k = 0; k < (p.gen ? 350 : p.items.length * 6); k++, n++) test(patternCard(p, p.gen ? -1 : k % p.items.length, t, true), p); }
+// Every sentence, in every way it can be asked
+function sentCards(keys) {
+  const all = { type: true, typeMore: true, audio: true, speak: true }, own = { de: 'Ich trinke heute Abend noch einen Kaffee.', en: 'I am having a coffee tonight.', at: 1 };
+  for (const key of keys) for (const ws of [undefined, [1, 0, 0, 0, 0, 5, 9], [4, 0, 0, 0, 30, 5, 9]]) {
+    const st = { s: ws ? { [key]: ws } : {}, own: { x: own }, w: {}, p: {} };
+    const modes = key[0] === 'b' ? ['', 'build', 'type', 'speak', ...(ws ? ['hear', 'dict'] : [])] : key[0] === 'e' ? ['', 'meet', 'make', 'hear'] : key[0] === 'a' ? ['', 'pick', 'build', 'type', 'speak'] : key[0] === 'd' ? ['echo', 'cue'] : key[0] === 'c' ? ['', 'build', 'type', 'speak', 'hear'] : ['', 'build', 'type', 'speak'];
+    for (const mode of modes) for (const step of key[0] === 'b' ? SENT[key].x.steps.map((_, i) => i) : key[0] === 'd' ? SENT[key].x.mine.map((_, i) => i) : [-1]) {
+      const c = sentCard(st, key, { ...all, mode, step }); n++; test(c, null);
+      if (c.src.t !== 's' || c.src.id !== key || !c.key.startsWith(key)) flag('sentence card has the wrong source', c);
+      if (c.kind === 'build') { const right = c.a[0].split(' ').length; if (right < 2) flag('sentence too short to build', c); }
+      if (c.from && c.from.de === bare(c.full)) flag('changed sentence is the same', c);
+      if (c.kind === 'speak' && c.from && !nothingNew(c.from.de, c.say) && judgeSpeech([c.from.de], c.a, c).ok) flag('saying the old sentence counts as right', c);
+      if (c.kind === 'type' && c.from && judge(c.from.de, c.a, c) === 'right') flag('typing the old sentence counts as right', c);
+    }
+    const quiet = sentCard(st, key, {}); test(quiet, null); if (quiet.hear || ['type', 'speak'].includes(quiet.kind)) flag('sentence card ignores the settings', quiet);
+  }
+}
 // Every single word is met in a sentence, starting with story lines
 function wordCards(list) {
   for (const w of list) for (let b = 0; b < 5; b++, n++) test(wordCard(w, b, { type: true, audio: true, speak: true }), null);
   for (const w of list) {
     const ex = getWordExample(w);
     if (!ex && !w.framed) continue;
-    if (!ex || !ex.de || !ex.en || !ex.q || !ex.match) flag('missing word example', w.id);
+    if (!ex || !ex.de || !ex.en || !ex.unit && (!ex.q || !ex.match)) flag('missing word example', w.id); // in a line of a chat a split verb stands in two places, so it leaves no single gap
     const cl = wordCard(w, 4, { type: true, audio: true, speak: true, forceMode: 'cloze' });
     test(cl, null);
     const sp = wordCard(w, 4, { type: true, audio: true, speak: true, forceMode: 'speak' });
@@ -209,13 +226,18 @@ eq('the time word may come first', FX.turned('Ich hab heute keine Zeit.'), 'Heut
   });
   if (told < all * .97) flag('word order mistakes without a word about them', told + ' of ' + all);
 }
+for (const p of PATTERNS.filter(p => !p.gen)) { // a missed question comes back three cards later: the same one, also when it was asked without hints
+  const last = p.items.length - 1, cold = coldProbeCard({ w: {}, p: {}, s: {} }, { src: { t: 'p', id: p.id } });
+  if (itemNo(patternCard(p, last).key) !== String(last) || itemNo('cold:' + patternCard(p, last).key) !== String(last) || itemNo(patternCard(p, +itemNo(cold.key), true).key) !== itemNo(cold.key)) flag('a missed question does not come back', p.id);
+  if (!patternCard(p, NaN).a) flag('no question without a number', p.id);
+}
 for (const p of PATTERNS) for (let i = 0; i < (p.gen ? 8 : p.items.length); i++) { const c = patternCard(p, p.gen ? -1 : i, true); for (const o of c.opts || []) { if ([].concat(c.a).includes(o)) continue; const d = diagnose(c, o); if (d.notes.some(t => /\b(undefined|null|NaN)\b/.test(t) || /[*]/.test(hl(t).replace(/<[^>]+>/g, '')))) flag('broken correction', c.q + ' | ' + o + ' | ' + d.notes.join(' ')); if (c.kind === 'type' && ['typo', 'umlaut', 'right'].includes(judge(o, c.a, c))) flag('a trap on the card counts as right', c.q + ' | ' + o); } }
 
 // Typing nudge & article-preserving judge checks
 eq('nudge umlaut', typingNudge('tur', ['Tür'], { g: 'e', full: 'die Tür' }), 'Right! Mind the umlaut.');
 eq('nudge typo', typingNudge('schreibem', ['schreiben'], {}), 'Close! Watch the spelling.');
 eq('nudge noun cap', typingNudge('hund', ['Hund'], { g: 'r', full: 'der Hund' }), 'Right! Remember German nouns are capitalized.');
-eq('nudge stem', typingNudge('machst', ['machen'], {}), 'Right stem — check the ending!');
+eq('nudge stem', typingNudge('machst', ['machen'], {}), 'The start is right. Look at the ending.');
 eq('judge noun optional art', judge('der Hund', ['Hund']), 'right');
 eq('judge genitive keeps art ok', judge('der Frau', ['der Frau']), 'right');
 eq('judge genitive keeps art wrong', judge('die Frau', ['der Frau']), 'wrong');
@@ -382,7 +404,9 @@ eq('placement all aced', scorePlacement({ A1: 2, A2: 2, B1: 2, B2: 2, C1: 2 }).l
   if (frontierInfo({ ...st(shut.blockedBy.required), p: all.p }).id === null) flag('grammar gate does not open', String(shut.blockedBy.required));
   const at = Object.values(PATTERN_AT).sort((a, b) => a - b); at.forEach((n, i) => { if (i && n - at[i - 1] > 60) flag('grammar stands still between two gates', at[i - 1] + ' to ' + n); });
   if (at.at(-1) > 1700) flag('the last pattern opens too late', String(at.at(-1)));
-  eq('content level at 0 words', maxUnlockedLevelIdx(st(0)), 0); eq('content level at 950 words', maxUnlockedLevelIdx(st(950)), 2);
+  for (const [n, lv] of [[0, 0], [640, 0], [660, 1], [950, 1], [1310, 2], [2450, 3]]) eq('content level at ' + n + ' words', maxUnlockedLevelIdx(st(n)), lv);
+  const cracked = Object.fromEntries(PATTERNS.filter(p => p.level === 'A1').map(p => [p.id, { c: 1 }])), exam = n => checkupDue({ ...st(n), p: cracked, ans: 900, checkups: [{ at: Date.now(), kind: 'ctest' }] })?.level || '';
+  eq('the A1 exam is not offered with 200 words', exam(200), ''); eq('it is offered with 560', exam(560), 'A1');
   if (maxUnlockedLevelIdx({ wordFloor: 'B1', w: {}, p: {} }) !== 2) flag('someone placed at B1 does not start there', 'floor');
 }
 
@@ -416,9 +440,9 @@ eq('placement all aced', scorePlacement({ A1: 2, A2: 2, B1: 2, B2: 2, C1: 2 }).l
   }
 }
 
-// Sentence practice: every item, in every way it can be asked
+// Sentence practice: what the items are made of. Their cards are checked in sentCards()
 {
-  const ids = l => l.map(x => x.id), all = { type: true, typeMore: true, audio: true, speak: true };
+  const ids = l => l.map(x => x.id);
   for (const [name, l] of [['bend', BENDS], ['everyday', REALS], ['reply', REPLIES], ['make', MAKES], ['conversation', DIALOGS]]) { if (new Set(ids(l)).size !== l.length) flag('two sentence items share an id', name); if (l.some(x => LEVEL_IDX[x.level] === undefined)) flag('sentence item without a level', name); }
   for (const b of BENDS) { if (b.steps.length < 4 || new Set(b.steps.map(s => s.de)).size !== b.steps.length) flag('bad bend', b.id); for (const [i, s] of b.steps.entries()) if (!s.en || i && !s.why || !/[.!?]$/.test(s.de)) flag('bend step incomplete', b.id + ': ' + s.de); }
   for (const r of REPLIES) if (r.bad.length !== 2 || r.bad.some(b => !b.why || b.de === r.good.de) || !r.hear.en) flag('bad reply', r.id);
@@ -427,20 +451,6 @@ eq('placement all aced', scorePlacement({ A1: 2, A2: 2, B1: 2, B2: 2, C1: 2 }).l
   for (const d of DIALOGS) {
     if (!d.title || !d.who || !d.scene || !['f', 'm'].includes(d.sex) || LEVEL_IDX[d.level] === undefined || d.mine.length < 3 || d.lines.length < 7) flag('conversation incomplete', d.id);
     for (const l of d.lines) { if (!l.de || !l.en || !/[.!?]$/.test(l.de)) flag('line of a conversation incomplete', d.id + ': ' + l.de); if (l.me && sentToks(l.de).length > 15) flag('line too long to say', l.de); }
-  }
-  const own = { de: 'Ich trinke heute Abend noch einen Kaffee.', en: 'I am having a coffee tonight.', at: 1 };
-  for (const key of [...Object.keys(SENT), 'o:x']) for (const ws of [undefined, [1, 0, 0, 0, 0, 5, 9], [4, 0, 0, 0, 30, 5, 9]]) {
-    const st = { s: ws ? { [key]: ws } : {}, own: { x: own }, w: {}, p: {} };
-    const modes = key[0] === 'b' ? ['', 'build', 'type', 'speak', ...(ws ? ['hear', 'dict'] : [])] : key[0] === 'e' ? ['', 'meet', 'make', 'hear'] : key[0] === 'a' ? ['', 'pick', 'build', 'type', 'speak'] : key[0] === 'd' ? ['echo', 'cue'] : ['', 'build', 'type', 'speak'];
-    for (const mode of modes) for (const step of key[0] === 'b' ? SENT[key].x.steps.map((_, i) => i) : key[0] === 'd' ? SENT[key].x.mine.map((_, i) => i) : [-1]) {
-      const c = sentCard(st, key, { ...all, mode, step }); n++; test(c, null);
-      if (c.src.t !== 's' || c.src.id !== key || !c.key.startsWith(key)) flag('sentence card has the wrong source', c);
-      if (c.kind === 'build') { const right = c.a[0].split(' ').length; if (right < 2) flag('sentence too short to build', c); }
-      if (c.from && c.from.de === bare(c.full)) flag('changed sentence is the same', c);
-      if (c.kind === 'speak' && c.from && !nothingNew(c.from.de, c.say) && judgeSpeech([c.from.de], c.a, c).ok) flag('saying the old sentence counts as right', c);
-      if (c.kind === 'type' && c.from && judge(c.from.de, c.a, c) === 'right') flag('typing the old sentence counts as right', c);
-    }
-    const quiet = sentCard(st, key, {}); test(quiet, null); if (quiet.hear || ['type', 'speak'].includes(quiet.kind)) flag('sentence card ignores the settings', quiet);
   }
   const dict = { src: { t: 's', id: 'b:x' } };
   if (judge('ich habe keine zeit', ['Ich hab keine Zeit.'], dict) === 'wrong') flag('hab and habe should both count', 'typing');
@@ -456,7 +466,7 @@ eq('placement all aced', scorePlacement({ A1: 2, A2: 2, B1: 2, B2: 2, C1: 2 }).l
     const c = sentCard(st, k, { type: true, audio: true, speak: true }); st.s[k] = reviewSent(st.s[k], c, 3, { recall: true, now: t }); open = k; left = isOpenBend(st, k) ? 1 : 0;
     if (i === 60 && !(met.b >= 4 && met.a >= 8 && met.e >= 8)) flag('sentence kinds do not take turns', JSON.stringify(met));
   }
-  const never = Object.keys(SENT).filter(k => k[0] !== 'd' && !st.s[k]); if (never.length) flag('some sentences never come up', never.length + ': ' + never.slice(0, 5).join());
+  const never = Object.keys(SENT).filter(k => !'dc'.includes(k[0]) && !st.s[k]); if (never.length) flag('some sentences never come up', never.length + ': ' + never.slice(0, 5).join());
   if (nextTalk({ s: {}, own: {}, w: {}, p: {} }, () => false, t, 2)[0] === 'b') flag('a family starts with no room to finish it', 'room');
   if (dueSents({ s: { 'o:gone': [1, 0, 0, 0, 0, 0], 'e:nope': [1, 0, 0, 0, 0, 0] }, own: { gone: { gone: 1 } } }, t).length) flag('a removed sentence is still due', 'own');
 }
@@ -470,6 +480,84 @@ eq('placement all aced', scorePlacement({ A1: 2, A2: 2, B1: 2, B2: 2, C1: 2 }).l
   if (dueSents(st, st.s[k][1] + 1).length) flag('conversations turn up among the reviews', k);
   const seen = []; for (let i = 0; i < DIALOGS.length; i++) { const x = nextDialog(st, seen, now); if (!x || seen.includes(x)) { flag('conversations run out early', String(i)); break; } seen.push(x); }
   const c = sentCard(st, 'd:baecker', { audio: true, speak: true, step: 0, mode: 'cue' }); if (c.kind !== 'speak' || !c.hear || c.say !== SENT['d:baecker'].x.lines[0].de || c.a[0] !== SENT['d:baecker'].x.lines[1].de) flag('conversation card asks the wrong thing', c);
+}
+// The fifty chats. Nothing is used before it is explained: every word form comes from a word list, from a + line, or from an ending that has been taught
+{
+  const known = new Set([...CHAT_NAMES, 'Oh', 'Hm'].map(x => x.toLowerCase())), verbs = new Set(), had = new Set(), cut = s => (s.match(/[A-Za-zÀ-ÖØ-öø-ÿ]+/g) || []).map(t => t.toLowerCase()), learn = s => cut(s).forEach(t => known.add(t));
+  const has = (de, w) => wordsIn(de).includes(w.id) || lineWords(bare(de)).some(t => t.toLowerCase() === w.de.toLowerCase()), PRE = /^(auf|zu|an|mit|weh|aus)(?=[a-zäöü]{4,})/, PRESENT = 8, PERFECT = 38; // the chats that teach -e, -st, -t and ge- ... -t
+  if (PATH.length !== 50) flag('not fifty chats', String(PATH.length));
+  PATH.forEach((u, i) => {
+    const see = (s, where) => { const no = cut(s).filter(t => !known.has(t)); if (no.length) flag('a chat uses a word that nobody has explained', u.id + ' ' + where + ': ' + no.join(', ') + ' <- ' + s); };
+    if (u.n !== i + 1 || SENT['d:' + u.id]?.x !== u || !u.title || !u.who || !u.scene || !['f', 'm'].includes(u.sex) || u.lines.length < 7 || u.mine.length < 3 || !u.words.length || !u.qs.length || !u.say.length) flag('chat incomplete', u.id);
+    for (const { de } of u.words) {
+      const w = WORD[de]; if (!w) { flag('a chat teaches a word that is not in the list', u.id + ' ' + de); continue; }
+      if (had.has(de)) flag('two chats teach the same word', u.id + ' ' + de); had.add(de); learn(w.de); if (w.pl && w.pl !== '-') learn(w.pl);
+      if (w.pos === 'v') { const m = w.de.match(PRE), base = m && WORD[w.de.slice(m[0].length)] ? w.de.slice(m[0].length) : w.de; if (m) known.add(m[0]); verbs.add(base); }
+      if (!u.lines.some(l => has(l.de, w))) flag('a new word is not in its chat', u.id + ' ' + de); if (!u.say.some(l => has(l.de, w))) flag('a new word is in no practice sentence', u.id + ' ' + de);
+    }
+    u.plus.forEach(p => { learn(p.de); if (!p.en) flag('chat incomplete', u.id + ' + ' + p.de); });
+    for (const v of verbs) { const st = v.replace(/e?n$/, ''), e = /[td]$|[^lrh]n$/.test(st) && !/(ll|nn|mm)$/.test(st) ? 'e' : ''; if (u.n >= PRESENT) [v, st + 'e', st + (/[sßz]$/.test(st) ? 't' : e + 'st'), st + e + 't'].forEach(f => known.add(f)); if (u.n >= PERFECT) known.add('ge' + st + (/[td]$/.test(st) ? 'e' : '') + 't'); }
+    for (const [l, where] of [...u.lines.map(l => [l, 'chat']), ...u.say.map(l => [l, 'practice'])]) {
+      [l.de, ...l.also].forEach(s => { see(s, where); lineWords(s).forEach((t, k) => { if (!chatMeaning(u, t, s, k)) flag('a word of a chat you can tap has no meaning', u.id + ' ' + t + ' | ' + s); }); });
+      if (!l.en || !/[.!?]”?$/.test(l.de)) flag('line of a chat incomplete', u.id + ': ' + l.de); if (l.me && sentToks(l.de).length > 15) flag('line of a chat too long to say', l.de);
+    }
+    for (const q of u.qs.filter(q => q.de)) [q.q, ...q.opts].forEach(s => see(s, 'question'));
+    if (u.rule.ex.length < 2 || !u.rule.why || u.rule.pat && !PAT[u.rule.pat]) flag('chat without a rule', u.id);
+    for (let k = 0; k <= u.qs.length; k++, n++) test(askCard(u, k), null);
+  });
+}
+// The day with a chat, played from the first word to the last chat: nothing unknown is asked for, every day ends, and then the long run takes over
+{
+  let roll = 7; const luck = () => (roll = (roll * 1103515245 + 12345) % 2147483648) / 2147483648, set = { type: true, audio: true, speak: true }, now0 = 1766000000000;
+  const st = { w: {}, s: {}, p: {}, seen: {}, own: {}, made: {}, stories: {}, set: { goal: 30, day: 'chat' }, wordFloor: 'A1', stage: 1, stageAt: 1, fit: 1, rw: '' }; let days = 0, most = 0;
+  if (newRun({ ...st, set: { goal: 30, day: 'long' } }, { now: now0, due: 9, story: () => 'x' }).readTarget) flag('a story too early', 'long run'); if (newRun({ ...st, set: { goal: 30, day: 'long', dailyBook: 'baeume' } }, { now: now0, due: 9 }).readTarget < 100) flag('your book is left out of the run', 'dailyBook');
+  for (; days < 90 && isChatDay(st); days++) {
+    let now = now0 + days * DAY_MS, cards = 0; const dr = newRun(st, { day: String(days), now }), u = chatNo(dr.unit), recent = [], last = [], ask = c => { cards++; n++; test(c, null); return luck() < .88; };
+    most = Math.max(most, runMinutes(dr)); if (dr.kind !== 'chat' || !dayParts(dr).includes(dr.stage) || !runMinutes(dr)) flag('bad day with a chat', JSON.stringify(dr)); if (!days && (dr.unit !== 1 || dr.stage !== 'new' || dr.reviewTarget)) flag('the first day does not start with new words', JSON.stringify(dr));
+    for (const k of dr.again) { let r = 0; const m = SENT[k].x.mine.length; for (let i = 0; i < m; i++) r += ask(sentCard(st, k, { ...set, mode: 'cue', step: i })); finishChat(st, k, r, m, { now }); }
+    for (let i = 0; i < dr.reviewTarget; i++) {
+      const x = nextReview(st, { now: now += 13e3, recent, roll: luck, ...set }); if (!x) break;
+      if (x.t === 'p') { recent.push('p:' + x.id); stepPattern(st.p[x.id], x.id, { ok: ask(patternCard(PAT[x.id])), now }); continue; }
+      if (x.t === 'w') { recent.push('w:' + x.id); st.w[x.id] = reviewWord(st.w[x.id], ask(wordCard(WORD[x.id], st.w[x.id][0], set)) ? 3 : 1, { now }); continue; }
+      recent.push(x.key); if (!x.way) { flag('an old sentence comes from nowhere', x.key); continue; }
+      const it = SENT[x.key], c = sentCard(st, x.key, { ...set, mode: x.way }), no = newIn(st, it.x.de); if (no.length || it.unit >= u.n) flag('a review asks for a word you have not met', x.key + ': ' + no.map(y => y.de).join()); if (!x.due.length) flag('a review sentence with nothing to review', x.key);
+      st.seen[x.key] = dayNo(now); const good = ask(c), r = reviewLine(st, [it.x.de, ...it.x.also], { said: good ? it.x.de : '', ok: good, recall: c.kind !== 'build' && c.kind !== 'pick', weight: CREDIT[c.kind] || CREDIT.read, now }); if (good && x.due.some(id => st.w[id][1] <= now)) flag('a word is still due after a right sentence', x.key + ' ' + x.due.join());
+    }
+    for (let i = 0; !dr.short; i++) {
+      const x = nextNew(st, u, last); if (!x) break; if (i > 60) { flag('new words never end', u.id); break; } now += 9e3; last.unshift(x.id);
+      if (x.t === 'meet') { const c = meetCard(st, u, x.id); if (c.kind === 'show') { if (!c.en || !c.full || !c.marked) flag('a new word is shown without its meaning', x.id); } else ask(c); if (c.kind !== 'show' && !c.clues && !c.nudge && !c.lit?.parts) flag('a new word is asked with nothing to go by', x.id); st.w[x.id] = [1, now + 6e5, now, 0, 0, 0]; }
+      else st.w[x.id] = ask(recallCard(x.id, set)) ? reviewWord(st.w[x.id], 3, { now }) : [1, now + 6e5, now, 1, 0, 0];
+    }
+    if (!dr.short) { let r = 0; for (let i = 0; i < u.mine.length; i++) r += ask(sentCard(st, chatKey(u), { ...set, mode: 'cue', step: i })); finishChat(st, chatKey(u), r, u.mine.length, { now }); if (!(st.s[chatKey(u)][1] <= now + DAY_MS)) flag('a new chat does not come back tomorrow', u.id); if (u.rule.pat) stepPattern(st.p[u.rule.pat] ||= { n: 0, ok: 0, h: '', c: 0, box: 0, due: 0 }, u.rule.pat, { ok: true, now }); }
+    if (cards > 70) flag('a day with a chat is too long', u.id + ': ' + cards + ' cards');
+  }
+  if (nextChat(st) || days > 75 || chatPlan(st, now0) !== null) flag('the chats do not come to an end', days + ' days'); if (roadHeld(st) < 290) flag('the words of the chats are not learnt', String(roadHeld(st)));
+  if (newRun(st, { now: now0 + days * DAY_MS, due: 9 }).kind !== 'long' || !storyReady(st)) flag('after the last chat there is no long run with stories', String(held(st))); if (most > 16) flag('a day with a chat takes too long', most + ' minutes'); console.log('chat days: ' + days + ', at most ' + most + ' minutes, ' + held(st) + ' words');
+  // someone who is behind gets the words that are waiting first, and can still ask for the chat
+  const late = { ...st, s: {}, w: Object.fromEntries(COURSE.slice(0, 60).map(w => [w.id, [3, 0, 0, 0, 9, 5]])) }; const l = newRun(late, { now: now0 }), f = newRun(late, { now: now0, force: true }), q = newRun(late, { now: now0, short: true });
+  if (!l.late || !l.short || l.chatTarget || f.short || !f.chatTarget || !q.short || q.newTarget) flag('a day with a long queue is planned wrong', JSON.stringify([l, f, q]));
+}
+// Where you are in a conversation survives a note of a few letters, and a note that makes no sense is dropped
+{
+  const k = chatKey(PATH[4]), t = { key: k, steps: [{ turn: 0, how: 'cue' }, { turn: 1, how: 'cue' }, { turn: 1, how: 'echo', again: true }, { turn: 2, how: 'cue' }], i: 2, right: 1, all: 2, cues: true }, note = JSON.parse(JSON.stringify(talkNote(t)));
+  if (JSON.stringify(talkFrom(note)) !== JSON.stringify(t)) flag('the place in a conversation is lost', JSON.stringify(talkFrom(note)));
+  for (const x of [null, {}, { ...note, key: 'd:gone' }, { ...note, key: 'b:' + BENDS[0].id }, { ...note, i: 9 }, { ...note, i: -1 }, { ...note, steps: 'c0 x1' }, { ...note, steps: 'c99' }]) if (talkFrom(x)) flag('a broken note is accepted', JSON.stringify(x));
+}
+// A whole sentence is judged word by word: what you got counts, what you left out comes back, and giving up says nothing
+{
+  const now = 1766000000000, D = DAY_MS, due = () => [3, now - D, now - 6 * D, 0, 5, 5], later = () => [3, now + 9 * D, now - D, 0, 20, 5], st = () => ({ fit: 1, rw: '', w: { ich: due(), trinken: due(), 'r Kaffee': due(), und: later(), 's Wasser': later() } }), line = ['Ich trinke Kaffee und Wasser.'];
+  const a = st(), r = reviewLine(a, line, { said: 'ich trinke Kaffee und Wasser', ok: true, recall: true, weight: .7, now }); eq('words reviewed in a right sentence', r.full.length, 3); if (['ich', 'trinken', 'r Kaffee'].some(id => a.w[id][1] <= now)) flag('a word is still due after a right sentence', 'Ich trinke');
+  const b = st(), s = reviewLine(b, line, { said: 'ich trinke und Wasser', recall: true, weight: .7, now }); if (s.missed.join() !== 'r Kaffee' || s.full.length !== 2 || b.w['r Kaffee'][3] !== 1 || b.w['und'][1] !== later()[1]) flag('one word left out is not one word forgotten', JSON.stringify([s, b.w]));
+  for (const said of ['', 'keine Ahnung']) { const c = st(), t = reviewLine(c, line, { said, recall: true, weight: .7, now }); if (!t.blank || JSON.stringify(c) !== JSON.stringify(st())) flag('giving up counts as forgetting', said); }
+  const d = { fit: 1, rw: '', w: Object.fromEntries(['ich', 'trinken', 'r Kaffee', 'und', 's Wasser'].map(id => [id, later()])) }, t = reviewLine(d, line, { said: 'ich', recall: true, weight: .7, now }); eq('words that one wrong sentence brings back', t.missed.length, PULL_FORWARD); eq('words that come back', Object.values(d.w).filter(w => w[1] <= now).length, PULL_FORWARD);
+  if (!wordHeld('r Kaffee', 'ich trinken Kaffee', line) || wordHeld('r Kaffee', 'ich trinke Wasser', line) || wordHeld('r Kaffee', '', line)) flag('a word in a wrong sentence is judged wrong', 'Kaffee');
+}
+// The same day on two devices: the one that is further on leads, and nothing is counted twice
+{
+  const day = { day: '2026-12-25', run: 0, kind: 'chat', unit: 5, stage: 'review', again: ['d:c04'], againDone: 4, againTarget: 4, reviewDone: 3, reviewTarget: 9, newDone: 0, newTarget: 12, chatDone: 0, chatTarget: 3, playDone: 0, playTarget: 4, n: 7, ok: 6, xp: 40, base: 20, dialogs: ['d:c04'], newWordIds: [], crackedIds: [], talk: null };
+  const on = { ...day, stage: 'play', reviewDone: 9, newDone: 12, chatDone: 3, n: 30, newWordIds: ['wo'], talk: { key: 'd:c05', i: 1, right: 1, all: 1, steps: 'c0 c1' } }, mix = (a, b) => mergeStates({ v: 4, w: {}, p: {}, daily: a }, { v: 4, w: {}, p: {}, daily: b }).daily;
+  for (const m of [mix(day, on), mix(on, day)]) if (m.stage !== 'play' || m.n !== 30 || m.talk?.i !== 1 || m.dialogs.length !== 1) flag('two halves of a day are merged wrong', JSON.stringify(m));
+  for (const m of [mix({ ...on, stage: 'done' }, { ...day, run: 1 }), mix({ ...day, run: 1 }, { ...on, stage: 'done' })]) if (m.run !== 1 || m.stage !== 'review') flag('a second run is swallowed by the first', JSON.stringify(m));
 }
 // A right sentence refreshes the words in it, by how much it proves, and never the one that was asked for
 {

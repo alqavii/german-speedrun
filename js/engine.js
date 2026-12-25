@@ -176,7 +176,7 @@ function typingNudge(typed, accepted, card) {
       while (k < lt.length && k < la.length && lt[k] === la[k]) k++;
       return k >= 3 && k >= Math.min(4, Math.floor(la.length * 0.6));
     });
-    if (stemMatch) return 'Right stem — check the ending!';
+    if (stemMatch) return 'The start is right. Look at the ending.';
   }
   return '';
 }
@@ -439,6 +439,7 @@ const GEN = {
 /* ---------- Cards from pattern items ---------- */
 const DECODE = PATTERNS.filter(p => p.world === 'decode' && p.id !== 'false' && p.id !== 'pron').flatMap(p => p.items);
 const samePrefix = (a, b) => { let i = 0; a = a.toLowerCase(); b = b.toLowerCase().replace('to ', ''); while (i < a.length && a[i] === b[i]) i++; return i; };
+const itemNo = key => /^(?:cold:)?\w+:(\d+)/.exec(key || '')?.[1]; // w4:3 is the fourth question of pattern w4, and so is cold:w4:3
 function patternCard(p, i = -1, allowType = false, allowAudio = false, opts = {}) {
   const { hideGender = false, allowSpeak = false, spare = false } = opts || {};
   if (p.gen) {
@@ -452,7 +453,7 @@ function patternCard(p, i = -1, allowType = false, allowAudio = false, opts = {}
     }
     return c;
   }
-  if (i < 0) i = rnd(p.items.length);
+  if (!p.items[i]) i = rnd(p.items.length);
   const x = p.items[i], c = { key: p.id + ':' + i, src: { t: 'p', id: p.id }, kind: 'pick', ask: p.ask, sub: '', en: x.en, why: x.why || '' };
   if (x.k === 'fix') {
     const fallback = shuffle(p.items.filter(y => y !== x && y.k === 'fix').map(y => y.right)).filter(d => d !== x.wrong && d !== x.right);
@@ -732,9 +733,12 @@ const PLACEMENT = [
 ];
 const LEVEL_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1'];
 const LEVEL_IDX = { A1: 0, A2: 1, B1: 2, B2: 3, C1: 4 };
-/* Known words at which a level begins, for picking stories, tests and the tone of the tutor */
+/* Known words at which a level begins, for picking stories, tests and the tone of the tutor. The word lists of the Goethe exams hold about 650 words for A1, 1,300 for A2 and 2,400 for B1,
+   and whoever has filled one starts on the next level. There is no list for B2, so 4,000 is an estimate. */
+const LEVEL_WORDS = { A1: 0, A2: 650, B1: 1300, B2: 2400, C1: 4000 };
+/* Where the count starts for someone who was placed higher, so that the right patterns are open on the first day */
 const LEVEL_AT = { A1: 0, A2: 300, B1: 900, B2: 2000, C1: 3500 };
-/* Grammar runs ahead of that: a level's patterns open one by one between these numbers of known words, so there is always one more to crack and never a wall. */
+/* Grammar runs ahead of the levels: their patterns open one by one between these numbers of known words, so there is always one more to crack and never a wall. */
 const GRAMMAR_AT = { A1: [0, 0], A2: [30, 300], B1: [300, 750], B2: [750, 1250], C1: [1250, 1500] };
 // The Decoder (English th = German d, and so on) is one idea. After this many sound shifts are cracked, the rest are skipped on the route.
 // They stay open under Patterns. Spelling rules and false friends are not sound shifts, so they stay.
@@ -742,6 +746,9 @@ const DECODE_ENOUGH = 3, DECODE_KEEP = new Set(['pron', 'false']);
 const isShift = p => p?.world === 'decode' && !DECODE_KEEP.has(p.id);
 const decoderDone = state => PATTERNS.filter(p => isShift(p) && state.p?.[p.id]?.c).length >= DECODE_ENOUGH;
 
+/* What the level check says at the end */
+const startText = level => level === 'A1' ? 'You start at the beginning, with the words people use most.'
+  : `You start at ${level}. What comes before it counts as known and is only checked now and then. The short chats are for beginners, so your day is the long run: reviews, new words, whole sentences.`;
 function scorePlacement(hitsByLevel) {
   const order = LEVEL_ORDER;
   const hits = order.map(lv => hitsByLevel[lv] || 0);
@@ -762,9 +769,7 @@ function scorePlacement(hitsByLevel) {
     routeIndex: firstOpen < 0 ? 0 : firstOpen,
     preCrackIds,
     preWordIds,
-    summary: best === 'A1'
-      ? 'Start right at the beginning — decoder sound shifts & core A1 wins!'
-      : `Solid foundations! We fast-forwarded earlier patterns and words so you jump straight into ${best}.`,
+    summary: startText(best),
   };
 }
 
@@ -858,8 +863,8 @@ const senses = w => w.sn ??= w.en.split(',').map(plainOf).filter(Boolean);
 const alikeEn = (de, w) => Math.max(0, ...senses(w).map(x => alike(de, x)));
 const looksEnglish = w => w.le ??= alikeEn(w.de, w) >= .7; // Hand, Wasser: the meaning is on the page, so ask for the German instead
 const shapeGap = (a, b) => Math.min(2, Math.abs(a.split(',').length - b.split(',').length)) + Math.min(3, Math.abs(a.split(' ').length - b.split(' ').length)) / 2 + (/[?!]/.test(a) !== /[?!]/.test(b) ? 2 : 0) + (/\(/.test(a) !== /\(/.test(b) ? .5 : 0);
-function lookalikes(w, side, n = 3) {
-  const de = side === 'de', list = BY_POS[w.pos], ans = x => de ? x.de : x.en, right = ans(w), pool = new Set(THEMES.find(t => t.name === w.theme)?.words.filter(x => x.pos === w.pos).slice(0, 60));
+function lookalikes(w, side, n = 3, list = BY_POS[w.pos]) { // list: where the wrong ones come from
+  const de = side === 'de', ans = x => de ? x.de : x.en, right = ans(w), pool = new Set(THEMES.find(t => t.name === w.theme)?.words.filter(x => x.pos === w.pos && (list === BY_POS[w.pos] || list.includes(x))).slice(0, 60));
   for (let i = 0; i < 170; i++) pool.add(list[rnd(list.length)]);
   const real = de ? senses(w).reduce((m, x) => Math.max(m, alike(x, w.de)), 0) : alikeEn(w.de, w);
   const scored = [...pool].filter(x => x !== w && ans(x) !== right && !clash(x, w)).map(x => {
@@ -997,7 +1002,8 @@ function buildWordExamples() {
     }
     if (list.length) map[w.id] = list;
   }
-  return map;
+  // The words of the fifty chats have sentences of their own, made only of words you know by then (js/daily.js)
+  return typeof chatExamples === 'function' ? Object.assign(map, chatExamples()) : map;
 }
 function getWordExamples(w) {
   if (!w) return [];
@@ -1186,14 +1192,14 @@ function wordCard(w, box = 0, { type = false, typeMore = false, audio = false, s
 
 /* ---------- Balanced Curriculum: Vocabulary Gating & Multi-Device CRDT Merge ---------- */
 /* Words you know. Someone who was placed higher starts from that level, not from the list of easier words marked as known. */
-function wordsKnown(state) {
-  const floor = LEVEL_IDX[state.wordFloor] || 0; let n = LEVEL_AT[LEVEL_ORDER[floor]];
+function wordsKnown(state, at = LEVEL_AT) {
+  const floor = LEVEL_IDX[state.wordFloor] || 0; let n = at[LEVEL_ORDER[floor]];
   const w = state.w || {}; for (const id in w) if (w[id][0] >= 3 && WORD[id] && (!floor || LEVEL_IDX[WORD[id].level] >= floor)) n++;
   return n;
 }
 function maxUnlockedLevelIdx(state) {
-  const n = wordsKnown(state); let i = 0;
-  while (i < LEVEL_ORDER.length - 1 && n >= LEVEL_AT[LEVEL_ORDER[i + 1]]) i++;
+  const n = wordsKnown(state, LEVEL_WORDS); let i = 0;
+  while (i < LEVEL_ORDER.length - 1 && n >= LEVEL_WORDS[LEVEL_ORDER[i + 1]]) i++;
   return i;
 }
 const PATTERN_AT = (() => {
@@ -1214,278 +1220,6 @@ function frontierInfo(state) {
     }
   }
   return { id: null, blockedBy: wait };
-}
-
-/* ---------- Per-device G-Counter helpers & Conflict-Free State Merge ---------- */
-function ensureDevSlot(state, devId) {
-  state.dev ||= {};
-  const d = state.dev[devId] ||= { ans: 0, ok: 0, xp: 0, printOk: 0, days: {}, newDays: {}, strands: {}, p: {}, conf: {} };
-  d.days ||= {}; d.newDays ||= {}; d.strands ||= {}; d.p ||= {}; d.conf ||= {};
-  return d;
-}
-function hydrateBaseDev(state) {
-  state.dev ||= {};
-  let sumAns = 0, sumOk = 0, sumXp = 0, sumPrintOk = 0;
-  for (const d of Object.values(state.dev)) {
-    sumAns += d.ans || 0; sumOk += d.ok || 0; sumXp += d.xp || 0; sumPrintOk += d.printOk || 0;
-  }
-  const remAns = Math.max(0, (state.ans || 0) - sumAns);
-  const remOk = Math.max(0, (state.ok || 0) - sumOk);
-  const remXp = Math.max(0, (state.xp || 0) - sumXp);
-  const curPrintTotal = (Array.isArray(state.posters) ? state.posters.length : 0) * 20 + (state.fill || 0);
-  const remPrint = Math.max(0, curPrintTotal - sumPrintOk);
-  if (remAns > 0 || remOk > 0 || remXp > 0 || remPrint > 0) {
-    const b = ensureDevSlot(state, '_base');
-    b.ans += remAns; b.ok += remOk; b.xp += remXp; b.printOk += remPrint;
-  }
-  for (const [day, cnt] of Object.entries(state.days || {})) {
-    let s = 0; for (const d of Object.values(state.dev)) s += d.days?.[day] || 0;
-    if (cnt > s) { const b = ensureDevSlot(state, '_base'); b.days[day] = (b.days[day] || 0) + (cnt - s); }
-  }
-  for (const [day, cnt] of Object.entries(state.newDays || {})) {
-    let s = 0; for (const d of Object.values(state.dev)) s += d.newDays?.[day] || 0;
-    if (cnt > s) { const b = ensureDevSlot(state, '_base'); b.newDays[day] = (b.newDays[day] || 0) + (cnt - s); }
-  }
-  for (const [wk, obj] of Object.entries(state.strands || {})) {
-    if (!obj || typeof obj !== 'object') continue;
-    for (const ax of ['l', 'i', 'o', 'f']) {
-      let s = 0; for (const d of Object.values(state.dev)) s += d.strands?.[wk]?.[ax] || 0;
-      const cur = obj[ax] || 0;
-      if (cur > s) {
-        const b = ensureDevSlot(state, '_base');
-        b.strands[wk] ||= { l: 0, i: 0, o: 0, f: 0 };
-        b.strands[wk][ax] = Math.round(((b.strands[wk][ax] || 0) + (cur - s)) * 2) / 2;
-      }
-    }
-  }
-  for (const [pid, ps] of Object.entries(state.p || {})) {
-    let sn = 0, sok = 0;
-    for (const d of Object.values(state.dev)) { sn += d.p?.[pid]?.n || 0; sok += d.p?.[pid]?.ok || 0; }
-    if ((ps.n || 0) > sn || (ps.ok || 0) > sok) {
-      const b = ensureDevSlot(state, '_base');
-      b.p[pid] ||= { n: 0, ok: 0 };
-      b.p[pid].n += Math.max(0, (ps.n || 0) - sn);
-      b.p[pid].ok += Math.max(0, (ps.ok || 0) - sok);
-    }
-  }
-  for (const [tag, cf] of Object.entries(state.conf || {})) {
-    let sn = 0, sm = 0;
-    for (const d of Object.values(state.dev)) { sn += d.conf?.[tag]?.n || 0; sm += d.conf?.[tag]?.miss || 0; }
-    if ((cf.n || 0) > sn || (cf.miss || 0) > sm) {
-      const b = ensureDevSlot(state, '_base');
-      b.conf[tag] ||= { n: 0, miss: 0 };
-      b.conf[tag].n += Math.max(0, (cf.n || 0) - sn);
-      b.conf[tag].miss += Math.max(0, (cf.miss || 0) - sm);
-    }
-  }
-  return state;
-}
-/* Sentences: remembered like words (plus how many steps of a bend you have seen), the ones you wrote yourself, what you have written about,
-   and your place in each book as [sentence, when, furthest]. The same function is in api/progress.mjs. */
-function mergeSentences(s, a, b) {
-  const keys = k => new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})]);
-  s.s = {}; s.own = {}; s.made = {}; s.books = {};
-  for (const k of keys('s')) {
-    const x = a.s?.[k], y = b.s?.[k], late = !x ? y : !y ? x : (y[2] || 0) > (x[2] || 0) ? y : x, out = [...late];
-    if (x && y) { out[3] = Math.max(x[3] || 0, y[3] || 0); const seen = Math.max(x[6] || 0, y[6] || 0); if (seen) out[6] = seen; }
-    s.s[k] = out;
-  }
-  for (const k of keys('own')) { const x = a.own?.[k], y = b.own?.[k]; s.own[k] = { ...(!x ? y : !y ? x : y.gone ? y : x) }; }
-  for (const k of keys('made')) s.made[k] = Math.max(a.made?.[k] || 0, b.made?.[k] || 0);
-  for (const k of keys('books')) { const x = a.books?.[k] || [0, 0, 0], y = b.books?.[k] || [0, 0, 0], late = (y[1] || 0) > (x[1] || 0) ? y : x; s.books[k] = [late[0] || 0, late[1] || 0, Math.max(x[2] || 0, y[2] || 0)]; }
-}
-/* State v4 fields: measured Pienemann stage, cold-transfer calibration, checkup history, 4-strand weekly minutes, fluency best.
-   Mirrored verbatim in api/progress.mjs. */
-function mergeV4(s, a, b, totStrands) {
-  const sa = a.stageAt || 0, sb = b.stageAt || 0;
-  if (sb > sa) { s.stage = b.stage || 1; s.stageAt = sb; }
-  else if (sa > sb) { s.stage = a.stage || 1; s.stageAt = sa; }
-  else { s.stage = Math.max(a.stage || 1, b.stage || 1); s.stageAt = sa; }
-  const ta = a.transfer || {}, tb = b.transfer || {};
-  s.transfer = (tb.at || 0) > (ta.at || 0)
-    ? { r: String(tb.r || '').replace(/[^01]/g, '').slice(-36), pred: +tb.pred || 0, gap: +tb.gap || 0, at: tb.at || 0 }
-    : { r: String(ta.r || '').replace(/[^01]/g, '').slice(-36), pred: +ta.pred || 0, gap: +ta.gap || 0, at: ta.at || 0 };
-  const byAt = new Map();
-  for (const c of [...(Array.isArray(a.checkups) ? a.checkups : []), ...(Array.isArray(b.checkups) ? b.checkups : [])]) {
-    if (!c || typeof c !== 'object' || !c.at) continue;
-    const prev = byAt.get(c.at);
-    if (!prev || Object.keys(c).length >= Object.keys(prev).length) byAt.set(c.at, { ...c });
-  }
-  s.checkups = [...byAt.values()].sort((x, y) => x.at - y.at).slice(-40);
-  const wkKeys = Object.keys(totStrands || {}).sort().slice(-16);
-  s.strands = {};
-  for (const k of wkKeys) s.strands[k] = totStrands[k];
-  const fa = a.fluency || {}, fb = b.fluency || {};
-  s.fluency = {
-    bestWpm: Math.max(fa.bestWpm || 0, fb.bestWpm || 0),
-    runs: Math.max(fa.runs || 0, fb.runs || 0),
-    lastAt: Math.max(fa.lastAt || 0, fb.lastAt || 0),
-  };
-}
-function mergeStates(aRaw, bRaw) {
-  const clone = o => JSON.parse(JSON.stringify(o || {}));
-  const a = hydrateBaseDev(clone(aRaw)), b = hydrateBaseDev(clone(bRaw));
-  const lead = (a.ans || 0) > (b.ans || 0) || ((a.ans || 0) === (b.ans || 0) && (a.at || 0) >= (b.at || 0)) ? a : b;
-  const s = clone(lead);
-  s.at = Math.max(a.at || 0, b.at || 0);
-  s.best = Math.max(a.best || 0, b.best || 0);
-  s.combo = (a.at || 0) >= (b.at || 0) ? (a.combo || 0) : (b.combo || 0);
-
-  s.dev = {};
-  const devIds = new Set([...Object.keys(a.dev || {}), ...Object.keys(b.dev || {})]);
-  for (const id of devIds) {
-    const da = a.dev?.[id] || {}, db = b.dev?.[id] || {};
-    const out = {
-      ans: Math.max(da.ans || 0, db.ans || 0),
-      ok: Math.max(da.ok || 0, db.ok || 0),
-      xp: Math.max(da.xp || 0, db.xp || 0),
-      printOk: Math.max(da.printOk || 0, db.printOk || 0),
-      days: {}, newDays: {}, strands: {}, p: {}, conf: {},
-    };
-    for (const dk of new Set([...Object.keys(da.days || {}), ...Object.keys(db.days || {})])) {
-      out.days[dk] = Math.max(da.days?.[dk] || 0, db.days?.[dk] || 0);
-    }
-    for (const dk of new Set([...Object.keys(da.newDays || {}), ...Object.keys(db.newDays || {})])) {
-      out.newDays[dk] = Math.max(da.newDays?.[dk] || 0, db.newDays?.[dk] || 0);
-    }
-    for (const wk of new Set([...Object.keys(da.strands || {}), ...Object.keys(db.strands || {})])) {
-      const sa = da.strands?.[wk] || {}, sb = db.strands?.[wk] || {};
-      out.strands[wk] = { l: Math.max(sa.l || 0, sb.l || 0), i: Math.max(sa.i || 0, sb.i || 0), o: Math.max(sa.o || 0, sb.o || 0), f: Math.max(sa.f || 0, sb.f || 0) };
-    }
-    for (const pid of new Set([...Object.keys(da.p || {}), ...Object.keys(db.p || {})])) {
-      out.p[pid] = { n: Math.max(da.p?.[pid]?.n || 0, db.p?.[pid]?.n || 0), ok: Math.max(da.p?.[pid]?.ok || 0, db.p?.[pid]?.ok || 0) };
-    }
-    for (const tag of new Set([...Object.keys(da.conf || {}), ...Object.keys(db.conf || {})])) {
-      out.conf[tag] = { n: Math.max(da.conf?.[tag]?.n || 0, db.conf?.[tag]?.n || 0), miss: Math.max(da.conf?.[tag]?.miss || 0, db.conf?.[tag]?.miss || 0) };
-    }
-    s.dev[id] = out;
-  }
-
-  let totAns = 0, totOk = 0, totXp = 0, totPrintOk = 0;
-  const totDays = {}, totNewDays = {}, totStrands = {}, totP = {}, totConf = {};
-  for (const d of Object.values(s.dev)) {
-    totAns += d.ans; totOk += d.ok; totXp += d.xp; totPrintOk += d.printOk;
-    for (const [k, v] of Object.entries(d.days)) totDays[k] = (totDays[k] || 0) + v;
-    for (const [k, v] of Object.entries(d.newDays)) totNewDays[k] = (totNewDays[k] || 0) + v;
-    for (const [wk, st] of Object.entries(d.strands || {})) {
-      totStrands[wk] ||= { l: 0, i: 0, o: 0, f: 0 };
-      for (const ax of ['l', 'i', 'o', 'f']) totStrands[wk][ax] = Math.round((totStrands[wk][ax] + (st?.[ax] || 0)) * 2) / 2;
-    }
-    for (const [pid, pv] of Object.entries(d.p)) {
-      totP[pid] ||= { n: 0, ok: 0 };
-      totP[pid].n += pv.n; totP[pid].ok += pv.ok;
-    }
-    for (const [tag, cv] of Object.entries(d.conf)) {
-      totConf[tag] ||= { n: 0, miss: 0 };
-      totConf[tag].n += cv.n; totConf[tag].miss += cv.miss;
-    }
-  }
-  s.ans = Math.max(totAns, a.ans || 0, b.ans || 0);
-  s.ok = Math.max(totOk, a.ok || 0, b.ok || 0);
-  s.xp = Math.max(totXp, a.xp || 0, b.xp || 0);
-  s.days = totDays;
-  s.newDays = totNewDays;
-  s.conf = totConf;
-
-  const finishedPrints = Math.floor(totPrintOk / 20);
-  const basePosters = (a.posters?.length || 0) >= (b.posters?.length || 0) ? (a.posters || []) : (b.posters || []);
-  const posters = [...basePosters];
-  while (posters.length < finishedPrints) posters.push(posters.length % 6 + 1); // one of the six landscapes that are never locked
-  s.posters = posters.slice(-400);
-  s.seed = Math.max(a.seed || 1, b.seed || 1, posters.length + 1);
-  s.fill = totPrintOk % 20;
-
-  s.p = {};
-  for (const pid of new Set([...Object.keys(a.p || {}), ...Object.keys(b.p || {})])) {
-    const pa = a.p?.[pid], pb = b.p?.[pid];
-    const latest = !pa ? pb : !pb ? pa : ((pa.t || 0) >= (pb.t || 0) ? pa : pb);
-    const crackedAt = pa?.c && pb?.c ? Math.min(pa.c, pb.c) : (pa?.c || pb?.c || 0);
-    s.p[pid] = {
-      ...latest,
-      n: Math.max(totP[pid]?.n || 0, pa?.n || 0, pb?.n || 0),
-      ok: Math.max(totP[pid]?.ok || 0, pa?.ok || 0, pb?.ok || 0),
-      c: crackedAt,
-    };
-  }
-
-  s.w = {};
-  for (const wid of new Set([...Object.keys(a.w || {}), ...Object.keys(b.w || {})])) {
-    const wa = a.w?.[wid], wb = b.w?.[wid];
-    if (!wa) s.w[wid] = [...wb];
-    else if (!wb) s.w[wid] = [...wa];
-    else {
-      const maxMiss = Math.max(wa[3] || 0, wb[3] || 0);
-      const base = wb[2] > wa[2] || (wb[2] === wa[2] && wb[0] > wa[0]) ? wb : wa;
-      s.w[wid] = [...base]; if (maxMiss > 0) s.w[wid][3] = maxMiss;
-    }
-  }
-  mergeSentences(s, a, b);
-  mergeV4(s, a, b, totStrands);
-
-  const late = (a.at || 0) >= (b.at || 0) ? a : b, early = late === a ? b : a;
-  for (const k of ['fit', 'rw', 'ink']) if ((late[k] ?? early[k]) !== undefined) s[k] = late[k] ?? early[k];
-  for (const k in s.conf) { const r = late.conf?.[k]?.r || early.conf?.[k]?.r; if (r) s.conf[k].r = r; }
-  s.v = Math.max(4, a.v || 0, b.v || 0);
-
-  // Merge confusion pairs, bookmarks, personal bests, stories, daily run
-  if (a.pairs || b.pairs) {
-    s.pairs = {};
-    for (const k of new Set([...Object.keys(a.pairs || {}), ...Object.keys(b.pairs || {})])) {
-      s.pairs[k] = Math.max(a.pairs?.[k] || 0, b.pairs?.[k] || 0);
-    }
-  }
-  if (a.bm || b.bm) {
-    s.bm = { ...(b.bm || {}), ...(a.bm || {}) };
-  }
-  s.pb = {};
-  for (const k of new Set([...Object.keys(a.pb || {}), ...Object.keys(b.pb || {})])) {
-    const ba = a.pb?.[k], bb = b.pb?.[k];
-    s.pb[k] = !ba ? bb : !bb ? ba : (ba.s >= bb.s ? ba : bb);
-  }
-  s.stories = {};
-  for (const k of new Set([...Object.keys(a.stories || {}), ...Object.keys(b.stories || {})])) {
-    const sa = a.stories?.[k], sb = b.stories?.[k];
-    if (!sa) s.stories[k] = { ...sb };
-    else if (!sb) s.stories[k] = { ...sa };
-    else s.stories[k] = { done: !!(sa.done || sb.done), score: Math.max(sa.score || 0, sb.score || 0), at: Math.max(sa.at || 0, sb.at || 0) };
-  }
-  if (a.daily || b.daily) {
-    const da = a.daily, db = b.daily;
-    if (da && db && da.day === db.day) {
-      const stageOrder = { review: 0, new: 1, talk: 2, speak: 3, story: 4, done: 5 };
-      const st = (stageOrder[da.stage] ?? 0) >= (stageOrder[db.stage] ?? 0) ? da.stage : db.stage;
-      s.daily = {
-        day: da.day,
-        stage: st,
-        reviewDone: Math.max(da.reviewDone || 0, db.reviewDone || 0),
-        reviewTarget: Math.max(da.reviewTarget || 0, db.reviewTarget || 0),
-        newDone: Math.max(da.newDone || 0, db.newDone || 0),
-        newTarget: Math.max(da.newTarget || 0, db.newTarget || 0),
-        ...Object.fromEntries(['talkDone', 'talkTarget', 'speakDone', 'speakTarget', 'readDone', 'readTarget', 'coldDone', 'turn'].map(k => [k, Math.max(da[k] || 0, db[k] || 0)])),
-        storyId: da.storyId || db.storyId || '',
-        storyDone: !!(da.storyDone || db.storyDone),
-        storyScore: Math.max(da.storyScore || 0, db.storyScore || 0),
-        n: Math.max(da.n || 0, db.n || 0),
-        ok: Math.max(da.ok || 0, db.ok || 0),
-        xp: Math.max(da.xp || 0, db.xp || 0),
-        base: Math.min(da.base ?? db.base ?? 0, db.base ?? da.base ?? 0),
-        newWordIds: uniq([...(da.newWordIds || []), ...(db.newWordIds || [])]).slice(0, 60),
-        crackedIds: uniq([...(da.crackedIds || []), ...(db.crackedIds || [])]).slice(0, 40),
-        dialogs: uniq([...(da.dialogs || []), ...(db.dialogs || [])]).slice(0, 12),
-        read: uniq([...(da.read || []), ...(db.read || [])]).slice(0, 20),
-        book: da.book || db.book || '',
-      };
-    } else {
-      s.daily = (!da || (db && db.day > da.day)) ? db : da;
-    }
-  }
-
-  const crackedCount = x => Object.values(x.p || {}).filter(p => p.c).length;
-  s.from = crackedCount(a) >= crackedCount(b) ? (a.from || 0) : (b.from || 0);
-  s.set = { ...((a.at || 0) >= (b.at || 0) ? a.set : b.set) };
-  s.focus = a.focus || '';
-  s.mode = a.mode || 'daily';
-  return s;
 }
 
 /* ---------- Inflected word lookup for Read Studio ---------- */
@@ -1567,6 +1301,7 @@ const SEP_EN = Object.fromEntries(`abbiegen=to turn off|abgeben=to hand in|abhau
 aufatmen=to breathe again|aufblicken=to look up|aufbrechen=to set off, break open|aufessen=to eat up|auffallen=to stand out, be noticed|auffliegen=to fly open|aufgeben=to give up|aufgehen=to open, to rise|aufhalten=to hold open, hold up|aufheben=to pick up, keep|aufklären=to clear up|aufmachen=to open|aufnehmen=to take in, record|aufpassen=to watch out, look after|aufregen=to upset|aufreißen=to tear open|aufrichten=to straighten up|aufrufen=to call up|aufschlagen=to open wide, hit|aufschließen=to unlock|aufschreien=to cry out|aufspringen=to jump up|aufwachen=to wake up|aufwecken=to wake|aufziehen=to pull open, wind up|ausdenken=to think up|ausfallen=to be cancelled|ausgeben=to spend|ausgehen=to go out|aushalten=to bear, stand|auslachen=to laugh at|ausmachen=to turn off, matter|ausreichen=to be enough|ausruhen=to rest|ausschalten=to switch off|ausschlafen=to sleep in|aussprechen=to pronounce, say out loud|aussteigen=to get off|ausstrecken=to stretch out|ausweichen=to dodge|ausziehen=to take off, move out
 einatmen=to breathe in|einbrechen=to break in|einfallen=to occur to|eingehen=to go in, shrink|einholen=to catch up with|einladen=to invite|einrichten=to furnish, arrange|einschalten=to switch on|einschließen=to lock in|einsehen=to see, realise|einsperren=to lock up|eintreten=to come in|einziehen=to move in|fortfahren=to carry on|fortgehen=to go away|herkommen=to come from, come here|hinfallen=to fall over|hinlegen=to lie down, put down|hinsetzen=to sit down|hinstellen=to put down|losfahren=to set off|losgehen=to start, set off|loslassen=to let go|mitgehen=to go along|mitkommen=to come along|mitmachen=to join in|mitnehmen=to take along|mitspielen=to play along|mitteilen=to inform|nachdenken=to think about it|nachfragen=to ask, enquire|nachgeben=to give in|nachgehen=to follow, be slow (clock)|nachlassen=to ease off|nachsehen=to check, look
 umbringen=to kill|umdrehen=to turn round|umkehren=to turn back|umsehen=to look around|umsteigen=to change trains|umziehen=to move house|vorbeikommen=to drop by|vorbeiziehen=to go past|vorhaben=to have plans|vorkommen=to happen, seem|vorlesen=to read aloud|vorspielen=to play for someone|vorstellen=to introduce, imagine|vortreten=to step forward|wegwerfen=to throw away|zufallen=to fall shut|zugeben=to admit|zugehen=to close, go towards|zuhören=to listen|zukommen=to come towards|zulassen=to allow|zumachen=to close|zunehmen=to increase, put on weight|zurufen=to call to|zusagen=to accept|zuschauen=to watch|zuschlagen=to slam shut, strike|zusehen=to watch|zustimmen=to agree|zuwenden=to turn towards`.split(/[|\n]/).map(l => l.split('=')));
+const orderOf = lc => VERB_FORMS[lc + 'e']?.[0] || (OTHER_BY_LC[lc + 'en']?.pos === 'v' ? lc + 'en' : ''); // mach, ruf, erzähl: an order is the ich-form without its -e
 const FAR_PREFIX = /^(?:.{4,}|fort)$/; // zurück, hinein … say plainly what they add, an or auf do not
 const PREFIX_RE = new RegExp(`^(${Object.keys(PREFIX_EN).sort((a, b) => b.length - a.length).join('|')})(.{3,})$`);
 
@@ -1595,6 +1330,8 @@ const NUM_BY_WORD = (() => {
   return m;
 })();
 
+/* meinen, keine, jeden, dieses: the word behind the ending */
+const bentWord = lc => { const m = lc.match(/^(mein|dein|kein|unser|jed|dies|welch)(?:e|en|em|er|es)$/); return m ? OTHER_BY_LC[m[1]] || OTHER_BY_LC[m[1] + 'er'] || null : null; };
 function lookupWord(raw, story) {
   const clean = String(raw || '').trim();
   if (!clean) return null;
@@ -1615,8 +1352,8 @@ function lookupWord(raw, story) {
   //    so a small word only counts as a noun when nothing else fits.
   const small = /^[a-zäöüß]/.test(clean), noun = NOUN_BY_LC[lc], asNoun = noun && { base: withArt(noun), g: noun.g, en: noun.en, word: noun };
   if (FUNC_WORDS[lc] && (small || !noun)) { // the little words have meanings written for reading
-    const [base, g, en] = FUNC_WORDS[lc];
-    return { base, g, en, word: OTHER_BY_LC[lc] || findDict(base) };
+    const [base, g, en] = FUNC_WORDS[lc], b = base.toLowerCase();
+    return { base, g, en, word: (b !== lc && OTHER_BY_LC[b]) || OTHER_BY_LC[lc] || findDict(base) || bentWord(lc) }; // "läuft" is laufen first, and only then the slang word
   }
   const exact = small ? OTHER_BY_LC[lc] : noun || findDict(lc);
   if (exact && !(small && /^[A-ZÄÖÜ]/.test(exact.de))) return { base: withArt(exact), g: exact.g, en: exact.en, word: exact };
@@ -1647,6 +1384,8 @@ function lookupWord(raw, story) {
         if (w && w.pos === 'o') return { base: w.de, g: '', en: w.en, word: w };
       }
     }
+    const cmp = lc.match(/^(.{2,}?)(er|e?st)(?:e|en|er|es|em)?$/), flat = cmp && OTHER_BY_LC[cmp[1].replace('ä', 'a').replace('ö', 'o').replace('ü', 'u')]; // jünger, kürzeste
+    if (flat?.pos === 'o') return { base: flat.de, g: '', en: `${flat.en} (${cmp[2] === 'er' ? '-er: more' : '-st: most'})`, word: flat };
     const vStems = [];
     if (lc.startsWith('ge') && lc.endsWith('t') && lc.length >= 6) vStems.push(lc.slice(2, -1) + 'en', lc.slice(2, -2) + 'en', lc.slice(2, -1) + 'n');
     if (/[^aeiouäöü]le$/.test(lc)) vStems.push(lc.slice(0, -2) + 'eln'); // ich zweifle, ich sammle
@@ -1686,14 +1425,15 @@ function lookupIn(raw, line, n, story) {
   const first = n === 0 || /[.!?:„“"»«‚]/.test(gap(n - 1)), next = stop(n) ? '' : toks[n + 1][0], prev = n && !stop(n - 1) ? toks[n - 1][0] : '';
   // A prefix alone at the end of its clause belongs to the verb before it
   const split = (v, p) => {
-    const pre = toks[p][0], form = toks[v][0], inf = VERB_FORMS[form.toLowerCase()][0], w = OTHER_BY_LC[pre + inf], both = `${form} … ${pre}`;
+    const pre = toks[p][0], form = toks[v][0], whole = infOf(v), inf = whole.startsWith(pre) && whole.length > pre.length + 3 ? whole.slice(pre.length) : whole /* fängt is kept as anfangen */, w = OTHER_BY_LC[pre + inf], both = `${form} … ${pre}`, parts = FAR_PREFIX.test(pre) ? [OTHER_BY_LC[inf]?.id, OTHER_BY_LC[pre]?.id].filter(Boolean) : [];
     if (pre + inf === 'abhängen' && /\b(da|wo)?vo[nm]\b/.test(line)) return { base: 'abhängen von', g: '', en: `to depend on (${both})`, word: null, sep: true };
-    if (w || SEP_EN[pre + inf]) return { base: pre + inf, g: '', en: `${w ? w.en : SEP_EN[pre + inf]} (${both})`, word: w || null, sep: true };
+    if (w || SEP_EN[pre + inf]) return { base: pre + inf, g: '', en: `${w ? w.en : SEP_EN[pre + inf]} (${both})`, word: w || null, sep: true, parts };
     if (!FAR_PREFIX.test(pre) || NO_PREFIX.has(inf)) return null;
-    return { base: pre + inf, g: '', en: `${(OTHER_BY_LC[inf]?.en || VERB_FORMS[form.toLowerCase()][1])} (${both}: ${pre}- = ${PREFIX_EN[pre]})`, word: null, sep: true };
+    return { base: pre + inf, g: '', en: `${(OTHER_BY_LC[inf]?.en || VERB_FORMS[inf]?.[1])} (${both}: ${pre}- = ${PREFIX_EN[pre]})`, word: null, sep: true, parts };
   };
-  const isVerb = i => { const w = toks[i][0], l = w.toLowerCase(), inf = VERB_FORMS[l]?.[0]; return !!inf && (w === l || i === 0 || /[.!?:„“"»«‚]/.test(gap(i - 1))) && !/^(mein|dein|sein|unser|bitte$)/.test(l) && !(l.startsWith('ge') && !inf.startsWith('ge')) && !/^(be|er|ver|zer|ent|emp|miss)/.test(inf.replace(/^(essen|erben|ernten|beten|bellen|betteln|beißen|bersten)$/, '')); };
-  const isPrefix = i => Object.hasOwn(PREFIX_EN, toks[i][0]) && (stop(i) || /^(und|oder|aber|als|wie)$/.test(toks[i + 1][0]) && !Object.hasOwn(PREFIX_EN, toks[i + 2]?.[0] || '')); // "hin und her" belongs to no verb
+  const infOf = i => { const l = toks[i][0].toLowerCase(); return NUM_BY_WORD[l] ? '' : VERB_FORMS[l]?.[0] || ((i === 0 || /[.!?:„“"»«‚,]/.test(gap(i - 1))) && orderOf(l)) || ''; }; // "Mach … zu!" is an order
+  const isVerb = i => { const w = toks[i][0], l = w.toLowerCase(), inf = infOf(i); return !!inf && (w === l || i === 0 || /[.!?:„“"»«‚]/.test(gap(i - 1))) && !/^(mein|dein|sein|unser|bitte$)/.test(l) && !(l.startsWith('ge') && !inf.startsWith('ge')) && !/^(be|er|ver|zer|ent|emp|miss)/.test(inf.replace(/^(essen|erben|ernten|beten|bellen|betteln|beißen|bersten)$/, '')); };
+  const isPrefix = i => (Object.hasOwn(PREFIX_EN, toks[i][0]) || toks[i][0] === 'weh') && (stop(i) || /^(und|oder|aber|als|wie)$/.test(toks[i + 1][0]) && !Object.hasOwn(PREFIX_EN, toks[i + 2]?.[0] || '')); // "hin und her" belongs to no verb
   if (isPrefix(n)) for (let v = n - 1; v >= 0 && !stop(v); v--) if (isVerb(v)) { const hit = split(v, n); if (hit) return hit; break; }
   if (isVerb(n)) {
     let p = n; while (!stop(p) && !isPrefix(p + 1) && !isVerb(p + 1)) p++;
@@ -1701,8 +1441,8 @@ function lookupIn(raw, line, n, story) {
   }
   if (lc === 'weiß' && (PRONOUN.has(prev.toLowerCase()) || PRONOUN.has(next) || next === 'nicht')) return { base: 'wissen', g: '', en: OTHER_BY_LC.wissen.en, word: OTHER_BY_LC.wissen };
   if (first && raw !== lc && (VERB_FORMS[lc] || OTHER_BY_LC[lc]?.pos === 'v') && PRONOUN.has(next)) return lookupWord(lc, story); // "Zahlen Sie" is no noun
-  const found = lookupWord(raw, story), polite = / \/ (?:to )?you[r]? \(formal\)/;
-  if (found && !first && polite.test(found.en)) return raw === lc ? { ...found, base: lc, en: found.en.replace(polite, '') } : { ...found, base: raw, en: /^to them/.test(found.en) ? 'to you (polite)' : lc === 'sie' ? 'you (polite)' : 'your (polite)' };
+  const found = lookupWord(raw, story) || ((raw === lc || first) && orderOf(lc) ? lookupWord(orderOf(lc), story) : null), polite = / \/ (?:to )?you[r]? \(formal\)/;
+  if (found && !first && polite.test(found.en)) return raw === lc ? { ...found, base: lc, en: found.en.replace(polite, '') } : { ...found, base: raw, en: /^to them/.test(found.en) ? 'to you (polite)' : lc === 'sie' ? 'you (polite)' : 'your (polite)', ...(lc === 'sie' && { word: WORD.Sie || null }) };
   return found;
 }
 

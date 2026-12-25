@@ -1,4 +1,4 @@
-const CACHE = 'gsr-v17';
+const CACHE = 'gsr-v18';
 const ASSETS = [
   './',
   './index.html',
@@ -16,10 +16,13 @@ const ASSETS = [
   './js/sentences.js',
   './js/literal.js',
   './js/prints.js',
+  './js/merge.js',
   './js/engine.js', './js/fixes.js',
   './js/learn.js',
   './js/forge.js',
   './js/dialogs.js',
+  './js/path.js',
+  './js/path-2.js',
   './js/drills.js',
   './js/checkups.js',
   './js/assess.js',
@@ -43,6 +46,8 @@ const ASSETS = [
   './books/words.json',
   './js/casual.js',
   './js/course.js',
+  './js/daily.js',
+  './js/chats.js',
   './js/texting.js',
   './js/shell.js',
   './js/app.js',

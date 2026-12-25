@@ -2,7 +2,7 @@
    DOM-free, so the app and test/sim.js run the very same code. Loaded after engine.js, learn.js, forge.js and drills.js.
 
    Five ideas:
-   1. One order for all words, the useful ones first (COURSE). Levels overlap, themes are mixed, casual lines are a side dish.
+   1. One order for all words, the useful ones first (COURSE). The words of the fifty chats lead, then levels overlap, themes are mixed, casual lines are a side dish.
    2. Grammar opens a little with every few words you know (wordsNeeded), so it never stops for months.
    3. A right sentence is also a review of the other words in it (creditSentence). That is what pays for more new words.
    4. The day is planned in parts: review, new, sentences, speaking, reading (runPlan). The weak part of your week gets more.
@@ -49,7 +49,7 @@ const COURSE = (() => {
   CASUAL_TEXT.split('|').forEach((k, i) => { const w = by.get(k)?.find(w => w.casual); if (w) at.set(w, i - 100); });
   const main = WORDS.filter(w => !w.casual).sort((a, b) => at.get(a) - at.get(b)), side = WORDS.filter(w => w.casual).sort((a, b) => at.get(a) - at.get(b)), out = [];
   while (main.length || side.length) out.push((out.length % CASUAL_EVERY === CASUAL_EVERY - 1 && side.length ? side : main.length ? main : side).shift());
-  return out;
+  return uniq([...PATH.flatMap(u => u.words.map(w => WORD[w.de])).filter(Boolean), ...out]);
 })();
 const COURSE_AT = new Map(COURSE.map((w, i) => [w.id, i]));
 /* The next words you have not met. floor: the level you were placed at, so nothing easier turns up. */
@@ -64,9 +64,16 @@ function newWords(state, { floor = state.wordFloor, skip = () => false, n = 1 } 
    From English and from memory: a lot. From tiles or by ear: some. Read and understood: a little. */
 const CREDIT = { type: .7, speak: .7, dict: .5, build: .35, read: .25 };
 const _LINE_WORDS = new Map();
-function wordsIn(de, story = null) {
+/* Set phrases are words too: "Wie geht's?" in a line is a meeting with that phrase */
+const PHRASES = WORDS.filter(w => / /.test(w.de) && !/^sich /.test(w.de)).map(w => [cleanText(w.de.replace(/\s*\.\.\.\s*/g, ' ')), w.id]).filter(([k]) => k.includes(' ')).concat(Object.entries({ 'gibt es': 'es gibt', 'es gab': 'es gibt', 'gab es': 'es gibt', 'nach hause': 'nach Hause gehen', entschuldigung: 'Entschuldigung' }).filter(([, id]) => WORD[id]));
+const phrasesIn = line => { const l = ` ${cleanText(line)} `; return PHRASES.filter(([k]) => l.includes(` ${k} `)).map(([, id]) => id); };
+const wordsIn = de => [...wordPlaces(de).keys()];
+/* The same with the places: id -> which words of the line belong to it. A split verb stands in two places, a set phrase in several. */
+function wordPlaces(de) {
   if (_LINE_WORDS.has(de)) return _LINE_WORDS.get(de);
-  const line = bare(de), out = uniq(lineWords(line).map((t, i) => lookupIn(t, line, i, story)?.word?.id).filter(Boolean));
+  const line = bare(de), toks = lineWords(line), low = toks.map(t => t.toLowerCase()), out = new Map(), put = (id, i) => { if (id) out.set(id, uniq([...(out.get(id) || []), i]).sort((a, b) => a - b)); };
+  toks.forEach((t, i) => { const hit = lookupIn(t, line, i, null); if (hit) for (const id of [hit.word?.id, ...(hit.parts || [])]) put(id, i); });
+  for (const id of phrasesIn(line)) for (const [k] of PHRASES.filter(p => p[1] === id)) { const p = lineWords(k), at = low.findIndex((_, i) => p.every((x, j) => low[i + j] === x)); if (p.length && at >= 0) { p.forEach((_, j) => put(id, at + j)); break; } }
   if (_LINE_WORDS.size > 6000) _LINE_WORDS.clear();
   _LINE_WORDS.set(de, out); return out;
 }
@@ -78,32 +85,72 @@ function creditWord(ws, weight, now, fit = 1) {
 }
 /* When a word last got credit from a sentence. Five times in one text is still one meeting. */
 const _SIDE = new WeakMap();
-/* Returns the ids that were reviewed on the side. skip: the word the card was about. */
+/* Returns the ids that were reviewed on the side. skip: the word the card was about, or a set of words that have had their review already. */
 function creditSentence(state, de, weight, { now = Date.now(), skip = '', missed = null } = {}) {
   const got = [], side = _SIDE.get(state) || _SIDE.set(state, new Map()).get(state);
   if (!de || !(weight > 0)) return got;
   for (const id of wordsIn(de)) {
-    if (id === skip || !state.w?.[id]) continue;
+    if (id === skip || skip?.has?.(id) || !state.w?.[id]) continue;
     if (missed?.has(id)) { state.w[id] = Object.assign([...state.w[id]], { 1: Math.min(state.w[id][1], now) }); continue; } // looked up while reading: it is due now
     if (Math.abs(now - (side.get(id) ?? -Infinity)) < DAY_MS / 2) continue;
     const next = creditWord(state.w[id], weight, now, state.fit || 1); if (next) { state.w[id] = next; side.set(id, now); got.push(id); }
   }
   return got;
 }
+/* Which words of a sentence did you get? said: your answer. wants: every right answer. Returns id -> 'ok', 'form' (there, but in another form) or 'miss'.
+   A word is only ever judged by itself: leaving out "Läden" says nothing about "nein", and a wrong order is no word's fault. */
+function judgeWords(said, wants, right = false) {
+  const key = t => { const k = foldRaw(t); return k === 's' ? 'es' : k; }, have = lineWords(bare(String(said || ''))).flatMap(t => FX.cut(t)), own = have.map(t => key(t.w)), bag = new Set(own), out = new Map(); // geht's is geht es
+  const like = wants.map(w => { const l = lineWords(bare(w)).map(key), n = l.filter(t => bag.has(t)).length; return { w, s: n / Math.max(1, l.length) + n * .01 }; }).sort((a, b) => b.s - a.s)[0]; // the right answer closest to yours
+  if (!like) return out;
+  const line = bare(like.w), toks = lineWords(line), need = new Set(toks.map(key)), spare = have.filter((t, i) => !need.has(own[i])); // a word that has its own place in the answer cannot stand in for another one
+  const state = i => {
+    const w = key(toks[i]); if (bag.has(w)) return 2;
+    const [t] = FX.cut(toks[i]), near = spare.map(x => FX.kin(x, t)); if (near.includes(3)) return 1; // trinkt for trinke, den for dem
+    if (w.length >= 5 && spare.some(x => levenshtein(foldRaw(x.lc), w) <= 1)) return 2; // a slip of the finger
+    return w.length >= 5 && near.includes(2) ? 1 : 0;
+  };
+  for (const [id, at] of wordPlaces(line)) { const s = at.map(state); out.set(id, right || s.every(x => x === 2) ? 'ok' : s.some(Boolean) ? 'form' : 'miss'); }
+  return out;
+}
+/* A whole sentence you answered, for every word in it: a full review for the ones that were due, a small one for the others (creditSentence),
+   and what you left out comes back. recall: you had to find the words yourself, so not from tiles or a list. Only that can prove that a word is forgotten.
+   blank: you gave up, or said another sentence altogether. That says nothing about any one word, so nothing is judged.
+   Returns the ids: { full, side, missed }. */
+const PULL_FORWARD = 3; // how many words that were not even due one wrong sentence may bring back
+function reviewLine(state, wants, { said = '', ok = false, recall = false, grade = 3, weight = 0, skip = '', now = Date.now(), roll = .5 } = {}) {
+  const verdict = judgeWords(said, wants, ok), full = [], missed = [], done = new Set([skip]); let line = wants[0], pulled = 0;
+  if (!ok && ![...verdict.values()].some(v => v !== 'miss')) return { full, missed, side: [], blank: true };
+  if (ok && said) line = wants.find(w => cleanText(w) === cleanText(said)) || line;
+  for (const [id, v] of verdict) {
+    const ws = state.w?.[id]; if (!ws || id === skip) continue;
+    const due = ws[1] <= now || !(strengthOf(ws) > 0);
+    if (v === 'miss' && !(due && recall)) { done.add(id); if (pulled++ < PULL_FORWARD) { if (ws[1] > now) state.w[id] = Object.assign([...ws], { 1: now }); missed.push(id); } continue; }
+    if (!due) continue;
+    const good = v !== 'miss';
+    if (recall) state.fit = fitAfter(state.fit || 1, ws, good, now);
+    if (strengthOf(ws) > 0) state.rw = (String(state.rw || '') + (good ? 1 : 0)).slice(-40);
+    state.w[id] = reviewWord(ws, good ? v === 'form' ? 2 : grade : 1, { recall, now, fit: state.fit || 1, roll });
+    (good ? full : missed).push(id); done.add(id);
+  }
+  return { full, missed, side: ok ? creditSentence(state, bare(line), weight, { now, skip: done }) : [] };
+}
+/* A card about one word that asked for a whole sentence: the sentence went wrong, but was the word itself there? A set phrase is its own sentence. */
+const wordHeld = (id, said, wants) => !!said && WORD[id].pos !== 'p' && (judgeWords(said, wants).get(id) || 'miss') !== 'miss';
 /* Which of a word's sentences to use: the one with the most words that are due, and the fewest you have never met */
 function bestExample(state, w, now = Date.now()) {
-  const exs = getWordExamples(w); if (exs.length < 2) return -1;
+  const exs = getWordExamples(w), openTo = chatsOpen(state); if (exs.length < 2) return -1;
   let best = 0, top = -Infinity;
   exs.forEach((ex, i) => {
     let s = Math.random() * .8 - (i ? 0 : .5); // the first one is the one you met the word in
-    for (const id of wordsIn(ex.de)) { if (id === w.id) continue; const ws = state.w?.[id]; s += !ws ? -.6 : ws[1] <= now ? 1.5 : .1; }
+    for (const id of wordsIn(ex.de)) { if (id === w.id) continue; const ws = state.w?.[id]; s += !ws ? ex.unit ? 0 : -2 : ws[1] <= now ? 1.5 : .1; } // unit: a sentence of the chats, see chatExamples()
+    if (ex.unit > openTo) s -= 9; // a chat you have not reached
     if (s > top) { top = s; best = i; }
   });
   return best;
 }
 
 /* ---------- 4. The day ---------- */
-const DAILY_STAGES = ['review', 'new', 'talk', 'speak', 'story', 'done'];
 const GOALS = [15, 30, 50, 100];
 /* goal: cards a day. due: what is waiting. strands: this week's minutes by kind (js/fluency.js).
    review + fresh + talk = goal. speak: lines to say. read: German words to read. */
@@ -126,7 +173,7 @@ function courseNext(state, { stage = 'mix', now = Date.now(), recent = [], newLe
   const had = k => recent.some(r => r === k || r.startsWith(k + ':')), hadWord = id => recent.includes('w:' + id), pick = l => l[Math.floor(roll() * l.length)];
   const ds = dueSents(state, now).filter(k => !had(k)), dw = []; for (const id in state.w) if (state.w[id][1] <= now && WORD[id] && !hadWord(id)) dw.push(id);
   dw.sort((a, b) => state.w[a][1] - state.w[b][1]);
-  const dp = Object.keys(state.p || {}).filter(id => state.p[id].c && (state.p[id].due || 0) <= now && PAT[id] && !had(id)), word = id => ({ t: 'w', w: WORD[id], exIdx: (state.w[id]?.[0] ?? 0) >= 3 && roll() < .75 ? bestExample(state, WORD[id], now) : -1 });
+  const dp = Object.keys(state.p || {}).filter(id => state.p[id].c && (state.p[id].due || 0) <= now && PAT[id] && !had(id)), word = id => ({ t: 'w', w: WORD[id], exIdx: (state.w[id]?.[0] ?? 0) >= 1 && roll() < .8 ? bestExample(state, WORD[id], now) : -1 }); // from the second meeting on the sentence changes, or you learn the sentence and not the word
   const sentChance = stage === 'review' ? ds.length / Math.max(1, ds.length + dw.length + dp.length) : stage === 'talk' ? openBend(state) ? 0 : dueShare(ds.length) : stage === 'mix' ? .25 : 0;
   if (ds.length && roll() < sentChance) return { t: 's', key: pick(ds.slice(0, 5)) };
   if (stage === 'talk' || roll() < (stage === 'mix' ? .35 : moreNew ? .3 : 0)) { const key = nextTalk(state, had, now, room); if (key) return { t: 's', key }; }
