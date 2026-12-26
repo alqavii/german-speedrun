@@ -50,6 +50,13 @@ assert.deepEqual((await push(m)).dev, m.dev); assert.equal((await push(m)).ans, 
 cloud.clear(); await push({ ans: 200, ok: 180, xp: 0, seed: 8, posters: [1, 2, 3, 4, 5, 6, 7], fill: 0, set: { newWords: 6 } }); m = await push(save('d_phone', 1, null)); assert.deepEqual(m.posters, [1, 2, 3, 4, 5, 6, 9]); assert.equal(m.seed, 10); assert.equal((await push(save('d_phone', 1, null))).seed, 10);
 assert.equal((await push(save('d_phone', 0, null), { reset: true })).ans, 0); await api.DELETE(new Request(url, { method: 'DELETE' })); assert.equal((await pull()).found, false);
 
+// the city: what was built or opened on one device is there on the other, and a save from before the city does no harm
+cloud.clear();
+await push(save('d_phone', 9, null, { city: { up: { cafe: 23, inn: 10 }, seen: { cafe: 10 }, open: { club: 1 }, test: { gov: '2026-12-24' } } }));
+m = await push(save('d_desk', 9, null, { city: { up: { cafe: 20, zoo: 11 }, seen: { cafe: 20 }, open: { forest: 1 }, test: { gov: '2026-12-25' } } }));
+assert.deepEqual(m.city, { up: { cafe: 23, inn: 10, zoo: 11 }, seen: { cafe: 20 }, open: { club: 1, forest: 1 }, test: { gov: '2026-12-25' } });
+for (const more of [{}, { city: 7 }, { city: { up: 'x' } }]) m = await push(save('d_old', 3, null, more));
+assert.equal(m.city.up.cafe, 23); assert.equal(m.city.open.club, 1);
 // with a passphrase set, nothing opens without it: not in the header, not in the body, and not for a reset
 cloud.clear(); await push(save('d_phone', 7, null));
 process.env.SAVE_PASS = 'vier süße Äpfel ';

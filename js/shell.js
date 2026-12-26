@@ -5,7 +5,7 @@ const HOST = { view: '', running: () => false, draw: () => { }, route: () => { }
 const app = matchMedia('(max-width:820px),(max-height:500px) and (max-width:1000px)');
 const still = matchMedia('(prefers-reduced-motion:reduce)');
 // The menu has five places. Most hold two pages, which sit side by side at the top.
-const GROUPS = [['play', 'blitz'], ['patterns', 'tables'], ['read', 'texting'], ['words', 'casual'], ['progress', 'checkup']];
+const GROUPS = [['play', 'city', 'blitz'], ['patterns', 'tables'], ['read', 'texting'], ['words', 'casual'], ['progress', 'checkup']];
 const TABS = GROUPS.flat();
 const pane = v => document.getElementById('v-' + v);
 const stage = document.querySelector('main');
@@ -52,7 +52,7 @@ stage.addEventListener('pointerdown', e => {
   if (drag) return;
   if (!app.matches || e.pointerType === 'mouse' || !e.isPrimary || HOST.running()) return;
   if (e.clientX < 16 || e.clientX > innerWidth - 16) return; // the phone's own back gesture starts here
-  if (e.target.closest('input,select,textarea') || sideScroller(e.target)) return;
+  if (e.target.closest('input,select,textarea,.city-map') || sideScroller(e.target)) return; // the city map moves by itself
   drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, x: 0, v: 0, t: e.timeStamp, to: '' };
 });
 stage.addEventListener('pointermove', e => {

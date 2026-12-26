@@ -1,0 +1,45 @@
+/* The City page (js/city-view.js): a map that fills the window, a bar of buttons on it, the list, and the sheets of places and locks */
+#v-city{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--block)}
+.city-map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.city-map{transition:opacity .3s}.city-map.soon{opacity:0;transition:none}.city-map.grab{cursor:grabbing!important}.flat .city-map,.flat .city-nav,.flat .city-live,.flat .city-bar .zm,.flat .city-bar .mv{display:none}.city-map:focus-visible{outline-offset:-5px;outline-color:#fff}
+.city-tip{position:absolute;left:0;top:0;z-index:2;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:var(--cut);padding:8px 14px 9px;display:flex;flex-direction:column;line-height:1.3;max-width:280px}.city-tip b{font:900 19px/1.2 var(--d)}.city-tip span{font-size:15px;opacity:.8}
+.city-bar{position:absolute;z-index:3;left:50%;bottom:18px;translate:-50% 0;display:flex;gap:3px;padding:4px;background:var(--ink);border-radius:var(--cut);max-width:calc(100% - 20px)}
+.city-bar .pill{min-width:44px;justify-content:center;color:var(--bg)}.city-bar button.pill:hover{background:color-mix(in oklab,var(--bg) 18%,var(--ink));color:var(--bg)}.city-bar .pill.on,.city-bar button.pill.on:hover{background:var(--sun);color:var(--night)}.city-bar :focus-visible{outline-color:var(--sun);outline-offset:-3px}.city-bar span{display:flex;gap:2px}.city-bar .zm .pill{font-size:21px;line-height:1;padding:0}
+/* The three ways out of the city: a strip of tickets, each with a picture of what waits there now */
+.city-nav{position:absolute;z-index:1;left:18px;top:18px;display:flex;flex-direction:column;gap:3px;padding:4px;background:var(--ink);border-radius:var(--cut)}
+.city-nav button{display:grid;grid-template-columns:84px 1fr;gap:0 12px;align-items:center;text-align:left;color:var(--bg);padding:0 16px 0 0;min-width:232px;border-radius:calc(var(--cut) - 3px);overflow:hidden}.city-nav button:hover{background:color-mix(in oklab,var(--bg) 18%,var(--ink))}
+.city-nav canvas{width:84px;height:56px;display:block}.city-nav span{display:grid;gap:1px;padding:5px 0}.city-nav b{font:900 18px/1.2 var(--d)}.city-nav small{font-size:14.5px;line-height:1.25;opacity:.85}
+.city-nav i{display:flex;gap:3px;margin-top:3px}.city-nav u{width:15px;height:5px;border-radius:2px;background:color-mix(in srgb,currentColor 28%,transparent)}.city-nav u.y{background:var(--sun)}
+.city-nav .on{background:var(--sun);color:var(--night)}.city-nav .on:hover{background:color-mix(in oklab,var(--sun) 86%,var(--night))}.city-nav :focus-visible{outline-color:var(--sun);outline-offset:-3px}.city-list:not([hidden])~.city-nav,.city-nav:has(~.city-list:not([hidden])){display:none}
+/* What people say: paper with a printed shadow. A tap shows every word */
+.city-live{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+.say{position:absolute;left:0;top:0;pointer-events:auto;text-align:left;background:#fffaf0;color:#2c1c40;border-radius:13px;padding:6px 12px 7px;max-width:min(290px,78vw);filter:drop-shadow(2px 3px 0 #2c1c4059);animation:say .16s ease-out;display:grid;gap:2px}
+.say::after{content:'';position:absolute;top:calc(100% - 1px);left:calc(var(--at,20px) - 7px);border:7px solid transparent;border-top:9px solid #fffaf0;border-bottom:0}
+.say b{font:700 17px/1.25 var(--d)}.say span,.say i{display:none;font-style:normal;font-size:15px;line-height:1.35}.say.open{padding:9px 14px 11px}.say.open span,.say.open i{display:block}.say span{color:#6a4f86}.say.open i{border-top:1px solid #2c1c4026;padding-top:4px;margin-top:3px}
+@keyframes say{from{scale:.7;translate:0 10px}}
+@media (prefers-reduced-motion:reduce){.say{animation:none}}
+.city-list{position:absolute;inset:0;z-index:2;overflow-y:auto;background:var(--bg);padding:clamp(18px,3vw,40px) max(5vw,16px) 110px}
+.city-list section{max-width:1240px;margin:0 auto 34px}.city-list h2{font-size:30px}.city-list ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px}.city-list section>.btn{margin-top:10px}
+.city-list li button{width:100%;height:100%;text-align:left;background:var(--block);border-radius:var(--cut);padding:11px 15px 12px;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline}.city-list li button:hover{background:var(--press)}
+.city-list li b{font:900 19px/1.25 var(--d);grid-column:1/-1}.city-list li span{color:var(--soft);font-size:16px}.city-list li small{font-size:15px;font-weight:500;text-align:right}.city-list .shut{background:none;box-shadow:inset 0 0 0 2px var(--line)}.city-list .care{background:var(--sun);color:var(--night)}.city-list .care span{color:inherit}.city-list .care:hover{background:color-mix(in oklab,var(--sun) 86%,var(--night))}
+
+.pl-pic{margin:-26px calc(-1*clamp(18px,4vw,38px)) 0;overflow:hidden;min-height:210px}.pl-head{display:flex;flex-direction:column;gap:4px}
+.pl-care{background:var(--sun);color:var(--night);border-radius:var(--cut);padding:9px 15px;font-weight:500}
+.pl-lv{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:4px}.pl-lv button{background:var(--block);border-radius:var(--cut);padding:9px 12px 10px;display:grid;gap:5px;text-align:left;min-height:74px;align-content:start}.pl-lv button:hover:enabled{background:var(--press)}.pl-lv button.on,.pl-lv button.on:hover:enabled{background:var(--ink);color:var(--bg)}
+.pl-lv b{font:900 22px/1 var(--d)}.pl-lv span{font-size:14px;line-height:1.2;opacity:.85}.pl-lv button:disabled{cursor:default;background:none;box-shadow:inset 0 0 0 2px var(--line);color:var(--soft)}.pl-lv button:disabled i{display:none}
+.pl-lv i,.lk i{height:6px;border-radius:3px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;display:block}.pl-lv u,.lk u{display:block;height:100%;background:currentColor;border-radius:3px}
+#pl-th .pill{background:var(--block);color:var(--ink)}#pl-th .pill:hover{background:var(--press)}#pl-th .pill.on{background:var(--ink);color:var(--bg)}#pl-go:disabled,#lk-test:disabled{opacity:.5;cursor:default}
+.pl-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 18px;border-top:1px solid var(--line);padding-top:10px}.pl-more .plain{text-align:left}.pl-more b{color:var(--ink);margin-right:3px}.pl-more small{font-size:14px;opacity:.8}
+.lk{list-style:none;margin:0;padding:0}.lk li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(50px,1fr) 96px;gap:14px;align-items:center;min-height:46px;border-bottom:1px solid var(--line)}.lk li>:last-child{text-align:right;justify-self:end}.lk .ok{color:var(--ok)}.lk small{color:var(--soft);font-size:15px}.lk b{font-weight:600}
+.win-place{border-radius:var(--cut);overflow:hidden;width:min(100%,460px);min-height:210px}
+
+@media (min-width:821px) and (min-height:501px){
+body:has(#v-city:not([hidden])){height:100dvh;overflow:hidden}body:has(#v-city:not([hidden])) main{min-height:0}
+}
+@media (max-width:820px),(max-height:500px) and (max-width:1000px){
+#v-city{position:absolute}.city-list{flex:none;padding:14px 16px 86px;-webkit-mask-image:none;mask-image:none}.city-list section{margin-bottom:26px}.city-list h2{font-size:25px}.city-list ul{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.city-nav{left:8px;right:8px;top:8px;flex-direction:row;padding:3px;gap:2px}.city-nav button{flex:1 1 auto;min-width:0;grid-template-columns:1fr;padding:0;min-height:44px}.city-nav canvas{width:0;min-width:100%;height:50px;object-fit:cover;object-position:50% 62%}.city-nav span{padding:3px 7px 5px;gap:0}.city-nav b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.city-nav small{font-size:13px}.city-nav i{display:none}
+.city-bar{bottom:10px;padding:3px;gap:2px}.city-bar .pill{min-width:0;padding:0 10px;min-height:42px}.city-bar .lvs .pill{padding:0 8px}.city-bar .zm{display:none}
+.pl-pic{margin:-14px -18px 0}.pl-lv button{padding:8px 8px 9px}.pl-lv span{font-size:13px}
+}
+@media (pointer:coarse) and (min-width:821px){.city-bar .pill{min-height:46px}}

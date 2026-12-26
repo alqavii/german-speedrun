@@ -241,9 +241,9 @@ const CHATS = [
 
 const CASUAL_GROUPS = [
   ['text', 'Texting', ['Texting', 'Text abbreviations', 'Texting sounds and reactions', 'Starting a chat', 'Keeping the chat going', 'Flirty texts', 'Couple texts', 'Sweet longer messages', 'Late replies and excuses', 'Left on read', 'Meeting up by text', 'Inviting and cancelling', 'Group chats', 'Voice notes, photos, calls', 'Online life', 'Emojis in words', 'Birthday and congratulation texts', 'Ending a chat', 'Polite texts']],
-  ['love', 'Love', ['Sweet talk', 'Pet names', 'Good morning, good night', 'Affection', 'Flirting and dating', 'Compliments', 'Missing you', 'Living together', 'Arguing and making up', 'Relationship talk', 'Being there for someone', 'Meeting the family', 'A trip together', 'Sick day']],
+  ['love', 'Love', ['Sweet talk', 'Pet names', 'Good morning, good night', 'Affection', 'Flirting and dating', 'Compliments', 'Missing you', 'Living together', 'Arguing and making up', 'Relationship talk', 'Being there for someone', 'Meeting the family', 'A trip together', 'Sick day', 'Expectations, commitment and love in songs']],
   ['talk', 'Everyday talk', ['Saying hi and bye', 'Spoken shortcuts', 'Reactions', 'Filler words', 'Everyday one-liners', 'Going out', 'Making plans', 'Mood and body', 'Small talk', 'Saying what you think', 'Cooking and cravings', 'Gossip', 'Pets']],
-  ['slang', 'Slang and sayings', ['Good, bad, weird', 'Youth slang', 'Teasing', 'Complaining and swearing', 'Casual verbs', 'Casual nouns', 'Sayings people really use', 'Around the country', 'Making it stronger', 'More slang', 'Gaming', 'More sayings']],
+  ['slang', 'Slang and sayings', ['Good, bad, weird', 'Youth slang', 'Teasing', 'Complaining and swearing', 'Casual verbs', 'Casual nouns', 'Sayings people really use', 'Around the country', 'Making it stronger', 'More slang', 'Gaming', 'More sayings', 'Register, regional, and generational talk', 'Scenes, festivals, and internet culture', 'Visual idioms and everyday proverbs', 'Wordplay and idioms in the press']],
 ];
 const groupWords = id => CASUAL_GROUPS.find(g => g[0] === id)[2].flatMap(n => THEMES.find(t => t.name === n).words);
 const CHAT_KINDS = [['text', 'Text threads'], ['talk', 'Conversations']], kindOf = c => c.kind || 'talk';

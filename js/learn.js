@@ -84,9 +84,9 @@ function stepPattern(s, id, { ok, quick = false, recall = false, now = Date.now(
 }
 /* Rivals: patterns that are easy to mix up. Meeting them side by side teaches you to tell them apart, not just to repeat one. */
 const RIVALS = [
-  ['g1', 'g2', 'g6', 'g9', 'g3', 'g4', 'g7'], ['g5', 'g10', 'g8', 'g11'], ['v1', 'v2', 'v3', 'v4', 'v11'], ['c1', 'c3', 'c9', 'c16', 'c6', 'c14'], ['c4', 'c5', 'c6', 'x9', 'c17'],
-  ['c2', 'c7', 'c11', 'c19'], ['a1', 'a2', 'a3', 'c18'], ['c8', 'c10', 'x7', 'p5'], ['p1', 'p2', 'p3', 'p4'], ['t1', 't2', 't3', 't5'], ['t4', 't6', 't7', 't8'], ['s1', 's2', 's3', 's4', 's5', 's6', 't9'],
-  ['w1', 'w2', 'w5', 'v5', 'w7'], ['w3', 'w4', 'w10', 'w12', 'w11'], ['w8', 'w13', 'w14'], ['x3', 'x8', 'x13', 'w9'], ['n1', 'n2'], ['n3', 'n5'], ['b2', 'b3', 'b4', 'v7'], ['b1', 'b5', 'b6'], ['x1', 'x6', 'x12'], ['x2', 'x11', 'x14', 'v8'],
+  ['g1', 'g2', 'g6', 'g9', 'g3', 'g4', 'g7'], ['g5', 'g10', 'g8', 'g11'], ['v1', 'v2', 'v3', 'v4', 'v11'], ['c1', 'c3', 'c9', 'c16', 'c6', 'c14'], ['c4', 'c5', 'c6', 'x9', 'c17', 'c20'],
+  ['c2', 'c7', 'c11', 'c19', 'c21'], ['a1', 'a2', 'a3', 'c18'], ['c8', 'c10', 'x7', 'p5'], ['p1', 'p2', 'p3', 'p4'], ['t1', 't2', 't3', 't5'], ['t4', 't6', 't7', 't8'], ['s1', 's2', 's3', 's4', 's5', 's6', 't9'],
+  ['w1', 'w2', 'w5', 'v5', 'w7'], ['w3', 'w4', 'w10', 'w12', 'w11'], ['w8', 'w13', 'w14'], ['x3', 'x8', 'x13', 'w9'], ['n1', 'n2'], ['n3', 'n5'], ['b2', 'b3', 'b4', 'v7', 'b11'], ['b1', 'b5', 'b6', 'b10'], ['x1', 'x6', 'x12'], ['x2', 'x11', 'x14', 'v8'],
 ];
 const rivalsOf = id => uniq(RIVALS.filter(g => g.includes(id)).flat()).filter(x => x !== id);
 const metRivals = (state, id) => rivalsOf(id).filter(x => state.p?.[x]?.n > 0);

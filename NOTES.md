@@ -6,14 +6,14 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 
 ## What's in it
 
-- **126 grammar patterns** across 10 worlds (Decoder, Gender, Plurals, Present, Cases, Past, Word order, Word building, Numbers & time, Advanced), A1 to C1 — every pattern includes a visual **Formula**, **Memory Hook**, and **Watch Out trap**.
-- **6,537 words and phrases** (A1–C1), the useful ones first. Every single word comes with a sentence of its own, and about 1,600 are met in two or more.
-- **Casual German** (`#casual`): 1,896 of those are texting, sweet talk, slang and everyday lines, with notes on literal meaning and tone, plus 12 text threads and 11 spoken chats. Text abbreviations (`hdl`, `vllt`) are read aloud in full, taken from a note that starts "Short for".
+- **130 grammar patterns** across 10 worlds (Decoder, Gender, Plurals, Present, Cases, Past, Word order, Word building, Numbers & time, Advanced), A1 to C1 — every pattern includes a visual **Formula**, **Memory Hook**, and **Watch Out trap**.
+- **10,456 words and phrases** (A1–C1), the useful ones first. Every single word comes with a sentence of its own, and about 3,150 are met in two or more.
+- **Casual German** (`#casual`): 2,055 of those are texting, sweet talk, slang and everyday lines, with notes on literal meaning and tone, plus 12 text threads and 11 spoken chats. Text abbreviations (`hdl`, `vllt`) are read aloud in full, taken from a note that starts "Short for".
 - **129 strong & irregular verbs** grouped by vowel family.
 - **One short chat a day (A1–B1)**: 110 chats across three tracks you can jump straight into — **A1** (50 chats, first 300 words & core grammar), **A2** (30 chats, everyday spoken & standard German), and **B1** (30 chats, work, debates, nuanced spoken & formal German). Each introduces new words and a rule or register tip, ends with you saying your side, and finishes for the day. Nothing in it asks you to make up a text from nothing.
-- **30 conversations** (A1–B2) in **Speak**: say each of your lines after the other person, then answer from memory with their line as the cue.
+- **89 conversations** (A1–C1) in **Speak**: say each of your lines after the other person, then answer from memory with their line as the cue.
 - **15 real books** in **Read**, open from day one: eleven pieces by Kafka, with all of *Die Verwandlung*, and four Grimm tales, in the original German. Every word explains itself, every sentence has its English. Ten of them have a real human voice (LibriVox).
-- **46 graded interactive stories** (A1–C1, up to 300 words) in **Read** with live **Grammar Lens** toggles (Genders, Verbs, Cases, Connectors, English, Listen First), clickable words, audio, linked patterns, and comprehension checks.
+- **69 graded interactive stories** (A1–C1, up to 300 words) in **Read** with live **Grammar Lens** toggles (Genders, Verbs, Cases, Connectors, English, Listen First), clickable words, audio, linked patterns, and comprehension checks.
 - **8 landscapes** (*Die Alpen*, *Altstadt*, *Schwarzwald*, *Nordsee*, *Der Viadukt*, *Berliner Nacht*, *Weihnachtsmarkt*, *Neuschwanstein*) in three editions each, 20 colours each. The Christmas market opens at 8 cracked patterns, Neuschwanstein at 14. Finished ones hang under Progress and can be downloaded.
 - **Interactive Grammar Labs** in **Tables**: live **Declension Builder** and **Verb Lab + Sentence Slot Diagram**, plus click-to-highlight reference tables.
 - **Texting simulator** (`#texting`): a phone with six people who answer whatever you type, with feedback on your German beside it. Replies come from an AI model through `api/texting.mjs`; chats stay in the browser.
@@ -70,6 +70,17 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 - To add a book: write the two files' worth of lines, add it to `BOOKS` and to `ASSETS` in `sw.js`, and run the tests.
 - `lookupIn(word, line, n, story)` in `js/engine.js` says what a word means **in its sentence**: "macht … auf" is aufmachen, "Sie" in mid-sentence is the polite you. `SEP_EN` lists the prefixed verbs whose meaning you cannot guess from the parts.
 
+## The city (`#city`)
+
+- A drawn town that is a **menu**: tap a building to practise its topic. 76 places in nine districts, with everyday topics in the town and grammar in the workshop lanes (Werkstattgassen). It has no learning rules of its own; everything it shows comes from what you already know.
+- **It grows by level.** Before you start a topic there is open country with a wooden sign. Each level you learn gives the place a bigger picture, from a coffee cart to a proper café. Houses, streets and squares follow, so a village becomes a town. Nothing ever shrinks.
+- **Neglected places** have dark windows and somebody who waves at you.
+- **Three districts are out of town**: Werftinsel, Märchental, Regierungsviertel. The boat, the coach and the tram on the map are the lock, the progress and the way there in one.
+- The light follows your clock and the season follows the date. The pause button in the city stops everything that moves. The city does not follow the system setting for less motion, because that is often off by accident.
+- Arrow keys move the map, plus and minus zoom, and **List** shows all places as a plain list for screen readers and old browsers.
+- **To look around** without learning anything first: `#city?all` opens everything, `#city?winter,night,39` sets the season, the light and the height of the buildings (first digit: which picture), `#city?p60` shows a town at 60 percent, `xmas` the Christmas market.
+- **A new place** needs its lines in `js/city.js`, a spot in `js/city-map.js`, open country in `js/city-wild.js` and a drawing (`K.place(id, { who, draw(n, s) })`). `node test/city.js` names whatever is missing, and paints every picture in every light and season.
+
 ## Shortcuts
 
 `1–4` answer / tile · `Space` / `Enter` next · `H` progressive hint (twice for full rule) · `E` pattern dossier · `R` hear audio · `S` slow audio · `Backspace` undo tile · `←` `→` turn the page in a book · `?` shortcuts guide
@@ -118,8 +129,13 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 - `js/course.js`: what comes next and how a long run is shared out (DOM-free)
 - `js/daily.js`: the day with a chat (DOM-free); `js/path.js`, `js/path-2.js` (A1), `js/path-3.js` (A2), `js/path-4.js` (B1 + reader): the chats themselves
 - `js/merge.js`: joins the saves of two devices (`node test/save.mjs` checks it). With `SAVE_PASS` set in Vercel, the cloud save only opens with that passphrase
-- `js/stories-2.js`: 18 more stories as plain text (the format is explained at the top). A word the dictionary does not know goes on the `#` line, and `node test/check.js` names any that are missing
+- `js/stories-2.js`: 41 more stories as plain text (the format is explained at the top). A word the dictionary does not know goes on the `#` line, and `node test/check.js` names any that are missing
 - `js/stories.js`: the first 28 graded stories with Grammar Lens annotations & quizzes. `cast` names each speaker, and `by` on a line says who speaks it; `castVoice()` in `js/engine.js` finds them a man's or woman's voice
+- `js/city.js`: the places, their levels, topics, needs and what each picture shows. The city's rules are in there too (DOM-free)
+- `js/city-draw.js`: the drawing kit (light, walls, roofs, people, trees). `js/city-parts.js`: things several buildings share
+- The buildings: `js/city-old.js` (old town), `city-live.js`, `city-station.js`, `city-green.js`, `city-culture.js`, `city-lanes.js` and `city-craft.js` (workshop lanes and the bridge), `city-far.js` (the three districts out of town), `city-wild.js` (open country)
+- `js/city-map.js`: where everything stands and what is in front of what. `js/city-ground.js`: streets, river, squares, ordinary houses. `js/city-rides.js`: boat, coach, tram and gates. `js/city-folk.js`: people and cars. `js/city-talk.js`: small talk
+- `js/city-paint.js`, `js/city-worker.js`: paint the pictures in a thread of their own. `js/city-gl.js`: shows them with WebGL 2. `js/city-life.js`: what moves. `js/city-view.js`, `css/city.css`: the page
 - `js/shell.js`: the phone app shell (panes, swiping, sub-tabs, keyboard, bottom sheets)
 - `js/engine.js`: card factory, generators, diagnostics, hints, labs, and placement (DOM-free)
 - `js/fixes.js`: says what is wrong with **this very answer**. `diagnose(card, said)` lines the answer up with the closest right one and gives the reason: gender, case, person, verb position, a missing word. It may only state a reason it can derive. When it can't, it sets `sure: false`, the pattern's own rule is shown and the button offers the tutor ("Explain my mistake"). `isFormSlip` keeps *kein* for *keine* from passing as a typo, and `turned` accepts "Heute hab ich …" next to "Ich hab heute …".
@@ -127,4 +143,5 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 - `test/check.js`: run `node test/check.js` after any content or engine change
 - `test/sim.js`: run `node test/sim.js` after any change to the pace, the order or the memory
 - `test/page.mjs`: run `node test/page.mjs` after any change to the page. It plays whole daily runs in a hidden Chrome (`test/bot.js`) and opens every view, story and book
+- `test/city.js`: run `node test/city.js` after any change to the city
 - `test/files.js`: the scripts Node can run, in the order of `index.html`. A new script goes there, into `index.html` and into `ASSETS` in `sw.js`; `check.js` compares the three

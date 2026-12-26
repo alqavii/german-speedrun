@@ -131,6 +131,16 @@ function mergeV4(s, a, b, totStrands) {
   };
 }
 
+/* ---------- The city (js/city.js): what one device has built or opened is there on all of them ---------- */
+function mergeCity(s, a, b) {
+  const part = (o, k) => o?.city && typeof o.city === 'object' && o.city[k] && typeof o.city[k] === 'object' ? o.city[k] : {};
+  s.city = {};
+  for (const k of ['up', 'seen', 'open', 'test']) {
+    s.city[k] = { ...part(a, k) };
+    for (const [id, v] of Object.entries(part(b, k))) if (!(s.city[k][id] >= v)) s.city[k][id] = v; // the higher number, or the later day
+  }
+}
+
 /* ---------- Today's run ---------- */
 const DAY_STAGES = { long: ['review', 'new', 'talk', 'speak', 'story', 'done'], chat: ['again', 'review', 'new', 'chat', 'play', 'done'] }; // the parts of a day, for both kinds of day
 /* No list of fields here, so a new one cannot be forgotten: numbers take the higher value, lists are joined, a yes stays a yes,
@@ -251,6 +261,7 @@ function mergeStates(aRaw, bRaw) {
     }
   }
   mergeSentences(s, a, b);
+  mergeCity(s, a, b);
   mergeV4(s, a, b, totStrands);
 
   // The memory model's personal settings, and the recent run of right and wrong per topic: the newest device wins

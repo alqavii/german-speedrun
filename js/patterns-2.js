@@ -347,6 +347,48 @@ Tut [dir/dich/du] das Knie weh?|Does your knee hurt?
   trap: 'Saying *Ich bin heiß/kalt* sounds funny in German — it describes your personality!',
   tag: 'case',
 });
+P('c20', 'cases', 'B2', 'trotz des Regens, wegen der Arbeit', 'Written genitive prepositions: trotz, wegen, während, statt',
+  'In careful written German, *trotz*, *wegen*, *während*, *(an)statt*, *innerhalb* and *außerhalb* take **genitive** (*des + -(e)s*, *der*). When a plural noun has no article, German slips into dative so the case shows.', `
+[Trotz/Gegen/Mit] des starken Regens gehen wir spazieren.|Despite the heavy rain we are going for a walk.
+[Wegen/Durch/Für] der Arbeit habe ich heute keine Zeit.|Because of work I have no time today.
+[Während/Nach/Vor] des Films darf man nicht telefonieren.|During the film you are not allowed to use your phone.
+[Anstatt/Seit/Aus] eines Autos kauft sie ein Fahrrad.|Instead of a car she is buying a bicycle.
+Das Café liegt außerhalb [des Zentrums/dem Zentrum/das Zentrum].|The café lies outside the centre.
+Bitte antworten Sie innerhalb [eines Monats/einem Monat/einen Monat].|Please reply within one month.
+Wegen [des Streiks/dem Streik/den Streik] fährt kein Zug.|Because of the strike no train is running.
+Trotz [seiner Müdigkeit/seiner Müdigkeiten/seinem Müdigkeit] lächelte er.|Despite his tiredness he smiled.
+Während [unseres Urlaubs/unserem Urlaub/unseren Urlaub] hat es geregnet.|During our holiday it rained.
+Statt [des Kuchens/dem Kuchen/den Kuchen] nahm ich Obst.|Instead of the cake I took fruit.
+Trotz [Fehlern/Fehler/Fehlers] war der Vortrag stark.|Despite mistakes the talk was strong.|no article in the plural: dative -n marks it clearly
+Wegen [der hohen Preise/den hohen Preisen/die hohen Preise] bleiben wir daheim.|Because of the high prices we are staying at home.
+! Wegen dem schlechten Wetter bleiben wir hier.|Wegen des schlechten Wetters bleiben wir hier.|In formal writing, wegen wants genitive: des …-s.|Because of the bad weather we are staying here.|Wegen der schlechten Wetter bleiben wir hier./Wegen das schlechte Wetter bleiben wir hier.
+! Trotz dem Fehler hat sie bestanden.|Trotz des Fehlers hat sie bestanden.|In standard written German, trotz takes genitive: des Fehlers.|Despite the mistake she passed.|Trotz den Fehler hat sie bestanden./Trotz der Fehler hat sie bestanden.`, {
+  formula: 'trotz · wegen · während · (an)statt · innerhalb · außerhalb  +  GEN',
+  hook: 'In writing, look for **des …-(e)s** (der/das) and **der** (die/plural).',
+  trap: 'Spoken German often says *wegen dem Regen*, but exams and formal texts expect *wegen des Regens*!',
+  tag: 'prep',
+});
+P('c21', 'cases', 'B2', 'dankbar (Dat), bewusst (Gen), stolz auf', 'Adjectives that demand a case or preposition',
+  'Many adjectives lock onto a case (**dative** for relationships and feelings: *dankbar, ähnlich, treu, fremd, egal*; **genitive** in formal German: *bewusst, sicher*) or a **fixed preposition** (*stolz auf, froh über, zufrieden mit, abhängig von*).', `
+Ich bin [dir/dich/du] sehr dankbar.|I am very grateful to you.
+Sie sieht [ihrer Mutter/ihre Mutter/ihrer Mutters] sehr ähnlich.|She looks very similar to her mother.
+Der Hund bleibt [seinem Herrn/seinen Herrn/sein Herr] treu.|The dog stays loyal to its owner.
+Dieses Gefühl ist [mir/mich/ich] völlig fremd.|This feeling is completely foreign to me.
+Das Ergebnis ist [ihm/ihn/er] egal.|He doesn't care about the result.
+Die Straße ist [den Kindern/die Kinder/der Kinder] bekannt.|The street is familiar to the children.
+Ich bin mir [des Risikos/dem Risiko/das Risiko] bewusst.|I am aware of the risk.
+Er ist sich [seiner Sache/seine Sache/seinen Sachen] sicher.|He is sure of himself.
+Wir sind sehr stolz [auf/über/für] dich.|We are very proud of you.
+Sie ist froh [über/auf/an] die gute Nachricht.|She is glad about the good news.
+Bist du zufrieden [mit/von/über] deiner Wohnung?|Are you satisfied with your flat?
+Wir sind [von/mit/auf] dem Wetter abhängig.|We are dependent on the weather.
+Er ist neidisch [auf/für/über] seinen Bruder.|He is jealous of his brother.
+Wien ist bekannt [für/über/auf] seine Kaffeehäuser.|Vienna is known for its coffee houses.`, {
+  formula: 'dankbar/ähnlich/treu/fremd/egal + DAT  |  bewusst + GEN  |  stolz auf + ACC',
+  hook: 'Learn the adjective **with** its tail as a chunk: *stolz auf*, *zufrieden mit*, *dankbar (dat)*.',
+  trap: 'Compare *bekannt + dat* (familiar to someone) vs *bekannt für + acc* (famous for something)!',
+  tag: 'case',
+});
 
 /* ---------- Past ---------- */
 P('t1', 'past', 'A1', 'gemacht, gekauft, gearbeitet', 'Regular: ge- + stem + -t',

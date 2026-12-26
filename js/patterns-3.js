@@ -212,6 +212,53 @@ Komm schnell [rüber/hinüber/runter]!|Come over here quickly! (spoken)|spoken s
   trap: 'Native speakers almost always use *rein/raus/runter* for BOTH directions in casual speech.',
   tag: 'vocab',
 });
+P('b10', 'build', 'B2', 'Wirkung, Freiheit, Freundschaft, Eigentum', 'Noun endings: -ung, -heit/-keit, -schaft, -tum, -nis',
+  'These endings build abstract nouns and fix their gender: **-ung, -heit, -keit, -schaft** are always *die*; **-tum** and **-nis** are mostly *das* (a few *-nis* words like *die Kenntnis, die Erlaubnis* are *die*).', `
+die [Wirkung/Wirkheit/Wirktum] (wirken)|the effect
+die [Freiheit/Freiung/Freinis] (frei)|freedom
+die [Höflichkeit/Höflichung/Höflichschaft] (höflich)|politeness
+die [Freundschaft/Freundheit/Freundung] (Freund)|friendship
+das [Eigentum/Eigenung/Eigennis] (eigen)|property
+das [Ergebnis/Ergebheit/Ergebtum] (ergeben)|the result
+die [Möglichkeit/Möglichetum/Möglichung] (möglich)|the possibility
+die [Erfahrung/Erfahrheit/Erfahrnis] (erfahren)|experience
+die [Gesellschaft/Gesellheit/Geselltum] (Geselle)|society
+die [Sicherheit/Sicherkeit/Sicherschaft] (sicher)|safety, security
+das [Zeugnis/Zeugheit/Zeugtum] (zeugen)|certificate, report card
+das [Wachstum/Wachskeit/Wachsnis] (wachsen)|growth
+die [Entscheidung/Entscheidheit/Entscheidschaft] (entscheiden)|the decision
+die [Verantwortung/Verantwortkeit/Verantwortschaft] (verantworten)|responsibility
+die [Leidenschaft/Leidenheit/Leidenung] (leiden)|passion
+das [Verständnis/Verständung/Verständtum] (verstehen)|understanding`, {
+  oneway: 1,
+  formula: 'die: -ung · -heit · -keit · -schaft   |   das (usually): -tum · -nis',
+  hook: 'Adjectives in *-ig, -lich, -bar, -sam* almost always take **-keit**, never *-heit*!',
+  trap: 'Watch the handful of *-nis* words that are *die*: *die Kenntnis*, *die Erlaubnis*, *die Finsternis*.',
+  tag: 'vocab',
+});
+P('b11', 'build', 'B2', 'entstehen, zerfallen, missverstehen', 'B2 prefixes: ent-, zer-, miss- and nuanced ver-',
+  'These four inseparable prefixes never take *ge-* in the past: **ent-** (emerge, escape, take away), **zer-** (fall or break apart), **miss-** (wrongly, badly), and **ver-** (distort, shift, push aside).', `
+*ent*stehen|to arise, come into being
+*ent*sprechen|to correspond to
+*ent*ziehen|to withdraw, take away
+*ent*lasten|to relieve (a burden)
+*zer*fallen|to fall apart, decay
+*zer*setzen|to decompose
+*zer*stören|to destroy
+*zer*knittern|to crumple up
+*miss*verstehen|to misunderstand
+*miss*lingen|to fail, go wrong
+*miss*trauen|to distrust
+*miss*brauchen|to misuse, abuse
+*ver*fälschen|to falsify, distort
+*ver*kennen|to misjudge, fail to recognise
+*ver*drängen|to repress, push aside
+*ver*schärfen|to intensify, make stricter`, {
+  formula: 'ent- (emerge/remove) · zer- (apart) · miss- (badly/wrong) · ver- (distort/shift)',
+  hook: 'All four stay glued to the verb and block *ge-* in the participle: *entstanden*, *missverstanden*, *zerfallen*.',
+  trap: 'Watch *misslingen* and *zerfallen* — both take **sein** in the past (*ist misslungen*, *ist zerfallen*)!',
+  tag: 'vocab',
+});
 
 /* ---------- Numbers & Time ---------- */
 P('n1', 'num', 'A1', 'vier, vierzehn, vierzig', '-zehn is -teen, -zig is -ty',
@@ -576,7 +623,7 @@ P('x17', 'adv', 'B1', 'Spot the English-Speaker Trap', 'Fix the #1 mistakes Engl
 const ROUTE = `th g1 dt v1 tz v2 pf w1 kch p1 g6 c1 vb w2 pron n1 ghch v3 yg g2 n2 lat sch v4 vow w5 b1 g9 v11 n5 p2 v5 t1 c2 w7
 g5 c3 t4 b4 c4 g3 t2 s1 c5 n3 s2 w3 c9 c16 s3 c6 b2 t3 false shift2 s4 g8 g10 w10 c7 s5 p3 t6 s6 g4 w6 x4 c11 c14 c19 x8 v6 v8 t9 w12 n4 p5
 a1 w4 b3 b9 t5 a2 w8 w11 x1 c12 c8 w9 a3 x3 b5 b6 x9 c10 c15 c18 x2 c13 g7 t7 v7 v9 p4 n6 x13 x14 x17
-x5 x10 x6 x7 x11 x12 t8 t10 g11 v10 w13 w14 x16
+x5 x10 x6 x7 x11 x12 t8 t10 g11 v10 w13 w14 x16 c20 c21 b10 b11
 c17 w15 b7 b8 x15`.split(/\s+/);
 
 /* ---------- Strong verbs: family|infinitive|er form|simple past|participle|s = uses sein|meaning ---------- */

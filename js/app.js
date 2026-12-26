@@ -36,18 +36,22 @@ const fresh = () => ({
   strands: {},
   fluency: { bestWpm: 0, runs: 0, lastAt: 0 },
   seed: 1, fill: 0, ink: 0, posters: [], pb: {},
+  city: freshCity(), // js/city.js
   fit: 1, rw: '',
-  set: { sound: true, voice: true, voiceName: '', slow: false, type: true, typeMode: 'normal', speak: true, newWords: 0, auto: false, theme: 'auto', goal: 30, vol: 70, onboarded: false, pinPrint: 0, dailyBook: false, day: 'chat' },
+  set: { sound: true, voice: true, voiceName: '', slow: false, type: true, typeMode: 'normal', speak: true, newWords: 0, auto: false, theme: 'auto', goal: 30, vol: 70, onboarded: false, pinPrint: 0, dailyBook: false, still: false, day: 'chat' },
   focus: '', mode: 'daily',
 });
 const NEW_WORDS = [0, 4, 6, 8, 12, 16, 20, 30];
 const num = (v, d = 0) => Number.isFinite(+v) ? Math.max(0, +v) : d;
+let cityExam = null; // the short test that opens a lock on the city map: { id, n, ok, left }. It ends when you go away
 const validFocus = f => typeof f === 'string' && (
   (f.startsWith('p:') && PAT[f.slice(2)]) ||
   (f.startsWith('t:') && THEMES[f.slice(2)]) ||
   (f.startsWith('w:') && WORLDS.some(x => x[0] === f.slice(2))) ||
   (f.startsWith('tag:') && KNOWN_TAGS.has(f.slice(4))) ||
   (f.startsWith('cg:') && CASUAL_GROUPS.some(g => g[0] === f.slice(3))) ||
+  (f.startsWith('c:') && cityFocus(f)) ||
+  (f.startsWith('lock:') && cityExam?.id === f.slice(5)) ||
   ['casual', 'due-words', 'gender-words', 'leech-words', 'saved', 'traps', 'blitz-miss'].includes(f)
 );
 /* Older saves counted six landscapes in three editions. Two more came along, so later prints get a new number. */
@@ -135,9 +139,10 @@ function clean(o) {
   s.set.theme = ['auto', 'light', 'dark'].includes(o.set?.theme) ? o.set.theme : 'auto';
   s.set.goal = [15, 30, 50, 100].includes(o.set?.goal) ? o.set.goal : 30;
   s.set.vol = Number.isFinite(+o.set?.vol) ? Math.max(0, Math.min(100, Math.round(+o.set.vol))) : 70;
-  s.set.dailyBook = o.set?.dailyBook === true;
+  s.set.dailyBook = o.set?.dailyBook === true; s.set.still = o.set?.still === true; // the city map holds still
   s.set.day = o.set?.day === 'long' ? 'long' : 'chat';
   s.set.pinPrint = Math.max(0, Math.min(TOTAL_EDITIONS, moveSeed(Math.floor(num(o.set?.pinPrint)), old)));
+  s.city = cleanCity(o.city);
   s.focus = validFocus(o.focus) && o.focus !== 'blitz-miss' ? o.focus : '';
   s.mode = ['daily', 'mix', 'talk', 'speak', 'write', 'review', 'new', 'weak'].includes(o.mode) ? o.mode : 'daily';
   if (!isOpen(PRINTS[(s.seed - 1) % TOTAL_EDITIONS % PRINTS.length], crackedCount(s))) s.seed = nextSeed(s); // adding two devices up can land on a locked landscape
@@ -451,7 +456,7 @@ $('print-wrap').onclick = openCurrentPrint;
 $('print-wrap').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCurrentPrint(); } };
 phone.addEventListener('change', () => drawPrint());
 function drawStrip() {
-  const on = !['play', 'patterns'].includes(viewNow) && !(viewNow === 'blitz' && run);
+  const on = !['play', 'patterns', 'city'].includes(viewNow) && !(viewNow === 'blitz' && run);
   $('strip').hidden = !on;
   const showSeed = activePrintSeed();
   if (on) $('strip').style.backgroundImage = openStoryId && viewNow === 'read' ? shot(storyPrint(openStoryId), S.stories[openStoryId]?.done ? 20 : 11, stripBox(storyPrint(openStoryId))) : openBookId && viewNow === 'read' ? shot(bookPrint(openBookId), 14, stripBox(bookPrint(openBookId))) : shot(showSeed, S.set.pinPrint ? 20 : Math.max(S.fill, 12), stripBox(showSeed));
@@ -754,6 +759,8 @@ function pick() {
     const tp = PATTERNS.filter(p => p.tag === tag);
     if (tp.length) return pcard(any(tp).id);
   }
+  if (S.focus.startsWith('lock:')) { const c = examCard(); if (c) return c; S.focus = ''; }
+  if (S.focus.startsWith('c:')) return placeCard();
   if (S.focus === 'casual') return wcard(CASUAL);
   if (S.focus.startsWith('cg:')) return wcard(groupWords(S.focus.slice(3)));
   if (S.focus === 'due-words') { const dw = dueWords(); return wcard(dw.length ? dw : WORDS); }
@@ -792,6 +799,44 @@ function pick() {
   if (S.mode === 'talk') stage = 'talk';
   return pickNext(stage);
 }
+/* One place of the city map: its words by the usual picker, and its grammar one card in three */
+function placeCard() {
+  const { words, pats } = cityFocus(S.focus), now = NOW();
+  if (!pats.length || words.length && Math.random() > 1 / 3) return wcard(words);
+  const raw = pats.filter(p => !S.p[p.id]?.c), due = pats.filter(p => S.p[p.id]?.c && (S.p[p.id].due || 0) <= now);
+  return pcard((raw.length && (!due.length || Math.random() < .6) ? any(raw.slice(0, 2)) : any(due.length ? due : pats)).id);
+}
+/* The test that opens a lock: what is still missing, asked without help, and nothing is asked twice */
+const EXAM = { n: 12, ok: 10 };
+function startExam(id) {
+  const pool = cityTest(S, CITY.by[id] || CITY.areas[id]); if (!pool.words.length && !pool.pats.length) return;
+  cityExam = { id, n: 0, ok: 0, left: shuffle([...shuffle([...pool.words]).slice(0, EXAM.n).map(w => ['w', w.id]), ...pool.pats.flatMap(p => [['p', p.id], ['p', p.id], ['p', p.id]])]).slice(0, EXAM.n) };
+  while (cityExam.left.length < EXAM.n) cityExam.left.push(any(cityExam.left));
+  S.city.test[id] = dayKey(); S.focus = 'lock:' + id; queue = []; save(); playNow();
+}
+function examCard() {
+  queue = []; const x = cityExam?.left[cityExam.n]; if (!x) return null;
+  return x[0] === 'w' ? wordNow(WORD[x[1]], { forceMode: any(['de', 'en']) }) : patternCard(PAT[x[1]], -1, false);
+}
+function examPanel() {
+  const { id, ok } = cityExam, x = CITY.by[id] || CITY.areas[id], won = ok >= EXAM.ok; cityExam = null; S.focus = ''; queue = [];
+  if (won) { S.city.open[id] = 1; sfx.win(); }
+  save(); $('pname').textContent = x.name || x.de; $('pnote').textContent = '';
+  panel(`<h2>${won ? 'It is open' : 'Not yet'}</h2><p>${ok} of ${EXAM.n} right. ${won ? 'The way is free now, and it stays free.' : `${EXAM.ok} open the lock. You can try again tomorrow, or practise what is missing.`}</p>`);
+  cur.next = toCity; const go = $('card').querySelector('.go'); go.textContent = 'Back to the city'; go.onclick = toCity;
+}
+/* Every twelfth card at a place: what is new there, and the way back to the map */
+let placeCards = 0;
+const toCity = () => { S.focus = ''; placeCards = 0; queue = []; save(); location.hash = 'city'; };
+function placePanel() {
+  const f = cityFocus(S.focus); if (!f) return next();
+  const before = S.city.up[f.place.id] || 0; cityKeep(S); save();
+  const grew = (S.city.up[f.place.id] || 0) > before, lv = cityLevel(S, f.place);
+  $('pname').textContent = f.place.de; $('pnote').textContent = f.place.en;
+  panel(`<div class="win-place" id="win-place"></div><h2 lang="de">${esc(f.place.de)}</h2><p>${grew ? 'Something new was built here. ' : ''}${lv ? `${lv} is ${Math.round(100 * Math.min(1, cityShare(S, f.place, lv)))}% there.` : ''}</p><button class="btn alt" id="pl-city" type="button">Back to the city</button>`);
+  $('card').querySelector('.go').textContent = `${PLACE_ROUND} more`; $('pl-city').onclick = toCity; cityPicture($('win-place'), f.place.id);
+}
+const PLACE_ROUND = 12;
 /* What to ask next is decided by courseNext() in js/course.js. This turns the answer into a card. */
 function pickNext(stage) {
   const daily = S.mode === 'daily' && !S.focus, want = more => courseNext(S, { stage, now: NOW(), recent, newLeft: S.mode === 'new' ? 9 : newWordsNeed(), room: daily && S.daily.talkTarget ? S.daily.talkTarget - S.daily.talkDone : 99, moreNew: S.mode === 'new', ...more });
@@ -1227,6 +1272,8 @@ function drawModeBar() {
       : S.focus === 'traps' ? 'Trouble spots'
       : S.focus === 'blitz-miss' ? `Blitz misses (${blitzMissQueue.length + 1})`
       : S.focus.startsWith('tag:') ? TAG_NAME[S.focus.slice(4)] || 'Focus'
+      : S.focus.startsWith('c:') ? (f => `${f.place.de}, ${f.levels.join(' ')}`)(cityFocus(S.focus))
+      : S.focus.startsWith('lock:') ? `Test, ${Math.min(EXAM.n, (cityExam?.n || 0) + 1)} of ${EXAM.n}`
       : S.focus[0] === 'p' ? PAT[S.focus.slice(2)].title
       : S.focus[0] === 't' ? THEMES[S.focus.slice(2)].name
       : WORLDS.find(x => x[0] === S.focus.slice(2))?.[1] || 'Focus';
@@ -1256,7 +1303,7 @@ const pipRow = (n, on, just = -1) => [...Array(Math.max(0, n))].map((_, i) => `<
 function headLine(name, note, pips = '', label = '', { hint = false, rule = false, mark = null } = {}) {
   $('pname').textContent = name; $('pnote').textContent = note;
   $('pips').innerHTML = pips; if (label) $('pips').setAttribute('aria-label', label); else $('pips').removeAttribute('aria-label');
-  $('hint-box').hidden = true; $('hint-btn').hidden = !hint; $('rule').hidden = !rule; $('unfocus').hidden = !S.focus;
+  $('hint-box').hidden = true; $('hint-btn').hidden = !hint; $('rule').hidden = !rule; $('unfocus').hidden = !S.focus; $('unfocus').textContent = /^(c|lock):/.test(S.focus) ? 'Back to the city' : 'Back to the mix';
   updateBookmarkBtn(mark); drawModeBar();
 }
 const shortWait = t => { const n = (t - NOW()) / DAY_MS; return n < .1 ? 'in a moment' : n < .8 ? 'later today' : n < 1.6 ? 'tomorrow' : 'in ' + daysText(n); };
@@ -1982,6 +2029,8 @@ function answered(c, ok, me) {
     later(3, () => PAT[src.id].gen ? { ...c, clues: undefined } : patternCard(PAT[src.id], +itemNo(c.key), c.kind === 'type'));
   }
   { const key = rackKey(c), html = rackLine(c); racks[key] = [html, ...(racks[key] || []).filter(x => x !== html)].slice(0, 6); }
+  if (S.focus.startsWith('lock:') && cityExam) { cityExam.n++; if (ok) cityExam.ok++; if (cityExam.n >= EXAM.n) panels.push(examPanel); }
+  else if (S.focus.startsWith('c:') && ++placeCards % PLACE_ROUND === 0) panels.push(placePanel);
   if (cracked) { if (S.focus === 'p:' + c.src.id) S.focus = ''; panels.push(() => rulePanel(PAT[c.src.id], true)); }
   if (finished) {
     const r = { ...round }, gotShield = S.grace.shields < 3;
@@ -2025,7 +2074,7 @@ function printPanel(seed, r, gotShield = false) {
 
 if ($('bm-btn')) $('bm-btn').onclick = () => { if (cur?.card?.src) toggleBookmark(cur.card.src); };
 $('rule').onclick = () => { const c = cur?.card; if (c?.src.t === 'p') sheet(PAT[c.src.id], true); };
-$('unfocus').onclick = () => { S.focus = ''; save(); next(); };
+$('unfocus').onclick = () => { const city = /^(c|lock):/.test(S.focus); cityExam = null; if (city) return toCity(); S.focus = ''; save(); next(); };
 $('mute').onclick = () => {
   if (S.set.sound && S.set.vol > 0) { S.set.sound = false; window.speechSynthesis?.cancel(); }
   else { S.set.sound = true; if (S.set.vol <= 0) S.set.vol = 50; }
@@ -3449,8 +3498,8 @@ function enterPlay() {
   cur = p;
   if (!app.matches) p.root.querySelector('#answer')?.focus({ preventScroll: true });
 }
-const VIEW_NAMES = { play: 'Play', patterns: 'Patterns', read: 'Read', blitz: 'Blitz', words: 'Words', casual: 'Casual', texting: 'Texting', tables: 'Tables', progress: 'Progress', checkup: 'Checkup' };
-const VIEWS = { play: enterPlay, patterns: drawPatterns, read: drawRead, blitz: drawDecks, words: drawWords, casual: () => drawCasual({ $, speak, known, wrow, toast, getVoice: () => voice, voices: deVoices, volume: () => S.set.vol > 0 ? S.set.vol / 100 : .4, drill: f => { S.focus = f; save(); playNow(); } }), texting: () => drawTexting({ $, speak, toast, getVoice: () => voice, voices: deVoices, ping: () => S.set.sound && tone(880, 0, .09, 'sine', .07) }), tables: drawTables, progress: drawProgress, checkup: drawCheckup };
+const VIEW_NAMES = { play: 'Play', city: 'City', patterns: 'Patterns', read: 'Read', blitz: 'Blitz', words: 'Words', casual: 'Casual', texting: 'Texting', tables: 'Tables', progress: 'Progress', checkup: 'Checkup' };
+const VIEWS = { play: enterPlay, city: enterCity, patterns: drawPatterns, read: drawRead, blitz: drawDecks, words: drawWords, casual: () => drawCasual({ $, speak, known, wrow, toast, getVoice: () => voice, voices: deVoices, volume: () => S.set.vol > 0 ? S.set.vol / 100 : .4, drill: f => { S.focus = f; save(); playNow(); } }), texting: () => drawTexting({ $, speak, toast, getVoice: () => voice, voices: deVoices, ping: () => S.set.sound && tone(880, 0, .09, 'sine', .07) }), tables: drawTables, progress: drawProgress, checkup: drawCheckup };
 $('go-texting').onclick = () => { location.hash = '#texting'; };
 if ($('blitz-fluency')) $('blitz-fluency').onclick = () => {
   const curLv = LEVEL_ORDER[Math.min(4, Math.max(LEVEL_IDX[S.wordFloor] || 0, maxUnlockedLevelIdx(S)))];
@@ -3474,10 +3523,11 @@ if ($('blitz-fluency')) $('blitz-fluency').onclick = () => {
   });
 };
 function route() {
-  const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'play'; if (v === viewNow) return;
+  const name = location.hash.slice(1).split('?')[0], v = VIEWS[name] ? name : 'play'; if (v === viewNow) return v === 'city' ? enterCity() : undefined;
   clearTimeout(cur?.timer); stopSpeechRec();
   if (activeFluency) { activeFluency.destroy(); activeFluency = null; }
   if (viewNow === 'checkup') activeCheckup = null;
+  if (viewNow === 'city') leaveCity();
   if (viewNow === 'blitz') stopRun(); if (viewNow === 'read' || readAudio) stopStoryAudio();
   if (viewNow === 'play') { if (cur) cur.terms = cardTerms(); parked = cur; if ($('ds-stop')) $('ds-stop').hidden = true; }
   stopChat();
@@ -3489,7 +3539,7 @@ function route() {
   document.querySelectorAll('#nav > span').forEach(x => x.classList.toggle('on', !!x.querySelector('[aria-current]')));
   document.querySelectorAll('#bnav a').forEach(a => here(a, group.includes(a.hash.slice(1))));
   scrollTo(0, 0); drawStrip();
-  if (v === 'play') enterPlay(); else if (!app.matches || !drawn.has(v)) { VIEWS[v](); drawn.add(v); }
+  if (v === 'play') enterPlay(); else if (v === 'city' || !app.matches || !drawn.has(v)) { VIEWS[v](); drawn.add(v); }
   prepNeighbours();
 }
 /* After a sync: what you are in the middle of stays as it is */
@@ -3500,6 +3550,10 @@ function refresh() {
   if (!busy) VIEWS[viewNow]?.();
 }
 addEventListener('hashchange', route);
+Object.assign(CITY_APP, {
+  state: () => S, save: () => save(), today: dayKey, level: () => LEVEL_ORDER[Math.min(4, Math.max(LEVEL_IDX[S.wordFloor] || 0, maxUnlockedLevelIdx(S)))], openSheet,
+  practise: f => { S.focus = f; save(); playNow(); }, test: startExam, talk: id => sayAgain('d:' + id), read: id => { openBookId = ''; openStoryId = id; drawn.delete('read'); location.hash = 'read'; },
+});
 Object.assign(HOST, { running: () => (!!run && !run.over) || !!activeCheckup || !!activeFluency, draw: v => VIEWS[v](), route });
 applyGraceIfNeeded(true);
 setSeg($('v-casual')); setSeg($('v-progress'));

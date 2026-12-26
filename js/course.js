@@ -37,7 +37,7 @@ gesamt|gering|häufig|dauernd|jedoch|umso|offenbar|anscheinend|angeblich|vermutl
 `;
 /* The first casual lines: what people really say all day. The rest of that list follows. */
 const CASUAL_TEXT = `hi|ein bisschen|mal|hey|bis dann|nee|erst mal|na?|nochmal|passt schon|mach's gut|nix|bis gleich|ganz gut|was machst du so?|irgendwie|bis morgen|hab|alles gut?|ich muss los|irgendwas|grad|gibt's|so was|geht so|schönen Tag noch|gleichfalls|raus|rein|klar|echt|genau mein Ding|auf jeden Fall|keine Ahnung|egal|krass|okay|OK|was geht?|schönes Wochenende|schlaf gut|gern geschehen|halt|eh|sowieso|total|voll|na klar|von mir aus|gute Besserung|melde dich, wenn du da bist|wie war dein Tag?|ich freu mich auf dich|ich vermisse dich|ich liebe dich|ich hab dich lieb|pass auf dich auf|komm gut heim`;
-const COURSE_SPAN = { A1: [110, 1000], A2: [250, 3300], B1: [900, 5000], B2: [1900, 6100], C1: [3000, 6400] }; // where the rest of each level is spread, in places of the main list
+const COURSE_SPAN = { A1: [110, 1200], A2: [350, 3800], B1: [950, 5600], B2: [1950, 6800], C1: [3050, 7200] }; // where the rest of each level is spread, in places of the main list
 const CASUAL_EVERY = 6; // one casual line to five others, until the others run out
 const COURSE = (() => {
   const by = new Map(), at = new Map(), taken = new Set();
