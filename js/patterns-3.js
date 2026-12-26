@@ -232,7 +232,7 @@ die [Leidenschaft/Leidenheit/Leidenung] (leiden)|passion
 das [Verständnis/Verständung/Verständtum] (verstehen)|understanding`, {
   oneway: 1,
   formula: 'die: -ung · -heit · -keit · -schaft   |   das (usually): -tum · -nis',
-  hook: 'Adjectives in *-ig, -lich, -bar, -sam* almost always take **-keit**, never *-heit*!',
+  hook: 'Adjectives in *-ig, -lich, -bar, -sam* take **-keit**, never *-heit*!',
   trap: 'Watch the handful of *-nis* words that are *die*: *die Kenntnis*, *die Erlaubnis*, *die Finsternis*.',
   tag: 'vocab',
 });

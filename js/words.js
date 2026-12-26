@@ -139,7 +139,7 @@ aufpassen=to pay attention; ausfüllen=to fill in; abholen=to pick up; mitbringe
 retten=to rescue; stehlen=to steal; fliehen=to flee; verstecken=to hide; schreien=to shout; flüstern=to whisper; zittern=to tremble; atmen=to breathe; schwitzen=to sweat; gähnen=to yawn
 bestimmen=to decide, to determine; betreffen=to concern; betreten=to enter; betrachten=to look at, to regard; brennen=to burn; enthalten=to contain; erscheinen=to appear; fassen=to grasp, to hold; fließen=to flow; gelten=to be valid, to apply
 klären=to clear up, to sort out; klingen=to sound; lehren=to teach; loben=to praise; senden=to send; unternehmen=to do (an activity); vergehen=to pass (time); sich verhalten=to behave; sich wehren=to defend oneself; sich wenden an=to turn to, to contact
-sich gewöhnen=to get used to (standalone); sich kümmern=to take care of; empfangen=to receive, to welcome; beraten=to advise; bezweifeln=to doubt; sich beschäftigen=to keep busy, to deal with
+sich gewöhnen=to get used (to something); sich kümmern=to take care of; empfangen=to receive, to welcome; beraten=to advise; bezweifeln=to doubt; sich beschäftigen=to keep busy, to deal with
 # Describing, next level | B1
 möglich=possible; unmöglich=impossible; nötig=necessary; nützlich=useful; nutzlos=useless; gefährlich=dangerous; sicher=safe, certain; berühmt=famous; bekannt=well known; beliebt=popular
 verschieden=different; ähnlich=similar; gemeinsam=joint, shared; eigen=own; fremd=foreign, unfamiliar; einzeln=individual; ganz=whole, entire; halb=half; doppelt=double; einzig=sole, only
@@ -153,14 +153,14 @@ e Vorfreude,-=joy of anticipation; e Geborgenheit,-=feeling of safety and warmth
 # Kitchen and cooking | A2
 e Pfanne,Pfannen=frying pan; r Topf,Töpfe=pot; r Ofen,Öfen=oven; r Deckel,Deckel=lid; s Schneidebrett,Schneidebretter=chopping board; e Schüssel,Schüsseln=bowl; s Sieb,Siebe=sieve, strainer; r Wasserkocher,Wasserkocher=kettle; r Mixer,Mixer=blender; s Rezept,Rezepte=recipe
 e Zutat,Zutaten=ingredient; r Geschmack,Geschmäcker=taste, flavour; r Geruch,Gerüche=smell; r Pfeffer,-=pepper; s Mehl,-=flour; s Öl,Öle=oil; r Essig,-=vinegar; e Soße,Soßen=sauce; e Sahne,-=cream; r Honig,-=honey
-r Senf,-=mustard; r Teig,Teige=dough; s Gewürz,Gewürze=spice; e Petersilie,-=parsley; r Backofen,Backöfen=baking oven; e Mikrowelle,Mikrowellen=microwave; e Spülmaschine,Spülmaschinen=dishwasher; s Geschirr,-=dishes; e Serviette,Servietten=napkin
+r Senf,-=mustard; r Teig,Teige=dough; s Gewürz,Gewürze=spice; e Petersilie,-=parsley; r Backofen,Backöfen=oven (for baking); e Mikrowelle,Mikrowellen=microwave; e Spülmaschine,Spülmaschinen=dishwasher; s Geschirr,-=dishes; e Serviette,Servietten=napkin
 braten=to fry, roast; backen=to bake; rühren=to stir; würzen=to season; schälen=to peel; mischen=to mix; aufwärmen=to reheat; einfrieren=to freeze; servieren=to serve
 abspülen=to wash up (dishes); abwiegen=to weigh out; köstlich=delicious, exquisite; würzig=spicy, aromatic; mild=mild; knusprig=crispy; fettig=greasy
 # Sport basics | A2
 r Sport,-=sport; e Mannschaft,Mannschaften=team; s Tor,Tore=goal, gate; s Training,Trainings=training; r Wettbewerb,Wettbewerbe=competition; r Spieler,Spieler=player; r Trainer,Trainer=coach; s Stadion,Stadien=stadium; s Schwimmbad,Schwimmbäder=swimming pool; s Fahrradfahren,-=cycling
 r Fußball,-=football; s Tennis,-=tennis; r Basketball,-=basketball; trainieren=to train; joggen=to jog; sportlich=sporty
 # Music basics | A2
-e Musik,-=music; s Lied,Lieder=song; r Text,Texte=lyrics, text; s Konzert,Konzerte=concert; e Bühne,Bühnen=stage; s Orchester,Orchester=orchestra; e Band,Bands=music band; e Gitarre,Gitarren=guitar; s Klavier,Klaviere=piano; e Geige,Geigen=violin
+e Musik,-=music; s Lied,Lieder=song; r Text,Texte=lyrics, text; s Konzert,Konzerte=concert; e Bühne,Bühnen=stage; s Orchester,Orchester=orchestra; e Band,Bands=band (music); e Gitarre,Gitarren=guitar; s Klavier,Klaviere=piano; e Geige,Geigen=violin
 s Schlagzeug,Schlagzeuge=drum kit; r Sänger,Sänger=singer; e Stimme,Stimmen=voice; e Melodie,Melodien=melody; r Takt,Takte=beat, bar; auftreten=to perform; mitsingen=to sing along; musikalisch=musical
 # Hobbies and free time | A2
 e Freizeit,-=free time; s Hobby,Hobbys=hobby; r Verein,Vereine=club; e Wanderung,Wanderungen=hike; s Zelt,Zelte=tent; e Ausstellung,Ausstellungen=exhibition; s Museum,Museen=museum; s Theater,Theater=theatre; s Schach,-=chess; wandern=to hike
@@ -170,7 +170,7 @@ s Gleis,Gleise=platform, track; e Verspätung,Verspätungen=delay; r Anschluss,A
 e Straßenbahn,Straßenbahnen=tram; e U-Bahn,U-Bahnen=underground train; e S-Bahn,S-Bahnen=suburban train; r Schaffner,Schaffner=ticket inspector; e Rückfahrt,Rückfahrten=return journey; e Hinfahrt,Hinfahrten=outward journey; e Richtung,Richtungen=direction; r Stau,Staus=traffic jam; e Autobahn,Autobahnen=motorway; e Tankstelle,Tankstellen=petrol station
 r Führerschein,Führerscheine=driving licence; e Fähre,Fähren=ferry; r Hafen,Häfen=harbour; s Gepäck,-=luggage; r Rucksack,Rucksäcke=backpack; e Unterkunft,Unterkünfte=accommodation; e Jugendherberge,Jugendherbergen=youth hostel; e Rezeption,Rezeptionen=reception; r Notfall,Notfälle=emergency; e Feuerwehr,Feuerwehren=fire brigade
 r Krankenwagen,Krankenwagen=ambulance; e Notaufnahme,Notaufnahmen=A&E, emergency room; e Hilfe,-=help; e Gefahr,Gefahren=danger; r Dieb,Diebe=thief; r Diebstahl,Diebstähle=theft; pünktlich=punctual, on time; verspätet=delayed; verlaufen=lost (on foot); versäumen=to miss (a train)
-verpassen=to miss (a bus/train); melden=to report; warnen=to warn; abschließen=to lock; einchecken=to check in; landen=to land; starten=to take off; biegen=to turn; e Fahrt,Fahrten=journey, drive; e Abfahrt,Abfahrten=departure
+verpassen=to miss (a bus/train); melden=to report; warnen=to warn; abschließen=to lock; einchecken=to check in; landen=to land; starten=to take off; biegen=to bend, to turn (a corner); e Fahrt,Fahrten=journey, drive; e Abfahrt,Abfahrten=departure
 e Bahn,Bahnen=railway, train
 # Technology and digital life | B1
 s Netzwerk,Netzwerke=network; r Speicher,Speicher=storage, memory; e Tastatur,Tastaturen=keyboard; e Anwendung,Anwendungen=application; e App,Apps=app; e Oberfläche,Oberflächen=interface; r Browser,Browser=browser; e Webseite,Webseiten=website; r Link,Links=link
@@ -201,7 +201,7 @@ r Kontext,Kontexte=context; e Bedingung,Bedingungen=condition; e Einschränkung,
 einräumen=to concede, admit; widerlegen=to refute; veranschaulichen=to illustrate; belegen=to substantiate; untermauern=to reinforce, back up; hervorheben=to highlight; erörtern=to discuss in depth; hinterfragen=to question critically; ableiten=to derive
 gegenüberstellen=to contrast; schlussfolgern=to conclude; bewerten=to evaluate; einordnen=to contextualise; maßgeblich=decisive, authoritative; plausibel=plausible; differenziert=nuanced; schlüssig=coherent, conclusive
 nachhaltig=sustainable; tiefgreifend=profound; entscheidend=crucial; wesentlich=essential; zutreffend=accurate, fitting; fragwürdig=questionable; widersprüchlich=contradictory; weitgehend=largely; insbesondere=in particular; demzufolge=consequently
-r Umfang,Umfänge=extent, size; s Bedenken,-=doubt, concern; r Redner,-=speaker; e Bemühung,Bemühungen=effort
+r Umfang,Umfänge=extent, size; s Bedenken,Bedenken=doubt, concern; r Redner,Redner=speaker; e Bemühung,Bemühungen=effort
 # Nuanced everyday and idiomatic verbs | C1
 ausmachen=to turn off, matter, agree on; hinkriegen=to manage to pull off (colloq.); nachvollziehen=to comprehend, relate to; durchsetzen=to enforce, push through; einschränken=to restrict, limit; vorwerfen=to accuse, reproach; ansprechen=to address, appeal to; bewirken=to bring about, cause; gewährleisten=to guarantee, ensure; unterlassen=to refrain from
 überwinden=to overcome; entfalten=to unfold, develop; vereinfachen=to simplify; erschweren=to complicate, hinder; beschleunigen=to accelerate; verlangsamen=to slow down; aufgreifen=to pick up (a topic); ausweichen=to evade, dodge; sich lohnen=to be worth it; sich eignen für=to be suitable for
@@ -289,7 +289,7 @@ s Schloss,Schlösser=castle, lock; e Burg,Burgen=fortress, castle; r Dom,Dome=ca
 s Kaufhaus,Kaufhäuser=department store; e Drogerie,Drogerien=chemist's (toiletries); r Flohmarkt,Flohmärkte=flea market; e Bushaltestelle,Bushaltestellen=bus stop (full word); r Stadtplan,Stadtpläne=street map; r Fußgänger,Fußgänger=pedestrian; r Radfahrer,Radfahrer=cyclist; r Autofahrer,Autofahrer=driver; r Verkehr,-=traffic; e Entfernung,Entfernungen=distance
 abbiegen=to turn off; überqueren=to cross; um die Ecke=round the corner; gegenüber=opposite; in der Nähe=nearby; entlang=along; zu Fuß=on foot; nah=near; weit=far, wide; sich auskennen=to know one's way around
 r Tourist,Touristen=tourist; e Sehenswürdigkeit,Sehenswürdigkeiten=sight, attraction; e Führung,Führungen=guided tour; s Ticket,Tickets=ticket (event); r Eintritt,Eintritte=admission; e Öffnungszeit,Öffnungszeiten=opening hour; s Souvenir,Souvenirs=souvenir; besichtigen=to visit, view (a sight); r Ausflug,Ausflüge=trip, outing; r Aufenthalt,Aufenthalte=stay
-r Raum,Räume=room, space; s Schild,Schilder=sign (board); dorthin=(to) there; r Busfahrer,-=bus driver
+r Raum,Räume=room, space; s Schild,Schilder=sign (board); dorthin=(to) there; r Busfahrer,Busfahrer=bus driver
 # Clothes and looks | A2
 s T-Shirt,T-Shirts=T-shirt; e Jeans,Jeans=jeans; e Bluse,Blusen=blouse; e Unterhose,Unterhosen=underpants; r BH,BHs=bra; e Strumpfhose,Strumpfhosen=tights; r Schlafanzug,Schlafanzüge=pyjamas; r Badeanzug,Badeanzüge=swimsuit; e Badehose,Badehosen=swimming trunks; r Bademantel,Bademäntel=bathrobe
 r Turnschuh,Turnschuhe=trainer (shoe); e Sandale,Sandalen=sandal; r Hausschuh,Hausschuhe=slipper; e Krawatte,Krawatten=tie; e Weste,Westen=waistcoat; r Ärmel,Ärmel=sleeve; r Kragen,Kragen=collar; r Reißverschluss,Reißverschlüsse=zip; r Absatz,Absätze=heel, paragraph; e Kapuze,Kapuzen=hood
@@ -415,7 +415,7 @@ e Industrie,Industrien=industry; r Betrieb,Betriebe=business, operation; r Diens
 r Motor,Motoren=engine; r Reifen,Reifen=tyre; s Lenkrad,Lenkräder=steering wheel; e Bremse,Bremsen=brake; s Gaspedal,Gaspedale=accelerator; e Kupplung,Kupplungen=clutch; r Gang,Gänge=gear, corridor; r Kofferraum,Kofferräume=boot (car); r Sicherheitsgurt,Sicherheitsgurte=seat belt; e Windschutzscheibe,Windschutzscheiben=windscreen
 r Scheinwerfer,Scheinwerfer=headlight; r Blinker,Blinker=indicator; s Nummernschild,Nummernschilder=number plate; s Benzin,-=petrol; r Diesel,-=diesel; r Tank,Tanks=tank; r Lkw,Lkws=lorry; s Motorrad,Motorräder=motorbike; r Roller,Roller=scooter; r Helm,Helme=helmet
 s Verkehrsschild,Verkehrsschilder=traffic sign; e Geschwindigkeitsbegrenzung,Geschwindigkeitsbegrenzungen=speed limit; e Umleitung,Umleitungen=diversion; e Ausfahrt,Ausfahrten=exit (motorway); e Einfahrt,Einfahrten=driveway, entrance; e Spur,Spuren=lane, trace; e Kurve,Kurven=bend; e Vorfahrt,-=right of way; s Bußgeld,Bußgelder=fine (penalty); r Fahrschüler,Fahrschüler=learner driver
-tanken=to fill up (fuel); bremsen=to brake; überholen=to overtake; lenken=to steer, distract; blinken=to indicate, flash; anschnallen=to buckle up; abschleppen=to tow away; zusammenstoßen=to collide; Gas geben=to step on it; schalten=to switch, to change gear
+tanken=to fill up (fuel); bremsen=to brake; überholen=to overtake; lenken=to steer; blinken=to indicate, flash; anschnallen=to buckle up; abschleppen=to tow away; zusammenstoßen=to collide; Gas geben=to step on it; schalten=to switch, to change gear
 # Tools and repairs | B1
 r Schraubenzieher,Schraubenzieher=screwdriver; e Zange,Zangen=pliers; e Säge,Sägen=saw; r Bohrer,Bohrer=drill; r Pinsel,Pinsel=paintbrush; e Farbe,Farben=colour, paint; r Kleber,Kleber=glue; s Klebeband,Klebebänder=sticky tape; r Draht,Drähte=wire; s Brett,Bretter=board, plank
 s Holz,Hölzer=wood; s Metall,Metalle=metal; r Kunststoff,Kunststoffe=plastic (material); s Plastik,-=plastic; r Beton,-=concrete; r Ziegel,Ziegel=brick; s Eisen,-=iron; r Stahl,-=steel; s Gold,-=gold; s Silber,-=silver

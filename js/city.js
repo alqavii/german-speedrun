@@ -423,7 +423,7 @@ B1: Behaviour, caring for animals, animal idioms with a clear picture.
 B2: Zoos as a debate, extinction, research, people and animals.
 ends: Finishing touch: the famous elephant gate.
 
-themes: More animals; Pets; Zoo animals, pets and animal parts; Animal behavior, care and idioms; Zoo ethics, extinction and wildlife research
+themes: More animals; Pets; Zoo animals, pets and animal parts; Animal behaviour, care and idioms; Zoo ethics, extinction and wildlife research
 talks: zoo1
 reads: momo
 also: r Hund; e Katze; s Pferd; e Kuh; s Schwein; s Schaf; r Bär; e Schlange; r Schwarm; streicheln; r Tierarzt; aussterben; bedroht; r Artenschutz; beobachten; s Ökosystem; r Lebensraum
@@ -503,7 +503,7 @@ A2: Colours and shapes, painting, drawing, photos, what do you see?
 B1: Describing a picture, styles in plain words, creative work, museums.
 B2: Interpreting, design in daily life, art and money, photography.
 C1: Movements (Expressionismus, Bauhaus), art criticism, provocation.
-themes: Art and theatre; Colors, shapes, and describing pictures; Picture composition, styles, and museums; Interpreting art, design, and photography; Art movements, criticism, and provocation
+themes: Art and theatre; Colours, shapes, and describing pictures; Picture composition, styles, and museums; Interpreting art, design, and photography; Art movements, criticism, and provocation
 talks: art1
 reads: gemaelde
 also: e Nahaufnahme; e Bildsprache; e Froschperspektive; e Vogelperspektive; s Gegenlicht; e Tiefenschärfe; e Verfremdung

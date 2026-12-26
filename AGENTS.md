@@ -1,0 +1,11 @@
+# Workspace Rules — German Speedrun
+
+When writing or editing **any** German or English learning content (`js/words.js`, `js/words-2.js`, `js/meet*.js`, `js/dialogs.js`, `js/stories*.js`, `js/literal.js`, `js/patterns-*.js`, `js/city.js`, `js/path*.js`), **read [docs/CONTENT-GUIDE.md](docs/CONTENT-GUIDE.md) first** and follow it strictly. For city-specific placement and careful-place rules, also read [docs/city/CONTENT.md](docs/city/CONTENT.md) and [NOTES.md](NOTES.md).
+
+## Non-negotiables
+- **British English & plain voice:** `colour`, `behaviour`, `neighbour`, `flavour`, `centre`, `metre`, `per cent`, `enquire`, `speciality`, `-ise`, `spelt`/`spoilt`/`learnt`, `towards`, `flat`, `holiday`, `post`, `cornflour`, `rubbish`, `(woman)`/`(man)`. Use contractions (`I'm`, `don't`, `let's`) and natural English word order. Zero textbook jargon or shorthand (`std`, `(standalone)`, `Extended participial`).
+- **Full plurals, never lazy `,-`:** Never write suffix shorthands (`,s`, `,n`, `,¨e`, `,¨-e`). Never mark countable nouns with unchanged plurals (`-er`, `-el`, `-en`, `-chen`, `-lein`) as `,-`; reserve `,-` strictly for uncountable mass/abstract nouns.
+- **No silent errors across files:** Zero duplicate word IDs across `js/words.js` + `js/words-2.js`, zero duplicate/empty/`(sorted)` themes, never mix non-casual words into `| casual` themes, keep `js/city.js` `also:` entries in-level and non-duplicate, and match `js/city.js` theme names verbatim.
+- **True German & true literals:** Check for English calques, redundancies, unnatural singulars, gender/article agreement, factual/plot logic, and grammar-rule accuracy. Always split transparent compounds and prefixed verbs with genuinely literal parts, aligned token counts (including `...`), plain `~why` reasons on every `@phrase`, and no stray `=` in `~why`.
+- **Two-stage verification:** Passing `node test/city.js`, `test/check.js`, `test/sim.js`, `test/save.mjs`, and `test/page.mjs` is necessary but **never** sufficient. Always run the custom sweeps in `docs/CONTENT-GUIDE.md` **and** perform an actual editorial read-through of generated prose, notes, and dialogs. Pass these rules into every subagent prompt that generates content.
+- **Service worker:** Remember `test/files.js`, `index.html`, and `sw.js` stay in sync whenever scripts change (bump `CACHE` when deploying content/code updates).

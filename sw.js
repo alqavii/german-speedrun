@@ -1,4 +1,4 @@
-const CACHE = 'gsr-v20';
+const CACHE = 'gsr-v21';
 const ASSETS = [
   './',
   './index.html',

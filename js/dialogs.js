@@ -56,10 +56,10 @@ const DIALOG_TEXT = `
 
 # hotel | A1 | Im Hotel | Rezeption | f | You arrive at a hotel
 < Guten Abend, willkommen! = Good evening, welcome!
-> Guten Abend! Ich habe ein Zimmer reserviert. = Good evening! I have booked a room.
+> Guten Abend! Ich habe ein Zimmer reserviert. = Good evening! I've booked a room.
 < Auf welchen Namen? = Under what name?
 > Auf den Namen Miller. = Under the name Miller.
-< Zimmer zwölf, im zweiten Stock. Hier ist der Schlüssel. = Room twelve, on the second floor. Here is the key.
+< Zimmer zwölf, im zweiten Stock. Hier ist der Schlüssel. = Room twelve, on the second floor. Here's the key.
 > Danke. Wann gibt es Frühstück? / Danke. Wann gibt's Frühstück? = Thanks. When is breakfast?
 < Von sieben bis zehn Uhr. = From seven to ten.
 > Und wie ist das Passwort für das WLAN? = And what's the password for the wifi?
@@ -306,7 +306,7 @@ const DIALOG_TEXT = `
 < Diese Tomaten sind super. Die Kartoffeln kosten zwei Euro pro Kilo. = These tomatoes are great. The potatoes cost two euros per kilo.
 > Gut, das nehme ich. Wie viel macht alles zusammen? / Gut, das nehme ich. Was kostet alles zusammen? = Good, I'll take that. How much is everything together?
 < Das sind sieben Euro vierzig. Brauchen Sie eine Tüte? = That's seven euros forty. Do you need a bag?
-> Nein, danke, ich habe einen Beutel dabei. Hier sind zehn Euro. = No, thanks, I have a tote bag with me. Here are ten euros.
+> Nein, danke, ich habe einen Beutel dabei. Hier sind zehn Euro. = No, thanks, I have a cloth bag with me. Here are ten euros.
 
 # market3 | B1 | Ein Rezept tauschen | Bäcker | m | Exchanging a recipe at the market
 > Ihr Bauernbrot riecht fantastisch! Ich versuche oft, selbst eins zu backen. = Your farmhouse bread smells fantastic! I often try to bake one myself.
@@ -338,7 +338,7 @@ const DIALOG_TEXT = `
 > Ein schönes Zeichen. Darf ich fragen, wie Ihre Familie trauert? = A lovely gesture. May I ask how your family mourns?
 < In unserer Familie treffen verschiedene Glaubensrichtungen und Menschen ohne Religion aufeinander. = In our family different faiths and people without religion come together.
 > Das finde ich bewundernswert. Jede Tradition hat ihre eigene Art, sich zu erinnern. = I find that admirable. Every tradition has its own way of remembering.
-< Ob man betet, eine Kerze anzündet, gemeinsam isst oder einfach still sitzt, alles zählt. = Whether one prays, lights a candle, eats together or simply sits in silence, everything counts.
+< Ob man betet, eine Kerze anzündet, gemeinsam isst oder einfach still sitzt, alles zählt. = Whether you pray, light a candle, eat together or just sit in silence, it all counts.
 > Ich möchte gern eine Kerze anzünden, wenn Ihnen das recht ist. = I'd like to light a candle, if that's alright with you.
 < Sehr gern. Es tut gut zu wissen, dass Menschen aus verschiedenen Traditionen zusammenhalten. = Please do. It feels good to know that people from different traditions stand together.
 > Ich bin in Gedanken bei Ihnen. Ich bleibe noch kurz in Stille hier. = My thoughts are with you. I'll stay here quietly for a moment longer.
@@ -362,8 +362,8 @@ const DIALOG_TEXT = `
 > Ehrlich? Ich habe gehört, dass daraus eine Pizzeria werden soll. = Really? I heard that it's supposed to become a pizzeria.
 < Das dachte ich zuerst auch, aber angeblich hat der Vermieter abgesagt. = I thought that at first too, but supposedly the landlord cancelled.
 > Na so was! Und stimmt es, dass Lena wegziehen will? = Well I never! And is it true that Lena wants to move away?
-< Soweit ich weiß, zieht sie nur zwei Straßen weiter mit ihrem Freund. = As far as I know, she's only moving two streets over with her boyfriend.
-> Ach, wie schön! Dann bleibt sie uns wenigstens erhalten. / Ach, wie schön! Dann bleibt sie uns zum Glück erhalten. = Oh, how nice! Then at least we keep her around.
+< Soweit ich weiß, zieht sie nur zwei Straßen weiter mit ihrem Freund. = As far as I know, she's only moving two streets away with her boyfriend.
+> Ach, wie schön! Dann bleibt sie uns wenigstens erhalten. / Ach, wie schön! Dann bleibt sie uns zum Glück erhalten. = Oh, how nice! Then at least we won't lose her.
 < Genau! Und weißt du, wer neulich hier war? Der Schauspieler aus der Serie. = Exactly! And do you know who was in here recently? The actor from the series.
 > Nein, echt? Ich habe gedacht, dass der gar nicht hier wohnt. = No, really? I thought he didn't even live here.
 
@@ -376,10 +376,10 @@ const DIALOG_TEXT = `
 < Stimmt, gute Idee! Ich bringe auch Sekt und Orangensaft zum Anstoßen mit. = Right, good idea! I'll also bring sparkling wine and orange juice for a toast.
 > Das ist total lieb! Wir stoßen um acht auf das neue Jahr an. = That's really sweet! We'll toast the new year at eight.
 < Wieso neues Jahr? Ist doch erst dein Geburtstag! = Why new year? It's only your birthday!
-> Ich meine mein neues Lebensjahr! Prost dann am Samstag! = I mean my new year of life! Cheers then on Saturday!
+> Ich meine mein neues Lebensjahr! Dann bis Samstag! = I mean my new year of life! See you on Saturday, then!
 
 # cafe3 | B1 | Etwas stimmt nicht | Kellnerin | f | Politely reporting a problem with a dish
-> Entschuldigung, hätten Sie einen kurzen Moment für mich? = Excuse me, would you have a quick moment for me?
+> Entschuldigung, hätten Sie einen kurzen Moment für mich? = Excuse me, could you spare me a moment?
 < Natürlich! Hat alles geschmeckt, oder stimmt etwas nicht? = Of course! Did everything taste good, or is something wrong?
 > Es tut mir leid, aber meine Suppe ist leider lauwarm und sehr salzig. = I'm sorry, but my soup is unfortunately lukewarm and very salty.
 < Oh, das tut mir sehr leid! Ich bringe Ihnen sofort eine neue. = Oh, I'm very sorry about that! I'll bring you a new one straight away.
@@ -392,22 +392,22 @@ const DIALOG_TEXT = `
 
 # cafe4 | B2 | Eine Restaurantkritik | Fabian | m | Discussing a restaurant review, flavour and texture
 < Hast du die Kritik über das neue Bistro am Fluss gelesen? = Have you read the review about the new bistro by the river?
-> Ja, darin wurde vor allem die kreative Küche in höchsten Tönen gelobt. = Yes, in it the creative cooking above all was praised to the skies.
+> Ja, darin wurde vor allem die kreative Küche in höchsten Tönen gelobt. = Yes, it praised the creative cooking to the skies.
 < Genau, obwohl die Kritikerin den Service als ziemlich chaotisch bezeichnet hat. = Exactly, although the critic described the service as fairly chaotic.
 > Das nehme ich in Kauf, solange Geschmack und Konsistenz stimmen. = I can live with that, as long as flavour and texture are right.
-< Sie schrieb, das Risotto sei wunderbar cremig, aber leider etwas fade gewesen. = She wrote that the risotto was wonderfully creamy, yet unfortunately somewhat bland.
+< Sie schrieb, das Risotto sei wunderbar cremig, aber leider etwas fade gewesen. = She wrote that the risotto was wonderfully creamy, but unfortunately a bit bland.
 > Schade! Dafür soll die Kruste vom Fisch extrem knusprig sein. = A pity! On the other hand the fish's crust is said to be extremely crispy.
 < Und die Soße wird angeblich mit frischer Zitrone abgeschmeckt, was schön säuerlich klingt. = And the sauce is supposedly seasoned with fresh lemon, which sounds nicely tangy.
-> Zwar finde ich säuerliche Noten spannend, aber es darf nicht zu sauer werden. = Admittedly I find tangy notes exciting, yet it mustn't become too sour.
-< Da hast du recht. Wenn ein Gericht überwürzt ist, verliert es seine Feinheit. = You're right there. When a dish is over-seasoned, it loses its subtlety.
+> Zwar finde ich säuerliche Noten spannend, aber es darf nicht zu sauer werden. = I do find tangy flavours exciting, but it mustn't get too sour.
+< Da hast du recht. Wenn ein Gericht überwürzt ist, verliert es seine Feinheit. = You're right there. If a dish is over-seasoned, it loses its subtlety.
 > Wollen wir es trotzdem testen und uns selbst ein Bild machen? / Testen wir es trotzdem und machen uns selbst ein Bild? = Shall we test it anyway and judge for ourselves?
 
 # townhall1 | B1 | Anmeldung im Bürgeramt | Sachbearbeiterin | f | Registering a flat and checking missing documents
-< Guten Tag! Sie möchten Ihre neue Wohnung anmelden, richtig? = Good day! You'd like to register your new flat, right?
+< Guten Tag! Sie möchten Ihre neue Wohnung anmelden, richtig? = Hello! You'd like to register your new flat, right?
 > Ja, genau. Ich bin vor zehn Tagen eingezogen und habe meinen Pass dabei. = Yes, exactly. I moved in ten days ago and have my passport with me.
-< Sehr gut. Darf ich bitte auch Ihren Mietvertrag und die Wohnungsgeberbestätigung sehen? = Very good. May I also see your rental contract and landlord confirmation, please?
+< Sehr gut. Darf ich bitte auch Ihren Mietvertrag und die Wohnungsgeberbestätigung sehen? = Very good. May I also see your rental contract and your landlord's confirmation, please?
 > Den Mietvertrag habe ich hier, aber die Bestätigung fehlt mir leider noch. = I have the rental contract here, but unfortunately I'm still missing the confirmation.
-< Oh, ohne die Wohnungsgeberbestätigung kann ich die Anmeldung noch nicht abschließen. = Oh, without the landlord confirmation I can't complete the registration yet.
+< Oh, ohne die Wohnungsgeberbestätigung kann ich die Anmeldung noch nicht abschließen. = Oh, without your landlord's confirmation I can't complete the registration yet.
 > Kann ich sie nachreichen, oder verfällt dann meine Frist von zwei Wochen? = Can I submit it later, or does my two-week deadline expire then?
 < Sie haben ja noch vier Tage. Wir pausieren den Vorgang, damit Sie Zeit haben. = You still have four days. We'll pause the case so that you have time.
 > Das beruhigt mich! Reicht es, wenn ich sie per E-Mail schicke? = That puts my mind at rest! Is it enough if I send it by email?
@@ -416,7 +416,7 @@ const DIALOG_TEXT = `
 
 # airport1 | A2 | Am Check-in | Mitarbeiter | m | Check-in, passport, luggage and flight delay
 < Guten Tag! Wohin fliegen Sie heute? = Hello! Where are you flying today?
-> Guten Tag! Ich fliege nach Wien. Hier ist mein Reisepass. = Hello! I'm flying to Vienna. Here is my passport.
+> Guten Tag! Ich fliege nach Wien. Hier ist mein Reisepass. = Hello! I'm flying to Vienna. Here's my passport.
 < Danke schön. Haben Sie Gepäck zum Aufgeben? = Thank you. Do you have luggage to check in?
 > Ja, diesen großen Koffer. Mein Rucksack ist nur Handgepäck. = Yes, this big suitcase. My rucksack is just hand luggage.
 < Bitte stellen Sie den Koffer auf das Band. Möchten Sie am Fenster sitzen? = Please put the suitcase on the belt. Would you like to sit by the window?
@@ -439,14 +439,14 @@ const DIALOG_TEXT = `
 > Und in Deutschland schätze ich die große Kulturszene. Alle drei Länder sind besonders. = And in Germany I appreciate the large cultural scene. All three countries are special.
 
 # nature1 | A2 | Im Stadtpark | Herr Schulz | m | Walk in the park and chatting about the allotment garden
-< Guten Tag! Das ist heute ein schöner Spaziergang, oder? = Hello! This is a lovely walk today, isn't it?
+< Guten Tag! Ein schöner Tag für einen Spaziergang, oder? = Hello! A lovely day for a walk, isn't it?
 > Ja, die Luft im Park ist so frisch und alles ist grün. = Yes, the air in the park is so fresh and everything is green.
 < Schauen Sie mal links, dort fangen die Schrebergärten an. = Look to the left, the allotment gardens start over there.
 > Die sehen toll aus! Haben Sie selbst auch einen Garten? = They look great! Do you have a garden yourself too?
 < Ja, einen kleinen. Dort wachsen Tomaten, Gurken und viele Blumen. = Yes, a small one. Tomatoes, cucumbers and lots of flowers grow there.
 > Wie schön! Gehen Sie jeden Tag in den Garten? = How lovely! Do you go to the garden every day?
 < Im Sommer fast jeden Tag, weil ich die Pflanzen gießen muss. = In summer almost every day, because I have to water the plants.
-> Haben Sie auch ein kleines Häuschen und Bäume dort? = Do you also have a little hut and trees there?
+> Haben Sie auch ein kleines Häuschen und Bäume dort? = Do you also have a little shed and trees there?
 < Klar, einen alten Apfelbaum und eine Bank unter den Ästen. = Of course, an old apple tree and a bench under the branches.
 > Das klingt sehr ruhig! Vielleicht miete ich auch einmal einen Garten. / Das klingt sehr ruhig! Vielleicht pachte ich auch mal einen Garten. = That sounds very peaceful! Maybe I'll rent a garden one day too.
 
@@ -454,36 +454,36 @@ const DIALOG_TEXT = `
 < Schau mal, da drüben sind die Elefanten! = Look, over there are the elephants!
 > Oh, die sind so groß! Sie essen gerade Blätter von den Bäumen. = Oh, they're so big! They're eating leaves from the trees right now.
 < Hast du schon die Giraffen nebenan gesehen? = Have you seen the giraffes next door yet?
-> Ja, ihre Hälse sind höher als die kleinen Bäume dort! = Yes, their necks are higher than the little trees there!
+> Ja, sie sind größer als die kleinen Bäume dort! = Yes, they're taller than the little trees there!
 < Haha, stimmt. Zu welchen Tieren willst du jetzt gehen? = Haha, true. Which animals do you want to go to now?
 > Zu den Löwen, bitte. Ich möchte sie endlich mal wach sehen. = To the lions, please. I'd finally like to see them awake.
-< Meistens schlafen sie doch den ganzen Tag in der Sonne. = Mostly they just sleep in the sun all day, though.
+< Meistens schlafen sie doch den ganzen Tag in der Sonne. = But they usually sleep in the sun all day.
 > Na gut, dann gehen wir zuerst zu den Pinguinen. = All right, then let's go to the penguins first.
-< Gute Idee! Um vier Uhr werden sie gefüttert. = Good idea! At four o'clock they get fed.
+< Gute Idee! Um vier Uhr werden sie gefüttert. = Good idea! They get fed at four o'clock.
 > Super! Ich mache schon mal meine Kamera bereit. / Super! Ich halte meine Kamera schon mal bereit. = Great! I'll get my camera ready.
 
 # weather1 | A2 | Was ziehe ich an? | Tom | m | Checking the forecast and picking clothes for the weather
 < Hast du heute schon den Wetterbericht gesehen? = Have you seen the weather forecast today yet?
 > Nein, noch nicht. Wie wird das Wetter am Nachmittag? = No, not yet. What will the weather be like this afternoon?
-< Erst scheint die Sonne, aber ab vier Uhr soll es regnen. = First the sun shines, but from four o'clock it's supposed to rain.
-> Oh, gut, dass du das sagst! Wie kalt wird es? = Oh, good thing you say that! How cold will it get?
+< Erst scheint die Sonne, aber ab vier Uhr soll es regnen. = It'll be sunny at first, but it's supposed to rain from four o'clock.
+> Oh, gut, dass du das sagst! Wie kalt wird es? = Oh, good thing you told me! How cold will it get?
 < Nur elf Grad, und es wird ziemlich windig. = Only eleven degrees, and it's going to get quite windy.
 > Dann ziehe ich meinen warmen Pullover und einen Schal an. = Then I'll put on my warm jumper and a scarf.
 < Nimm auch feste Schuhe mit, es gibt bestimmt Pfützen. = Take sturdy shoes too, there are bound to be puddles.
 > Stimmt. Und ich stecke meinen Regenschirm in die Tasche. = True. And I'll put my umbrella in my bag.
 < Bei dem Wind geht der Schirm vielleicht kaputt. = With that wind the umbrella might break.
-> Dann nehme ich lieber meine Regenjacke mit Kapuze! / Dann nehme ich lieber die Regenjacke mit Kapuze! = Then I'd rather take my rain jacket with a hood!
+> Dann nehme ich lieber meine Regenjacke mit Kapuze! / Dann nehme ich lieber die Regenjacke mit Kapuze! = Then I'd better take my rain jacket with the hood!
 
 # school2 | A2 | Der Stundenplan | Frau Berger | f | Talking to Mia's teacher about school
 < Guten Tag! Haben Sie kurz Zeit für den Stundenplan? = Good afternoon! Do you have a moment for the timetable?
-> Guten Tag, Frau Berger! Ja, gern. Was gibt es? = Good afternoon, Ms Berger! Yes, gladly. What is it?
+> Guten Tag, Frau Berger! Ja, gern. Was gibt es? = Good afternoon, Ms Berger! Yes, of course. What is it?
 < Wir haben dienstags jetzt Deutsch und Englisch hintereinander. = On Tuesdays we now have German and English back to back.
 > Das passt gut. Wie sind Mias Noten in Deutsch? = That works well. How are Mia's marks in German?
-< Sehr gut! Nur die Grammatik übt sie noch zu Hause. = Very good! She's just still practising grammar at home.
+< Sehr gut! Nur die Grammatik übt sie noch zu Hause. = Very good! It's only grammar that she still practises at home.
 > Und wie viele Hausaufgaben bekommt sie pro Tag? = And how much homework does she get per day?
 < Meistens eine halbe Stunde. Lesen hilft besonders beim Lernen. = Usually half an hour. Reading helps especially with learning.
 > Danke für den Tipp! Sie liest schon kleine Geschichten. / Danke für den Tipp! Sie liest bereits kleine Geschichten. = Thanks for the tip! She already reads short stories.
-< Prima, dann macht sie bald große Fortschritte. = Great, then she'll soon make big progress.
+< Prima, dann macht sie bald große Fortschritte. = Great, then she'll soon be making great progress.
 > Das freut mich sehr. Vielen Dank, Frau Berger! = I'm very glad to hear that. Thank you very much, Ms Berger!
 
 # school3 | B1 | Ausbildung oder Studium? | Herr Weber | m | Discussing options after school with a teacher
@@ -494,26 +494,26 @@ const DIALOG_TEXT = `
 < Bei der Ausbildung arbeiten Sie praktisch und gehen zur Berufsschule. = In an apprenticeship you work practically and go to vocational school.
 > Das klingt gut, weil ich lieber praktisch als theoretisch lerne. = That sounds good, because I prefer learning practically rather than theoretically.
 < Mit dem Abitur können Sie später immer noch studieren. = With the Abitur you can still go to university later.
-> Stimmt, mit der Mittleren Reife könnte ich sofort anfangen. = True, with the Mittlere Reife I could start straight away.
+> Stimmt, mit der Mittleren Reife könnte ich sofort anfangen. = True, with my Mittlere Reife (the exam after year 10) I could start straight away.
 < Genau. Möchten Sie mal ein Praktikum in einem Betrieb machen? = Exactly. Would you like to do a work placement at a company sometime?
 > Ja, das wäre super! Wann muss ich mich bewerben? / Ja, das fände ich super! Wann muss ich mich bewerben? = Yes, that would be great! When do I have to apply?
 
 # uni2 | B2 | Im Seminar | Dozentin | f | Discussing your presentation and chart after a seminar
 < Danke für das Referat. Die Grafik war wirklich aufschlussreich. = Thank you for the presentation. The chart was really illuminating.
 > Vielen Dank. Leider konnte ich nicht alle Zahlen ausführlich erläutern. = Thank you very much. Unfortunately I couldn't explain all the figures in detail.
-< Mir ist aufgefallen, dass die Achse erst bei fünfzig Prozent beginnt. = I noticed that the axis only starts at fifty percent.
+< Mir ist aufgefallen, dass die Achse erst bei fünfzig Prozent beginnt. = I noticed that the axis only starts at fifty per cent.
 > Ein berechtigter Einwand. Sonst wäre der Anstieg kaum sichtbar geworden. / Ein berechtigter Punkt. Sonst wäre der Anstieg kaum sichtbar geworden. = A fair objection. Otherwise the rise would hardly have been visible.
 < Verstehe, allerdings könnte das beim Publikum einen falschen Eindruck erwecken. = I see, though that could give the audience a false impression.
-> Daran hatte ich nicht gedacht. Beim nächsten Mal wird das korrigiert. = I hadn't thought of that. Next time that will be corrected.
+> Daran hatte ich nicht gedacht. Beim nächsten Mal wird das korrigiert. = I hadn't thought of that. That will be corrected next time.
 < Und wie bewerten Sie die These in der zweiten Studie? = And how do you assess the thesis in the second study?
-> Die Autorin behauptet, der Effekt sei ausschließlich auf das Einkommen zurückzuführen. = The author claims the effect can be traced solely to income.
+> Die Autorin behauptet, der Effekt sei ausschließlich auf das Einkommen zurückzuführen. = The author claims the effect is due solely to income.
 < Klingt das für Sie überzeugend? = Does that sound convincing to you?
-> Nicht ganz, denn weitere Faktoren wurden dabei völlig außer Acht gelassen. = Not quite, because other factors were completely disregarded in it.
+> Nicht ganz, denn weitere Faktoren wurden dabei völlig außer Acht gelassen. = Not quite, because other factors were completely disregarded.
 
 # hospital2 | B2 | Auf der Visite | Dr. Keller | m | Ward round comparing medical and plain language
 < Guten Morgen! In der Akte steht, Sie hatten gestern noch Abdominalschmerzen. = Good morning! The file says you still had abdominal pain yesterday.
 > Entschuldigung, was bedeutet das in einfacher Sprache? = Excuse me, what does that mean in plain language?
-< Natürlich, damit sind einfach Bauchschmerzen gemeint. Haben Sie noch welche? = Of course, that just means stomach ache. Do you still have any?
+< Natürlich, damit sind einfach Bauchschmerzen gemeint. Haben Sie noch welche? = Of course, that just means stomach ache. Do you still have it?
 > Nur noch leicht. In meinem Befund steht außerdem Ödem. = Only slightly. My report also says oedema.
 < Das bedeutet, dass sich etwas Flüssigkeit im Gewebe angesammelt hat. = That means some fluid has collected in the tissue.
 > Verstehe, mein Knöchel ist ja auch noch leicht geschwollen. = I see, my ankle is still slightly swollen after all.
@@ -530,8 +530,8 @@ const DIALOG_TEXT = `
 < Was hilft Ihnen normalerweise dabei, ein wenig zur Ruhe zu kommen? = What usually helps you calm down a little?
 > Ein kurzer Spaziergang hilft, obwohl ich ihn manchmal einfach auslasse. = A short walk helps, even though I sometimes just skip it.
 < Es geht nicht darum, alles perfekt zu machen. Kleine Gewohnheiten reichen oft. = It's not about doing everything perfectly. Small habits are often enough.
-> Vielleicht sollte ich das Handy abends früher aus dem Zimmer legen. = Maybe I should take my phone out of the room earlier at night.
-< Das wäre ein guter Versuch, ganz ohne Druck. Beobachten Sie einfach, wie es sich anfühlt. = That would be a good try, completely without pressure. Just notice how it feels.
+> Vielleicht sollte ich das Handy abends früher aus dem Zimmer legen. = Maybe I should put my phone in another room earlier in the evening.
+< Das wäre ein guter Versuch, ganz ohne Druck. Beobachten Sie einfach, wie es sich anfühlt. = That would be a good try, with no pressure at all. Just notice how it feels.
 > Danke. Allein das ruhige Gespräch hat mir schon gutgetan. / Danke. Allein darüber zu reden hat mir schon gutgetan. = Thank you. Just having this calm conversation has already done me good.
 
 # hobby2 | A2 | Im Vereinsheim | Ben | m | Chatting with Ben about hobbies and clubs
@@ -540,7 +540,7 @@ const DIALOG_TEXT = `
 < Super! Welche Hobbys hast du denn? = Great! What hobbies do you have?
 > Ich spiele gern Brettspiele und fotografiere viel. / Ich spiele gern Brettspiele und mache viele Fotos. = I like playing board games and take lots of photos.
 < Cool! Wir treffen uns jeden Donnerstag zum Spielen. = Cool! We meet every Thursday to play games.
-> Wie viele Mitglieder seid ihr hier? = How many members are you here?
+> Wie viele Mitglieder seid ihr hier? = How many members do you have here?
 < Ungefähr dreißig. Am Samstag haben wir unser kleines Sommerfest. = Around thirty. On Saturday we have our little summer party.
 > Das klingt nett! Muss man hier einen Beitrag bezahlen? = That sounds nice! Do you have to pay a fee here?
 < Nur fünf Euro im Monat. Möchtest du gleich eine Runde mitspielen? = Only five euros a month. Would you like to join a round straight away?
@@ -549,10 +549,10 @@ const DIALOG_TEXT = `
 # diy1 | B1 | Der tropfende Wasserhahn | Herr Krause | m | Asking Herr Krause how to fix a dripping tap
 < Guten Tag! Kann ich Ihnen weiterhelfen? = Good afternoon! Can I help you with anything?
 > Guten Tag! Mein Wasserhahn tropft, obwohl ich ihn fest zudrehe. = Good afternoon! My tap is dripping even though I turn it off tightly.
-< Dann ist meistens die Dichtung kaputt. Das können Sie selbst reparieren. = Then the seal is usually broken. You can repair that yourself.
+< Dann ist meistens die Dichtung kaputt. Das können Sie selbst reparieren. = Then it's usually the seal that's broken. You can repair that yourself.
 > Super! Was brauche ich dafür, und wie gehe ich vor? = Great! What do I need for it, and how do I go about it?
 < Zuerst müssen Sie das Wasser abstellen, bevor Sie etwas abschrauben. = First you have to turn off the water before you unscrew anything.
-> Klar. Danach schraube ich den Griff ab und tausche die Dichtung? = Clear. After that I unscrew the handle and swap the seal?
+> Klar. Danach schraube ich den Griff ab und tausche die Dichtung? = Sure. After that I unscrew the handle and swap the seal?
 < Genau. Bringen Sie am besten ein Muster mit, damit die Größe stimmt. = Exactly. It's best to bring a sample along so the size is right.
 > Soll ich das alte Teil einfach ausbauen und messen? = Should I just take out the old part and measure it?
 < Ja, und vergessen Sie nicht, eine Schüssel unterzustellen. = Yes, and don't forget to put a bowl underneath.
@@ -562,24 +562,24 @@ const DIALOG_TEXT = `
 < Hier sehen Sie den Entwurf für das neue Viertel rund um den Marktplatz. = Here you can see the draft for the new quarter around the market square.
 > Beeindruckend! Mir fällt auf, dass deutlich mehr Grünflächen eingeplant wurden. = Impressive! I notice that significantly more green spaces have been planned in.
 < Ja, wir wollten den öffentlichen Raum für alle nutzbar machen. = Yes, we wanted to make the public space usable for everyone.
-> Grundsätzlich überzeugt mich das, allerdings wirkt der Platz etwas schmal. = In principle that convinces me, though the square looks a bit narrow.
-< Auf dem Modell täuscht das leicht. Die Fassaden sind bewusst niedriger gehalten. = On the model that's easily misleading. The façades are deliberately kept lower.
+> Grundsätzlich überzeugt mich das, allerdings wirkt der Platz etwas schmal. = On the whole I like it, though the square looks a bit narrow.
+< Auf dem Modell täuscht das leicht. Die Fassaden sind bewusst niedriger gehalten. = The model is a bit misleading there. The façades have deliberately been kept lower.
 > Dadurch wirkt es offener. Wie wird der Verkehr dort künftig geregelt? = That makes it feel more open. How will traffic be managed there in future?
 < Die Hauptstraße wird verkehrsberuhigt, damit Fußgänger und Radfahrer Vorrang haben. = The main street is being traffic-calmed so that pedestrians and cyclists have priority.
 > Ein kluger Schritt, solange die Geschäfte weiterhin gut erreichbar bleiben. = A clever step, as long as the shops remain easily accessible.
-< Genau dafür wurden Ladezonen und ein kleiner Parkplatz am Rand vorgesehen. = Loading zones and a small car park on the edge were provided specifically for that.
+< Genau dafür wurden Ladezonen und ein kleiner Parkplatz am Rand vorgesehen. = That's exactly what the loading zones and a small car park at the edge are for.
 > Dann wirkt das Konzept wirklich durchdacht. Wo kann man die Pläne nachlesen? / Dann wirkt das Konzept sehr durchdacht. Wo kann man die Pläne einsehen? = Then the concept seems really well thought out. Where can you view the plans?
 
 # car1 | B1 | Panne auf der Landstraße | Ben | m | Calling Ben's garage after a car breakdown
 < Autowerkstatt, hier ist Ben. Was kann ich für dich tun? = Garage, Ben speaking. What can I do for you?
-> Hey Ben, ich habe eine Panne auf der Landstraße. = Hey Ben, I've broken down on the country road.
+> Hey Ben, ich habe eine Panne auf der Landstraße. = Hey Ben, I've broken down on a country road.
 < Oh je! Bist du in Sicherheit und steht das Warndreieck? = Oh dear! Are you safe and is the warning triangle up?
 > Ja, ich stehe am Rand, weil der Motor plötzlich ausging. = Yes, I'm parked on the verge because the engine suddenly cut out.
 < Hat vorher eine Lampe geblinkt oder hat es verbrannt gerochen? = Did a warning light flash beforehand or did it smell burnt?
 > Erst hat es komisch gerattert, dann ging nichts mehr. = First it rattled strangely, then nothing worked any more.
 < Klingt nach der Batterie oder der Lichtmaschine. Wo genau stehst du? = Sounds like the battery or the alternator. Where exactly are you?
 > Etwa zwei Kilometer vor der Kreuzung, direkt neben der Tankstelle. = About two kilometres before the junction, right next to the petrol station.
-< Alles klar, ich schicke den Abschleppwagen los. Zieh bitte die Warnweste an! = All right, I'll send the breakdown truck out. Please put your hi-vis vest on!
+< Alles klar, ich schicke den Abschleppwagen los. Zieh bitte die Warnweste an! = All right, I'll send the breakdown lorry out. Please put your hi-vis vest on!
 > Mach ich, danke! Wie lange dauert es ungefähr? / Mache ich, danke! Wie lange dauert es etwa? = Will do, thanks! Roughly how long will it take?
 
 # phone1 | B1 | Hilfe beim Handy | Mitarbeiterin | f | Tech support for group chats and phone settings
@@ -587,11 +587,11 @@ const DIALOG_TEXT = `
 > Ich bekomme keine Nachrichten mehr in meinem Gruppenchat. = I'm not getting any more messages in my group chat.
 < Sehen wir uns erst die Einstellungen an. Haben Sie noch genug Speicher? = Let's look at the settings first. Do you still have enough storage?
 > Ja, ich glaube schon, weil ich gestern Fotos gelöscht habe. = Yes, I think so, because I deleted photos yesterday.
-< Tatsächlich, die Benachrichtigungen für diese App sind stummgeschaltet. = Indeed, notifications for this app are muted.
+< Tatsächlich, die Benachrichtigungen für diese App sind stummgeschaltet. = There we are: notifications for this app are muted.
 > Oh, das erklärt alles! Wo kann ich das wieder aktivieren? / Oh, das erklärt einiges! Wo kann ich das wieder einschalten? = Oh, that explains everything! Where can I turn that back on?
 < Tippen Sie hier auf den Schalter, dann bekommen Sie wieder Mitteilungen. = Tap the switch here, then you'll get alerts again.
 > Und wie schalte ich die einzelnen Gruppen nachts auf lautlos? = And how do I put individual groups on silent at night?
-< Dafür gibt es den Modus Nicht stören im Menü. = For that there's the Do Not Disturb mode in the menu.
+< Dafür gibt es den Modus Nicht stören im Menü. = There's a Do Not Disturb mode for that in the menu.
 > Perfekt! Können Sie mir noch zeigen, wie man ein Update macht? = Perfect! Can you also show me how to do an update?
 
 # startup2 | B2 | Der Pitch | Jonas | m | Practising an app pitch and avoiding silly business English
@@ -602,7 +602,7 @@ const DIALOG_TEXT = `
 < Stimmt, aber manche englischen Begriffe wie Feedback oder Launch sind doch üblich. = True, but some English terms like feedback or launch are common, aren't they?
 > Ja, die wirken natürlich, solange man nicht jeden Satz damit vollstopft. / Ja, die sind völlig normal, solange man es damit nicht übertreibt. = Yes, they sound natural as long as you don't cram every sentence with them.
 < Einverstanden. Was ist mit unserem Motto, wir challengen das Mindset? = Agreed. What about our motto, we challenge the mindset?
-> Das würde ich komplett streichen. Lass uns lieber zeigen, welches Problem wir lösen. = I'd cut that completely. Let's rather show which problem we solve.
+> Das würde ich komplett streichen. Lass uns lieber zeigen, welches Problem wir lösen. = I'd cut that completely. Let's show which problem we solve instead.
 < Und wie schließen wir ab, damit wir verbindlich wirken? = And how do we wrap up so that we come across as committed?
 > Wir fragen schlicht nach einem zweiten Termin statt nach einem Follow-up-Call. = We simply ask for a second meeting instead of a follow-up call.
 
@@ -628,30 +628,30 @@ const DIALOG_TEXT = `
 < Können Sie den Mann etwas genauer beschreiben? = Can you describe the man in a bit more detail?
 > Er trug eine dunkle Jacke, eine Brille und war ziemlich groß. / Er hatte eine dunkle Jacke an, trug eine Brille und war ziemlich groß. = He was wearing a dark jacket and glasses and was fairly tall.
 < Wissen Sie noch, in welche Richtung er gelaufen ist? = Do you remember which direction he ran in?
-> Ja, nach links zur Haltestelle. Die Kellnerin hat es gesehen. = Yes, left to the stop. The waitress saw it.
+> Ja, nach links zur Haltestelle. Die Kellnerin hat es gesehen. = Yes, to the left, towards the stop. The waitress saw it.
 
 # cases1 | A2 | Bei der Post | Postbote | m | Sending a parcel and a letter at the post office
 < Guten Tag! Was möchten Sie heute verschicken? = Good afternoon! What would you like to send today?
 > Guten Tag! Ich schicke meinem Bruder ein Paket nach Wien. = Good afternoon! I'm sending my brother a parcel to Vienna.
 < Gern. Steht der Absender schon oben links? = Certainly. Is the sender already written at the top left?
-> Ja, ich habe meinen Namen und meine Adresse geschrieben. = Yes, I've written my name and address.
+> Ja, da stehen mein Name und meine Adresse. = Yes, my name and address are there.
 < Prima, und der Empfänger steht deutlich in der Mitte? = Great, and the recipient is clearly in the middle?
 > Ja, er wohnt in der Bergstraße. Ich habe auch einen Brief. = Yes, he lives in Bergstraße. I also have a letter.
-< Dafür brauchen Sie noch eine Briefmarke. Hier ist sie. = You still need a stamp for that. Here it is.
+< Dafür brauchen Sie noch eine Briefmarke. Hier ist sie. = You need a stamp for that. Here it is.
 > Danke! Werfe ich den Brief dann in den Briefkasten? / Danke! Kann ich den Brief gleich in den Briefkasten werfen? = Thanks! Do I then put the letter in the letterbox?
 < Ja, der Briefkasten hängt direkt draußen neben der Tür. = Yes, the letterbox is right outside next to the door.
-> Super, vielen Dank! Wann kommt das Paket bei meinem Bruder an? = Great, thank you very much! When will the parcel arrive at my brother's?
+> Super, vielen Dank! Wann kommt das Paket bei meinem Bruder an? = Great, thank you very much! When will the parcel get to my brother?
 
 # train1 | B1 | Anschluss verpasst | Schaffner | m | Asking the conductor about a missed connection, refund and night trains
 < Guten Tag, die Fahrkarten bitte! Ist alles in Ordnung? = Good afternoon, tickets please! Is everything all right?
 > Leider nicht, weil wir Verspätung haben. Erreiche ich meinen Anschluss noch? = Unfortunately not, because we're delayed. Will I still make my connection?
 < Nach München? Nein, den Zug schaffen wir leider nicht mehr. = To Munich? No, unfortunately we won't make that train any more.
 > Mist! Bekomme ich eine Entschädigung, wenn ich später ankomme? = Blast! Do I get a refund if I arrive later?
-< Ab sechzig Minuten bekommen Sie einen Teil vom Geld zurück. = From sixty minutes you get part of the money back.
+< Ab sechzig Minuten bekommen Sie einen Teil vom Geld zurück. = If it's sixty minutes or more, you get part of your money back.
 > Gut zu wissen. Kann ich einfach den nächsten Zug nehmen? / Gut zu wissen. Darf ich einfach den nächsten Zug nehmen? = Good to know. Can I just take the next train?
-< Ja, Ihre Zugbindung ist aufgehoben. Fahren Sie oft diese Strecke? = Yes, your train-specific booking is lifted. Do you travel this route often?
+< Ja, Ihre Zugbindung ist aufgehoben. Fahren Sie oft diese Strecke? = Yes, you're no longer tied to one particular train. Do you travel this route often?
 > Meistens ja, aber das nächste Mal buche ich den Nachtzug. = Usually yes, but next time I'll book the night train.
-< Der Nachtzug ist bequem, allerdings sind die Liegewagen schnell voll. = The night train is comfortable, though the couchette cars fill up quickly.
+< Der Nachtzug ist bequem, allerdings sind die Liegewagen schnell voll. = The night train is comfortable, though the couchette carriages fill up quickly.
 > Dann reserviere ich früh genug, damit es stressfreier wird. = Then I'll reserve early enough so that it's less stressful.
 
 # farm1 | A2 | Auf dem Bauernhof | Bäuerin | f | Visiting a farm in the countryside
@@ -671,7 +671,7 @@ const DIALOG_TEXT = `
 > Oh, tut mir leid! Wohin gehört der denn? = Oh, I'm sorry! Where does it belong then?
 < Plastikverpackungen gehören in die gelbe Tonne, Papier in die blaue. = Plastic packaging belongs in the yellow bin, paper in the blue one.
 > Und Essensreste kommen in die Biotonne, oder? / Und Essensreste gehören in die Biotonne, oder? = And food scraps go in the organic waste bin, right?
-< Genau, und nur schmutzige Sachen kommen in den Restmüll. = Exactly, and only dirty things go in the general waste.
+< Genau, und nur der Rest kommt in den Restmüll. = Exactly, and only what's left over goes in the general waste.
 > Gut zu wissen, dass es hier vier verschiedene Tonnen gibt. = Good to know that there are four different bins here.
 < Außerdem sollten wir zu Hause mehr Strom sparen. = Besides, we should save more electricity at home.
 > Ich schalte immer das Licht aus, weil Strom teuer ist. = I always switch off the light because electricity is expensive.
@@ -684,7 +684,7 @@ const DIALOG_TEXT = `
 < Toll! Wie viele Bahnen schaffst du schon? = Great! How many lengths can you do already?
 > Heute habe ich zwanzig Bahnen geschafft. Ich bin ziemlich müde. = Today I managed twenty lengths. I'm pretty tired.
 < Hast du am Samstag den Wettkampf gesehen? = Did you see the competition on Saturday?
-> Ja, unser Team hat leider knapp verloren. = Yes, unfortunately our team lost narrowly.
+> Ja, unser Team hat leider knapp verloren. = Yes, unfortunately our team only just lost.
 < Schade! Wer hat diesmal gewonnen? = What a pity! Who won this time?
 > Die Mannschaft aus Köln war einfach schneller. = The team from Cologne was simply faster.
 < Nächstes Mal gewinnt ihr bestimmt! = Next time you'll definitely win!
@@ -695,7 +695,7 @@ const DIALOG_TEXT = `
 > Ja, ich bin seit Jahren ein großer Fan vom Verein. = Yes, I've been a big fan of the club for years.
 < Ich fand es schade, dass sich der Stürmer verletzt hat. = I thought it was a shame that the striker got injured.
 > Stimmt, das war Pech. Ohne ihn hat die Mannschaft schlechter gespielt. = True, that was bad luck. Without him the team played worse.
-< Weißt du schon, wie schlimm seine Verletzung ist? = Do you already know how bad his injury is?
+< Weißt du schon, wie schlimm seine Verletzung ist? = Do you know yet how bad his injury is?
 > Der Trainer hat gesagt, dass er eine Knieverletzung hat. = The coach said that he has a knee injury.
 < Dann fällt er wahrscheinlich mehrere Wochen aus. = Then he'll probably be out for several weeks.
 > Ja, ich hoffe, dass er bald wieder fit wird. = Yes, I hope he'll be fit again soon.
@@ -722,7 +722,7 @@ const DIALOG_TEXT = `
 < Hast du den Text für die dritte Strophe schon geschrieben? = Have you written the lyrics for the third verse yet?
 > Fast! Mir fehlt nur noch ein guter Reim am Ende. = Almost! I just need one good rhyme at the end.
 < Wenn du möchtest, können wir nach der Probe zusammen überlegen. = If you like, we can think it over together after the rehearsal.
-> Das wäre super, weil zwei Köpfe oft bessere Ideen haben. = That would be great, because two heads often have better ideas.
+> Das wäre super, weil zwei Köpfe oft bessere Ideen haben. = That would be great, because two heads are often better than one.
 < Gut, dann nehmen wir es jetzt einfach mal auf. = Right, then let's just record it now.
 > Einverstanden. Ich zähle bis vier, und dann legen wir los! = Agreed. I'll count to four, and then we'll get started!
 
@@ -734,20 +734,20 @@ const DIALOG_TEXT = `
 < Und im Hintergrund liegen hohe Berge unter den Wolken. = And in the background there are high mountains beneath the clouds.
 > Ich finde, dass die Landschaft sehr ruhig und friedlich wirkt. = I think the landscape looks very calm and peaceful.
 < Hast du gesehen, aus welchem Jahr das Bild stammt? = Did you see what year the picture is from?
-> Auf dem Schild steht, dass er es neunzehnhundertzehn gemalt hat. = On the sign it says he painted it in nineteen ten.
+> Auf dem Schild steht, dass er es neunzehnhundertzehn gemalt hat. = The sign says he painted it in nineteen ten.
 < Sollen wir gleich noch in die nächste Ausstellung gehen? = Shall we go into the next exhibition right after this?
-> Gern! Aber lass uns erst noch einen Moment hier bleiben. = Gladly! But let's stay here for another moment first.
+> Gern! Aber lass uns erst noch einen Moment hier bleiben. = Gladly! But let's stay here a moment longer first.
 
 # books1 | A2 | In der Bibliothek | Bibliothekar | m | Joining the library and getting a book recommendation
 < Guten Tag! Kann ich Ihnen helfen? = Hello! Can I help you?
 > Guten Tag! Ich möchte gern einen Bibliotheksausweis machen. / Guten Tag! Ich hätte gern einen Bibliotheksausweis. = Hello! I'd like to get a library card.
-< Sehr gern. Haben Sie Ihren Personalausweis dabei? = Very gladly. Do you have your ID card with you?
+< Sehr gern. Haben Sie Ihren Personalausweis dabei? = With pleasure. Do you have your ID card with you?
 > Ja, hier ist er. Kostet der Ausweis etwas? = Yes, here it is. Does the card cost anything?
 < Er kostet zehn Euro im Jahr. Sie dürfen Bücher vier Wochen lang ausleihen. = It costs ten euros a year. You may borrow books for four weeks.
-> Danke! Können Sie mir ein gutes Buch empfehlen? = Thanks! Can you recommend a good book to me?
-< Lesen Sie gern Krimis oder lieber Romane? = Do you like reading crime novels or rather novels?
+> Danke! Können Sie mir ein gutes Buch empfehlen? = Thanks! Can you recommend a good book?
+< Lesen Sie gern Krimis oder lieber Romane? = Do you like reading crime novels, or do you prefer other novels?
 > Ich lese gern einfache Krimis auf Deutsch. = I like reading simple crime novels in German.
-< Dann empfehle ich Ihnen diesen kurzen Krimi aus München. = Then I recommend this short crime novel from Munich to you.
+< Dann empfehle ich Ihnen diesen kurzen Krimi aus München. = Then I'd recommend this short crime novel from Munich.
 > Klingt super! Darf ich das Buch gleich mitnehmen? = Sounds great! May I take the book with me straight away?
 
 # books2 | B1 | Über einen Roman | Florian | m | Retelling a novel plot and borrowing comics or newspapers
@@ -757,7 +757,7 @@ const DIALOG_TEXT = `
 > Ja, plötzlich findet sie einen alten Brief von ihrem verschwundenen Bruder. = Yes, suddenly she finds an old letter from her missing brother.
 < Oh, interessant! Und wie geht die Geschichte aus? = Oh, interesting! And how does the story end?
 > Das verrate ich nicht, weil du es selbst lesen solltest. = I won't give that away, because you should read it yourself.
-< Fair genug! Leihst du es mir, oder ist es aus der Bücherei? = Fair enough! Will you lend it to me, or is it from the library?
+< Na gut! Leihst du es mir, oder ist es aus der Bücherei? = Fair enough! Will you lend it to me, or is it from the library?
 > Es ist aus der Bücherei, aber du kannst es dir vormerken lassen. = It's from the library, but you can reserve it.
 < Gute Idee. Gibt es dort eigentlich auch Comics und Zeitungen? = Good idea. Are there actually comics and newspapers there too?
 > Ja, Zeitungen liegen zum Lesen da, und Comics darf man ausleihen. = Yes, newspapers are there to read, and you can borrow comics.
@@ -765,7 +765,7 @@ const DIALOG_TEXT = `
 # news1 | B1 | Eine Nachricht im Radio | Hannah | f | Talking about a news report, sources and media
 < Hast du heute Morgen den Bericht über den neuen Bahnhof gehört? = Did you hear the report about the new station this morning?
 > Nein, ich habe noch keine Nachrichten gehört. Was ist passiert? = No, I haven't heard any news yet. What happened?
-< Im Radio sagten sie, dass die Arbeiten wieder verschoben werden. = On the radio they said the works are being delayed again.
+< Im Radio sagten sie, dass die Arbeiten wieder verschoben werden. = On the radio they said the work has been put back again.
 > Typisch! Aber stimmt das wirklich, oder ist es nur ein Gerücht? = Typical! But is that really true, or is it just a rumour?
 < Das weiß ich nicht. Ich hab es nur kurz mitbekommen. = I don't know. I only caught it briefly.
 > Ich überprüfe solche Meldungen lieber in einer zweiten Quelle. = I prefer to check reports like that in a second source.
@@ -790,12 +790,12 @@ const DIALOG_TEXT = `
 < Du glaubst nicht, was mir heute passiert ist! = You won't believe what happened to me today!
 > Jetzt machst du mich neugierig. Erzähl schon! = Now you're making me curious. Tell me!
 < Ich habe das Stipendium für ein Jahr in Wien bekommen! = I got the scholarship for a year in Vienna!
-> Wie bitte? Das ist ja unglaublich! Herzlichen Glückwunsch! = Excuse me? That's unbelievable! Congratulations!
-< Danke! Aber ich habe total gemischte Gefühle. = Thanks! But I have completely mixed feelings.
+> Wie bitte? Das ist ja unglaublich! Herzlichen Glückwunsch! = Sorry, what? That's unbelievable! Congratulations!
+< Danke! Aber ich habe total gemischte Gefühle. = Thanks! But I have really mixed feelings.
 > Das verstehe ich. Du freust dich, aber du bist auch nervös, oder? = I understand that. You're happy, but you're also nervous, right?
 < Genau, ich bin eigentlich eher schüchtern und bleibe gern zu Hause. = Exactly, I'm actually rather shy and like staying at home.
 > Trotzdem bist du mutig und neugierig, wenn es darauf ankommt. = Still, you're brave and curious when it counts.
-< Hoffentlich hast du recht. Ich will diese Chance jedenfalls nutzen. = I hope you're right. In any case I want to take this chance.
+< Hoffentlich hast du recht. Ich will diese Chance jedenfalls nutzen. = I hope you're right. In any case I want to make the most of this chance.
 > Ich bin stolz auf dich, weil du dich das traust! = I'm proud of you for daring to do it!
 
 # tales1 | B1 | Es war einmal | Oma | f | Grandma starts a fairy tale in the simple past
@@ -828,59 +828,59 @@ const DIALOG_TEXT = `
 < Ja, zum Glück, denn in Bayern und Österreich sagt man Semmel. = Yes, luckily, because in Bavaria and Austria people say Semmel.
 > In der Schweiz heißt es sogar Weggli, wurde mir erzählt. = In Switzerland it's even called Weggli, I was told.
 < Das stimmt, obwohl ich anfangs ziemlich verwirrt war. = That's true, although I was pretty confused at first.
-> Auch beim Tag gibt es Unterschiede zwischen Sonnabend und Samstag. = There are also differences with the day between Sonnabend and Samstag.
+> Auch beim Wochentag gibt es Unterschiede: Sonnabend oder Samstag. = There are differences with the day of the week too: Sonnabend or Samstag.
 < Richtig, im Norden sagt man oft Sonnabend, im Süden, in Österreich und der Schweiz Samstag. = Right, in the north people often say Sonnabend, in the south, Austria and Switzerland Samstag.
 > Selbst bei der Begrüßung hört man überall etwas anderes. = Even for greetings you hear something different everywhere.
 < Im Norden sagt man Moin, in Bayern und Österreich Servus oder Grüß Gott. = In the north people say Moin, in Bavaria and Austria Servus or Grüß Gott.
 > Und in der Schweiz begrüßt man sich höflich mit Grüezi. = And in Switzerland people greet each other politely with Grüezi.
 
 # castle1 | B2 | Die Führung auf der Burg | Burgführerin | f | On a guided tour of the castle
-< Willkommen auf der Burg! Diese Anlage wurde gebaut, um die Handelsstraße zu sichern. = Welcome to the castle! This complex was built to secure the trade route.
+< Willkommen auf der Burg! Diese Anlage wurde gebaut, um die Handelsstraße zu sichern. = Welcome to the castle! It was built to protect the trade route.
 > Wann genau wurde der Bergfried gebaut, und wie lange dauerte das? = When exactly was the keep built, and how long did it take?
 < Im dreizehnten Jahrhundert, und die Bauarbeiten zogen sich fast vierzig Jahre hin. = In the thirteenth century, and the construction dragged on for almost forty years.
 > Und wurde die Burg im Laufe der Geschichte einmal zerstört? / Und wurde sie im Laufe der Geschichte einmal zerstört? = And was the castle ever destroyed in the course of history?
 < Ja, die Burg wurde zerstört, als sie im Dreißigjährigen Krieg belagert wurde. = Yes, the castle was destroyed when it was besieged in the Thirty Years' War.
-> Wurde sie danach direkt restauriert oder blieb sie lange eine Ruine? = Was it restored right afterwards or did it stay a ruin for long?
+> Wurde sie danach direkt restauriert oder blieb sie lange eine Ruine? = Was it restored right afterwards or did it stay a ruin for a long time?
 < Sie blieb erst eine Ruine und wurde schließlich im neunzehnten Jahrhundert wiederaufgebaut. = It remained a ruin at first and was finally rebuilt in the nineteenth century.
-> Stimmt die Sage, dass die Burg damals nie erobert wurde? / Stimmt die Legende, dass die Burg damals nie erobert wurde? = Is the legend true that the castle was never conquered back then?
-< Das wird oft erzählt, obwohl es dafür keine sicheren Belege gibt. = That is often told, although there is no reliable evidence for it.
-> Gerade diese Verbindung von Geschichte und Sage finde ich faszinierend. = I find precisely this combination of history and legend fascinating.
+> Stimmt die Sage, dass es hier einen geheimen Gang gab? / Stimmt die Legende, dass es hier einen geheimen Gang gab? = Is the legend true that there was a secret passage here?
+< Das wird oft erzählt, obwohl es dafür keine sicheren Belege gibt. = People often say so, although there's no reliable evidence for it.
+> Gerade diese Verbindung von Geschichte und Sage finde ich faszinierend. = It's precisely this combination of history and legend that I find fascinating.
 
 # poet1 | B2 | In der Dichterhütte | Dichter | m | In a poet's hut, talking about verse
 < Sehen Sie sich dieses kurze Gedicht von Goethe an: Es wirkt schlicht und doch musikalisch. = Take a look at this short poem by Goethe: it seems simple and yet musical.
 > Mir fällt sofort auf, dass die Zeilen sehr unterschiedlich lang sind. = I immediately notice that the lines are very different in length.
 < Genau, der freie Rhythmus klingt fast wie ruhiges Atmen am Abend. = Exactly, the free rhythm sounds almost like calm breathing in the evening.
-> Am Anfang wechselt der Reim, das nennt man Kreuzreim, oder? = At the beginning the rhyme alternates, that's called cross rhyme, isn't it?
-< Richtig, hier reimen sich zum Beispiel Gipfeln und Wipfeln sowie Ruh und du. = Right, here for example Gipfeln and Wipfeln as well as Ruh and du rhyme.
+> Am Anfang wechselt der Reim, das nennt man Kreuzreim, oder? = At the beginning the rhymes alternate; that's called an alternate rhyme, isn't it?
+< Richtig, hier reimen sich zum Beispiel Gipfeln und Wipfeln sowie Ruh und du. = Right, here for example Gipfeln rhymes with Wipfeln, and Ruh with du.
 > Warum stehen dort eigentlich spürest und Ruh statt spürst und Ruhe? = Why does it actually say spürest and Ruh instead of spürst and Ruhe?
 < Früher ließ man ein E weg oder fügte eins ein, damit der Rhythmus stimmt. = In the past people dropped an E or added one so that the rhythm would fit.
-> Wie geht man beim Lesen mit so alten Formen am besten um? = What is the best way to handle such old forms when reading?
-< Lesen Sie es laut vor, dann erschließt sich der Klang oft ganz von selbst. = Read it aloud, then the sound often reveals itself quite on its own.
+> Wie geht man beim Lesen mit so alten Formen am besten um? = What's the best way to deal with such old forms when you're reading?
+< Lesen Sie es laut vor, dann erschließt sich der Klang oft ganz von selbst. = Read it aloud, and the sound often comes across all by itself.
 > Das probiere ich bei Eichendorff und Heine auch einmal aus. = I'll try that out with Eichendorff and Heine too.
 
 # philosophy1 | C1 | Auf dem Philosophenweg | Spaziergängerin | f | Walking on Philosophenweg discussing ethics
-< Bei dieser Aussicht fragt man sich leicht, ob Freiheit einfach bedeutet, tun zu dürfen, was man will. = With this view it is easy to wonder whether freedom simply means being allowed to do what one wants.
+< Bei dieser Aussicht fragt man sich leicht, ob Freiheit einfach bedeutet, tun zu dürfen, was man will. = With this view it's easy to wonder whether freedom simply means being allowed to do whatever you want.
 > Reicht das nicht aus, solange niemand dadurch Schaden erleidet? = Isn't that enough as long as nobody suffers harm as a result?
 < Kant würde entgegnen, dass wahre Freiheit erst dort beginnt, wo wir uns aus Einsicht eine Pflicht auferlegen. = Kant would object that true freedom only begins where we impose a duty on ourselves out of insight.
 > Aber verliert eine Handlung ihren moralischen Wert, sobald sie uns Freude macht? = But does an action lose its moral value as soon as it brings us joy?
 < Genau diesen Streitpunkt greift ein berühmtes Gedankenexperiment auf: Stellen Sie sich eine führerlose Straßenbahn vor. = That exact point of contention is taken up by a famous thought experiment: imagine a driverless tram.
-> Sie meinen das Dilemma, ob man eine Weiche umlegen darf? = You mean the dilemma of whether one may throw a switch?
-< Ja, denn dort prallen bloße Folgenabwägung und unbedingte Pflicht unmittelbar aufeinander. = Yes, because there mere weighing of consequences and unconditional duty collide directly.
+> Sie meinen das Dilemma, ob man eine Weiche umlegen darf? = You mean the dilemma of whether it's right to switch the points?
+< Ja, denn dort prallen bloße Folgenabwägung und unbedingte Pflicht unmittelbar aufeinander. = Yes, because that's where simply weighing up the consequences clashes head-on with unconditional duty.
 > Zeigt so ein Experiment nicht eher unsere Intuitionen als eine allgemeingültige Wahrheit? = Doesn't such an experiment reveal our intuitions rather than a universally valid truth?
-< Durchaus, es schärft weniger die Antwort als die Präzision unserer eigenen Begriffe. = Certainly, it sharpens the answer less than the precision of our own concepts.
-> Dann dient der Zweifel hier wohl als zuverlässigster Maßstab. = Then doubt probably serves here as the most reliable yardstick.
+< Durchaus, es schärft weniger die Antwort als die Präzision unserer eigenen Begriffe. = Certainly; it sharpens our own concepts more than it sharpens the answer.
+> Dann dient der Zweifel hier wohl als zuverlässigster Maßstab. = Then doubt is probably the most reliable yardstick here.
 
 # dock1 | B2 | Rundgang über die Werft | Ingenieur | m | Touring the shipyard
 < Hier sehen Sie die Montagehalle, in der derzeit unser neues Forschungsschiff entsteht. = Here you can see the assembly hall where our new research ship is currently being built.
 > Wie läuft der Bau eines solchen Rumpfes Schritt für Schritt ab? = How does the construction of such a hull proceed step by step?
-< Zuerst wird der Stahl zugeschnitten, dann wird geschweißt und anschließend wird geprüft, ob jede Naht dicht ist. = First the steel is cut, then it is welded, and afterwards it is checked whether every seam is tight.
+< Zuerst wird der Stahl zugeschnitten, dann wird geschweißt und anschließend wird geprüft, ob jede Naht dicht ist. = First the steel is cut, then it's welded, and afterwards it's checked whether every seam is tight.
 > Und was passiert, falls bei der Kontrolle ein Fehler entdeckt wird? = And what happens if a defect is discovered during the inspection?
 < Dann wird die betroffene Stelle markiert, wieder geöffnet und erneut sauber verschweißt. = Then the affected spot is marked, opened again, and cleanly welded once more.
-> Wie wird anschließend verhindert, dass der Stahl im Salzwasser rostet? = How is it prevented afterwards that the steel rusts in salt water?
+> Wie wird anschließend verhindert, dass der Stahl im Salzwasser rostet? = How is the steel then kept from rusting in salt water?
 < Bevor das Schiff gestrichen wird, wird die Oberfläche gestrahlt und sorgfältig beschichtet. = Before the ship is painted, the surface is blasted and carefully coated.
 > Wann wird das Schiff schließlich ins Wasser gelassen? / Wann wird es schließlich ins Wasser gelassen? = When is the ship finally launched into the water?
 < Erst wenn alle Motoren eingebaut und sämtliche Sicherheitsventile getestet worden sind. = Only once all engines have been installed and all safety valves have been tested.
-> Beeindruckend, wie genau jeder einzelne Arbeitsschritt hier abgestimmt wird. = Impressive how precisely every single step of the work is coordinated here.
+> Beeindruckend, wie genau jeder einzelne Arbeitsschritt hier abgestimmt wird. = It's impressive how precisely every single step of the work is coordinated here.
 
 # data1 | B2 | Probleme im Rechenzentrum | Programmiererin | f | A colleague explains a technical issue simply
 < Keine Sorge, die Daten sind nicht weg. Es gab nur einen Bug im letzten Update. = Don't worry, the data isn't gone. There was just a bug in the latest update.
@@ -889,33 +889,33 @@ const DIALOG_TEXT = `
 > Und wieso ist unsere Seite dann im ganzen Netzwerk nicht erreichbar? = And why is our site then unreachable across the entire network?
 < Der Fehler hat den Server überlastet, sodass die Verbindung ständig unterbrochen wurde. = The error overloaded the server, so the connection kept dropping.
 > Können wir einfach das Backup von gestern wieder einspielen? / Können wir einfach das Backup von gestern wiederherstellen? = Can we simply restore yesterday's backup?
-< Ja, das machen wir gleich. Allerdings gehen dadurch die Änderungen von heute Morgen verloren. = Yes, we'll do that right away. However, this morning's changes will be lost as a result.
-> Gibt es keinen Weg, den Fehler vorher sicher zu testen? = Is there no way to test the error safely beforehand?
-< Doch, auf einem Testsystem. Diesmal wurde die Änderung leider zu schnell freigegeben. = Yes, on a test system. This time the change was unfortunately released too quickly.
+< Ja, das machen wir gleich. Allerdings gehen dadurch die Änderungen von heute Morgen verloren. = Yes, we'll do that right away. But it means this morning's changes will be lost.
+> Gibt es keinen Weg, so eine Änderung vorher sicher zu testen? = Is there no way to test a change like that safely beforehand?
+< Doch, auf einem Testsystem. Diesmal wurde sie leider zu schnell freigegeben. = Yes, on a test system. Unfortunately it was released too quickly this time.
 > Danke für die einfache Erklärung, jetzt verstehe ich das Problem viel besser. = Thanks for the simple explanation, now I understand the problem much better.
 
 # energy1 | B2 | Besuch im Windpark | Techniker | m | Talking with a wind farm technician
-< Heute weht ein kräftiger Wind, deshalb laufen alle Anlagen fast unter Volllast. = Today a strong wind is blowing, so all turbines are running at nearly full load.
-> Und was passiert an Tagen, an denen es völlig windstill ist? / Und was passiert an völlig windstillen Tagen? = And what happens on days when there is no wind at all?
+< Heute weht ein kräftiger Wind, deshalb laufen alle Anlagen fast unter Volllast. = There's a strong wind blowing today, so all the turbines are running at nearly full load.
+> Und was passiert an Tagen, an denen es völlig windstill ist? / Und was passiert an völlig windstillen Tagen? = And what happens on days when there's no wind at all?
 < Dann müssen andere Kraftwerke oder gut gefüllte Speicher die Lücke im Stromnetz ausgleichen. = Then other power stations or well-filled storage systems have to bridge the gap in the power grid.
 > Sind die heutigen Speicher denn schon groß genug für ganze Städte? = Are today's storage systems already large enough for entire cities?
 < Noch nicht überall, denn große Batteriespeicher und Pumpspeicherkraftwerke kosten viel Geld und Platz. = Not everywhere yet, because large battery storage units and pumped-storage power plants cost a lot of money and space.
 > Wie gelangt der Strom eigentlich von der Küste in den Süden? = How does the electricity actually get from the coast to the south?
 < Über Hochspannungsleitungen, aber das Stromnetz ist dafür längst noch nicht ausreichend ausgebaut. = Via high-voltage lines, but the power grid is far from sufficiently expanded for that yet.
-> Müssen Windräder manchmal abgeschaltet werden, obwohl der Wind stark weht? = Do wind turbines sometimes have to be switched off even though the wind blows strongly?
-< Leider ja, wenn das Netz die erzeugte Energie gerade nicht abtransportieren kann. = Unfortunately yes, when the grid cannot currently transport away the energy being generated.
+> Müssen Windräder manchmal abgeschaltet werden, obwohl der Wind stark weht? = Do wind turbines sometimes have to be switched off even though there's a strong wind?
+< Leider ja, wenn das Netz die erzeugte Energie gerade nicht abtransportieren kann. = Unfortunately yes, when the grid can't carry away the energy being generated at that moment.
 > Dann sind Netzausbau und Speicher wohl genauso wichtig wie die Windräder selbst. = Then grid expansion and storage are probably just as important as the wind turbines themselves.
 
 # lab1 | B2 | Ein Versuch im Labor | Chemikerin | f | Walking through a safe lab experiment
 < Bevor wir beginnen, setzen Sie bitte die Schutzbrille auf und schließen Sie den Kittel. = Before we begin, please put on your safety goggles and fasten your lab coat.
 > Brauche ich auch Handschuhe, obwohl der Versuch völlig ungefährlich ist? = Do I need gloves too, even though the experiment is completely harmless?
-< Ja, das gehört im Labor grundsätzlich zur Sicherheit. Jetzt gießen wir Rotkohlsaft in zwei Bechergläser. = Yes, in the lab that is a basic part of safety. Now we pour red cabbage juice into two beakers.
+< Ja, das gehört im Labor grundsätzlich zur Sicherheit. Jetzt gießen wir Rotkohlsaft in zwei Bechergläser. = Yes, that's always part of lab safety. Now we pour red cabbage juice into two beakers.
 > Die Flüssigkeit ist dunkelviolett. Was gebe ich als Nächstes hinein? = The liquid is dark purple. What do I put in next?
 < Geben Sie links etwas Zitronensaft dazu und beobachten Sie die Farbänderung. = Add a little lemon juice on the left and observe the colour change.
 > Das Becherglas färbt sich sofort rot! Liegt das an der Säure? / Das Glas färbt sich sofort rot! Liegt das an der Säure? = The beaker turns red straight away! Is that because of the acid?
 < Genau, der Farbstoff reagiert auf Säuren. Geben Sie nun rechts etwas Natronlösung hinzu. = Exactly, the dye reacts to acids. Now add a little baking soda solution on the right.
 > Hier wird es blaugrün, weil die Lösung basisch ist, stimmt das? = Here it turns blue-green because the solution is alkaline, is that right?
-< Völlig richtig. Durch diesen einfachen Indikator können wir den pH-Wert sofort erkennen. = Completely right. With this simple indicator we can recognise the pH value immediately.
+< Völlig richtig. Durch diesen einfachen Indikator können wir den pH-Wert sofort erkennen. = Completely right. With this simple indicator we can see the pH value immediately.
 > Zum Schluss spülen wir die Bechergläser aus und notieren die Ergebnisse. = At the end we rinse out the beakers and note down the results.
 
 # physics1 | B2 | Eine Formel am Institut | Forscher | m | Reading a formula aloud at the institute
@@ -927,31 +927,31 @@ const DIALOG_TEXT = `
 > Wenn die Masse gleich bleibt, braucht größere Beschleunigung also mehr Kraft? = If the mass stays the same, greater acceleration therefore needs more force?
 < Genau, denn Kraft und Beschleunigung sind direkt proportional zueinander. = Exactly, because force and acceleration are directly proportional to each other.
 > Und wie spricht man die Einheit der Beschleunigung richtig aus? = And how do you pronounce the unit of acceleration correctly?
-< Man sagt Meter pro Sekunde zum Quadrat oder auch Meter pro Quadratsekunde. = You say metres per second squared or also metres per square second.
+< Man sagt Meter pro Sekunde zum Quadrat oder auch Meter pro Quadratsekunde. = You say metres per second squared, or metres per square second.
 > Danke, jetzt kann ich die Gleichung auch endlich laut vorrechnen. = Thanks, now I can finally work through the equation out loud too.
 
 # ocean1 | B2 | An der Meeresstation | Meeresbiologin | f | Talking about tides and coastal life
 < Zweimal am Tag prägen Ebbe und Flut diesen gesamten Küstenstreifen. = Twice a day low tide and high tide shape this entire stretch of coast.
 > Wie überleben die Tiere hier eigentlich, wenn das Wasser weg ist? = How do the animals here actually survive when the water is gone?
 < Viele Arten vergraben sich im Schlick oder verschließen ihre Schalen gegen die Trockenheit. = Many species bury themselves in the mudflat silt or seal their shells against the dryness.
-> Das Wattenmeer wirkt leer, ist aber eigentlich ein wichtiger Lebensraum, oder? / Das Wattenmeer sieht leer aus, ist aber eigentlich ein wichtiger Lebensraum, oder? = The Wadden Sea looks empty, yet it is actually an important habitat, right?
+> Das Wattenmeer wirkt leer, ist aber eigentlich ein wichtiger Lebensraum, oder? / Das Wattenmeer sieht leer aus, ist aber eigentlich ein wichtiger Lebensraum, oder? = The Wadden Sea looks empty, yet it's actually an important habitat, right?
 < Absolut, es bietet Millionen von Zugvögeln und jungen Fischen reichlich Nahrung und Schutz. = Absolutely, it offers millions of migratory birds and young fish plenty of food and shelter.
 > Wie hat die Evolution die Arten an die Gezeiten angepasst? = How has evolution adapted the species to the tides?
-< Über lange Zeiträume setzten sich genau die Merkmale durch, die diesen Wechsel besser aushalten. = Over long periods precisely those traits prevailed that withstand this change better.
+< Über lange Zeiträume setzten sich genau die Merkmale durch, die diesen Wechsel besser aushalten. = Over long periods precisely those traits prevailed that cope better with this constant change.
 > Werden die Lebensräume durch den Anstieg des Meeresspiegels stärker bedroht? = Are the habitats increasingly threatened by the rise in sea level?
-< Leider ja, denn zwischen Deich und Meer bleibt den Tieren immer weniger Raum. = Unfortunately yes, because between dyke and sea there is less and less space left for the animals.
-> Umso wichtiger ist es, solche empfindlichen Küstenökosysteme konsequent zu schützen. = It is all the more important to consistently protect such sensitive coastal ecosystems.
+< Leider ja, denn zwischen Deich und Meer bleibt den Tieren immer weniger Raum. = Unfortunately yes, because between dyke and sea there's less and less space left for the animals.
+> Umso wichtiger ist es, solche empfindlichen Küstenökosysteme konsequent zu schützen. = It's all the more important to consistently protect such sensitive coastal ecosystems.
 
 # space1 | C1 | Gespräch am Startplatz | Astronaut | m | An astronaut discusses orbits and life in space
-< Sobald die Rakete die Atmosphäre verlässt, zählt jedes Gramm, um eine stabile Umlaufbahn zu erreichen. = Once the rocket leaves the atmosphere, every gram counts to reach a stable orbit.
+< Schon beim Start zählt jedes Gramm, denn sonst erreicht die Rakete keine stabile Umlaufbahn. = Every gram counts right from the launch, because otherwise the rocket won't reach a stable orbit.
 > Wie lange dauert eine typische Mission, bis die Besatzung zurückkehrt? = How long does a typical mission last before the crew returns?
-< Meist rund sechs Monate. Auf einer höheren Umlaufbahn wären Strahlung und Versorgungsaufwand deutlich größer. = Usually around six months. In a higher orbit, radiation and supply effort would be significantly greater.
+< Meist rund sechs Monate. Auf einer höheren Umlaufbahn wären Strahlung und Versorgungsaufwand deutlich größer. = Usually around six months. In a higher orbit there would be much more radiation, and supplies would take far more effort.
 > Verändert die Schwerelosigkeit auf Dauer nicht vor allem Muskeln und Knochen? = Doesn't weightlessness primarily alter muscles and bones in the long run?
 < Allerdings, weshalb wir täglich über zwei Stunden trainieren, um den Abbau möglichst zu bremsen. = Indeed, which is why we train for over two hours daily to slow the loss as much as possible.
 > Und was fällt Ihnen nach der Rückkehr im Alltag am schwersten? / Und was ist nach der Rückkehr im Alltag am schwersten? = And what do you find hardest in everyday life after returning?
 < Paradoxerweise die Schwerkraft selbst: Schon eine Kaffeetasse wirkt plötzlich unerwartet schwer. = Paradoxically, gravity itself: even a coffee mug suddenly feels unexpectedly heavy.
 > Rechtfertigen die wissenschaftlichen Ergebnisse Ihrer Meinung nach die enormen Kosten? = Do the scientific results justify the enormous costs in your opinion?
-< Langfristig ja, sofern Forschungsmissionen international getragen werden und konkreten Nutzen für die Erde liefern. = In the long term yes, provided research missions are borne internationally and deliver concrete benefits for Earth.
+< Langfristig ja, sofern Forschungsmissionen international getragen werden und konkreten Nutzen für die Erde liefern. = In the long term yes, provided many countries carry the research missions together and they bring concrete benefits for the earth.
 > Die Perspektive von oben scheint also auch unseren Blick zu verändern. = So the perspective from above seems to change our outlook as well.
 
 # parliament1 | B2 | Im Bundestag | Abgeordnete | f | An MP explains the legislative process neutrally
@@ -961,19 +961,19 @@ const DIALOG_TEXT = `
 > Können Gesetze dann einfach von der Regierung allein beschlossen werden? = Can laws then simply be passed by the government alone?
 < Nein, ein Gesetzentwurf wird mehrfach beraten, in Ausschüssen geprüft und schließlich wird darüber abgestimmt. = No, a bill is debated several times, examined in committees, and finally voted on.
 > Welche Rolle spielt der Bundesrat bei einem neuen Gesetz? / Was für eine Rolle spielt der Bundesrat bei einem neuen Gesetz? = What role does the Bundesrat play in a new law?
-< Er vertritt die Bundesländer und muss bei vielen Gesetzen ebenfalls zustimmen oder kann Einspruch einlegen. = It represents the federal states and must also consent to many laws or can raise an objection.
+< Er vertritt die Bundesländer, muss vielen Gesetzen zustimmen und kann bei anderen Einspruch einlegen. = It represents the federal states, has to approve many laws and can object to others.
 > Wann tritt das Gesetz am Ende tatsächlich in Kraft? = When does the law actually come into force in the end?
 < Erst nachdem es vom Bundespräsidenten unterzeichnet und im Bundesgesetzblatt veröffentlicht wurde. = Only after it has been signed by the Federal President and published in the Federal Law Gazette.
-> So soll verhindert werden, dass Entscheidungen vorschnell getroffen werden. = That is meant to prevent decisions from being made hastily.
+> So soll verhindert werden, dass Entscheidungen vorschnell getroffen werden. = That's meant to prevent decisions from being made hastily.
 
 # court1 | B2 | Vor der Verhandlung | Richter | m | A judge explains trial roles in plain German
-< Guten Tag. Haben Sie noch Fragen, bevor die Verhandlung im Saal beginnt? = Good day. Do you still have questions before the hearing begins in the courtroom?
+< Guten Tag. Haben Sie noch Fragen, bevor die Verhandlung im Saal beginnt? = Hello. Do you have any more questions before the hearing begins in the courtroom?
 > Ja, welche genaue Aufgabe hat der Richter während des Prozesses? = Yes, what exact role does the judge have during the trial?
-< Der Richter leitet die Verhandlung neutral, achtet auf faire Regeln und verkündet am Ende das Urteil. = The judge conducts the hearing neutrally, ensures fair rules, and announces the verdict at the end.
-> Und worin liegt der Unterschied zwischen Staatsanwalt und Anwalt? / Und was ist der Unterschied zwischen Staatsanwalt und Anwalt? = And what is the difference between prosecutor and lawyer?
-< Die Staatsanwaltschaft klagt im Namen des Staates an, während der Anwalt die angeklagte Person verteidigt. = The prosecution brings charges on behalf of the state, while the lawyer defends the accused person.
-> Welche Pflicht hat ein Zeuge, wenn er aufgerufen wird? = What duty does a witness have when he or she is called?
-< Jeder Zeuge muss wahrheitsgemäß schildern, was er selbst gesehen oder gehört hat. = Every witness must truthfully describe what he or she personally saw or heard.
+< Der Richter leitet die Verhandlung neutral, achtet auf einen fairen Ablauf und verkündet am Ende das Urteil. = The judge leads the hearing neutrally, makes sure it's fair and announces the verdict at the end.
+> Und worin liegt der Unterschied zwischen Staatsanwalt und Anwalt? / Und was ist der Unterschied zwischen Staatsanwalt und Anwalt? = And what's the difference between a public prosecutor and a lawyer?
+< Die Staatsanwaltschaft klagt im Namen des Staates an, während der Anwalt die angeklagte Person verteidigt. = The prosecution brings charges on behalf of the state, while the lawyer defends the accused.
+> Welche Pflicht hat ein Zeuge, wenn er aufgerufen wird? = What duty does a witness have when they're called?
+< Jeder Zeuge muss wahrheitsgemäß schildern, was er selbst gesehen oder gehört hat. = Every witness must truthfully describe what they saw or heard themselves.
 > Muss man das Urteil sofort akzeptieren, wenn man es ungerecht findet? = Do you have to accept the verdict immediately if you find it unfair?
 < Nicht immer. Oft kann man dagegen Rechtsmittel einlegen, damit ein höheres Gericht den Fall prüft. = Not always. Often you can lodge an appeal against it so that a higher court reviews the case.
 > Danke für die klare Erklärung, so wirkt das Verfahren weniger unübersichtlich. = Thanks for the clear explanation, that makes the process seem less confusing.
@@ -983,48 +983,48 @@ const DIALOG_TEXT = `
 > Wie erklären Sie Inflation, ohne zu viele Fachwörter zu benutzen? = How do you explain inflation without using too many technical terms?
 < Wenn die Preise allgemein steigen, kann man sich für denselben Euro weniger kaufen als früher. = When prices rise across the board, you can buy less with the same euro than before.
 > Hängt das immer mit Angebot und Nachfrage zusammen? / Hat das immer mit Angebot und Nachfrage zu tun? = Is that always connected with supply and demand?
-< Nicht nur, aber oft: Wollen viele etwas kaufen, das knapp ist, steigt der Preis. = Not only, but often: if many people want to buy something that is scarce, the price rises.
+< Nicht nur, aber oft: Wollen viele etwas kaufen, das knapp ist, steigt der Preis. = Not always, but often: if many people want to buy something that is scarce, the price rises.
 > Und wenn die Nachfrage wieder sinkt, fallen die Preise automatisch? = And when demand drops again, do prices fall automatically?
-< Manchmal ja, doch Löhne und Energiekosten bremsen Preissenkungen häufig ab. = Sometimes yes, yet wages and energy costs frequently slow price reductions down.
-> Was kann eine Zentralbank gegen eine zu hohe Inflation tun? = What can a central bank do against overly high inflation?
+< Manchmal ja, doch Löhne und Energiekosten bremsen Preissenkungen häufig ab. = Sometimes, but wages and energy costs often keep prices from coming down.
+> Was kann eine Zentralbank gegen eine zu hohe Inflation tun? = What can a central bank do about inflation that's too high?
 < Sie kann die Zinsen anheben, damit Kredite teurer werden und sich die Nachfrage abkühlt. = It can raise interest rates so that loans become more expensive and demand cools down.
 > Allerdings trifft das vermutlich auch Menschen, die ein Haus finanzieren wollen. = However, that probably also affects people who want to finance a house.
 
 # society1 | B2 | Generationen und Pflege | Referent | m | A calm discussion on generations and care
-< Immer mehr Menschen werden älter, deshalb verändert sich das Zusammenspiel der Generationen spürbar. = More and more people are living longer, so the interplay between the generations is noticeably changing.
-> Sollte die Pflege älterer Angehöriger eher Aufgabe der Familie bleiben? = Should the care of older relatives remain more the family's task?
+< Die Menschen werden immer älter, deshalb verändert sich das Zusammenspiel der Generationen spürbar. = People are living longer and longer, so the interplay between the generations is noticeably changing.
+> Sollte die Pflege älterer Angehöriger eher Aufgabe der Familie bleiben? = Should the care of older relatives stay mainly the family's job?
 < Die einen betonen die Nähe innerhalb der Familie, andere verweisen auf die hohe Belastung im Alltag. = Some stress the closeness within the family, while others point to the heavy burden in everyday life.
-> Gerade wer Vollzeit arbeitet, schafft das kaum allein, finde ich. = Especially someone who works full-time can hardly manage that alone, I think.
-< Deshalb fordern viele bessere Unterstützung durch ambulante Dienste und bezahlbare Pflegeplätze. = That is why many call for better support through outpatient services and affordable care places.
+> Gerade wer Vollzeit arbeitet, schafft das kaum allein, finde ich. = If you work full-time, you can hardly manage that alone, I think.
+< Deshalb fordern viele bessere Unterstützung durch ambulante Dienste und bezahlbare Pflegeplätze. = That's why many call for better support through outpatient services and affordable care places.
 > Aber tragen die jüngeren Generationen dann nicht immer höhere Kosten? = But don't the younger generations then bear ever higher costs?
-< Genau das ist der Konflikt: Zwischen finanzieller Tragfähigkeit und guter Betreuung gibt es keine einfache Lösung. = That is precisely the conflict: between financial sustainability and good care there is no simple solution.
-> Vielleicht braucht es eine faire Mischung aus Familie, Staat und Ehrenamt. = Perhaps what is needed is a fair mix of family, state and volunteering.
+< Genau das ist der Konflikt: Zwischen finanzieller Tragfähigkeit und guter Betreuung gibt es keine einfache Lösung. = That's precisely the conflict: between financial sustainability and good care there's no simple solution.
+> Vielleicht braucht es eine faire Mischung aus Familie, Staat und Ehrenamt. = Perhaps what's needed is a fair mix of family, state and volunteering.
 < Diesen Ansatz befürworten viele Fachleute, auch wenn die Finanzierung weiterhin umstritten bleibt. = Many experts support this approach, even if the funding remains controversial.
-> Auf jeden Fall lohnt es sich, beide Perspektiven ernst zu nehmen. / Auf jeden Fall sollte man beide Perspektiven ernst nehmen. = In any case it is worth taking both perspectives seriously.
+> Auf jeden Fall lohnt es sich, beide Perspektiven ernst zu nehmen. / Auf jeden Fall sollte man beide Perspektiven ernst nehmen. = In any case it's worth taking both perspectives seriously.
 
 # history1 | B2 | Im Haus der Geschichte | Historikerin | f | A solemn museum visit about 1989
-< An diesem Originalstück der Mauer wird spürbar, wie tief die Teilung den Alltag prägte. = On this original section of the Wall you can sense how deeply the division shaped everyday life.
+< An diesem Originalstück der Mauer wird spürbar, wie tief die Teilung den Alltag prägte. = This original section of the Wall gives you a sense of how deeply the division shaped everyday life.
 > Viele Familien waren damals über Jahrzehnte voneinander getrennt, nicht wahr? = Many families were separated from one another for decades back then, weren't they?
-< Ja, und jeder Versuch zu fliehen war mit höchster Lebensgefahr verbunden. = Yes, and every attempt to flee carried the highest danger to life.
+< Ja, und jeder Versuch zu fliehen war mit höchster Lebensgefahr verbunden. = Yes, and anyone who tried to escape was risking their life.
 > Was führte im Herbst neunzehnhundertneunundachtzig schließlich zu den großen Veränderungen? = What finally led to the major changes in autumn 1989?
 < Vor allem die mutigen Menschen, die trotz großer Angst wochenlang friedlich auf die Straße gingen. = Above all the courageous people who, despite great fear, took to the streets peacefully for weeks.
 > Die Erinnerungen dieser Zeitzeugen machen die Geschichte hier besonders greifbar. = The memories of these eyewitnesses make history here especially tangible.
-< Deshalb sammeln wir ihre Berichte sorgfältig, damit dieses Wissen nicht verloren geht. = That is why we collect their accounts carefully, so that this knowledge is not lost.
+< Deshalb sammeln wir ihre Berichte sorgfältig, damit dieses Wissen nicht verloren geht. = That's why we collect their accounts carefully, so that this knowledge doesn't get lost.
 > Als die Mauer am neunten November fiel, war das ein historischer Moment. = When the Wall fell on the ninth of November, that was a historic moment.
 < Ein Moment großer Erleichterung, der zugleich die Verantwortung für Freiheit und Demokratie in Erinnerung ruft. = A moment of great relief that at the same time recalls the responsibility for freedom and democracy.
-> Vielen Dank für die Führung. Man sollte diesen Ort in Ruhe wirken lassen. = Thank you very much for the tour. One should let this place sink in quietly.
+> Vielen Dank für die Führung. Man sollte diesen Ort in Ruhe wirken lassen. = Thank you very much for the tour. This is a place you should take in quietly.
 
 # embassy1 | C1 | Empfang in der Botschaft | Diplomat | m | A diplomat discusses EU cooperation cautiously
-< Wir betrachten die jüngsten Gespräche innerhalb der Europäischen Union als durchaus ermutigenden Schritt. = We regard the recent talks within the European Union as a thoroughly encouraging step.
+< Wir betrachten die jüngsten Gespräche innerhalb der Europäischen Union als durchaus ermutigenden Schritt. = We regard the recent talks within the European Union as quite an encouraging step.
 > Heißt das, die Mitgliedstaaten haben sich in allen Streitpunkten bereits geeinigt? = Does that mean the member states have already agreed on all points of contention?
-< Von einer endgültigen Einigung zu sprechen, wäre verfrüht; in einigen Kernfragen besteht noch Abstimmungsbedarf. = It would be premature to speak of a final agreement; on several core issues coordination is still needed.
-> Wo liegen derzeit die größten Vorbehalte gegenüber dem gemeinsamen Vorschlag? / Wo liegen aktuell die größten Vorbehalte gegenüber dem gemeinsamen Vorschlag? = Where do the greatest reservations toward the joint proposal currently lie?
-< Manche Partner äußern verständliche Bedenken hinsichtlich der Umsetzung, doch wir begegnen einander auf Augenhöhe. = Some partners voice understandable concerns regarding implementation, yet we meet one another on equal footing.
+< Von einer endgültigen Einigung zu sprechen, wäre verfrüht; in einigen Kernfragen besteht noch Abstimmungsbedarf. = It would be premature to speak of a final agreement; some key issues still have to be worked out.
+> Wo liegen derzeit die größten Vorbehalte gegenüber dem gemeinsamen Vorschlag? / Wo liegen aktuell die größten Vorbehalte gegenüber dem gemeinsamen Vorschlag? = Where do the greatest reservations towards the joint proposal currently lie?
+< Manche Partner äußern verständliche Bedenken hinsichtlich der Umsetzung, doch wir begegnen einander auf Augenhöhe. = Some partners voice understandable concerns regarding implementation, yet we meet one another on an equal footing.
 > Halten Sie einen Kompromiss bis zum nächsten Gipfel trotzdem für realistisch? = Do you still consider a compromise before the next summit realistic?
-< Wir schließen einen tragfähigen Kompromiss nicht aus, sofern alle Seiten ein gewisses Maß an Flexibilität zeigen. = We do not rule out a viable compromise, provided all sides show a certain degree of flexibility.
-> Wird Ihr Land dafür auch eigene Positionen spürbar zurückstellen müssen? = Will your country also have to noticeably scale back its own positions for that?
-< In der Diplomatie geht es nicht um Zugeständnisse um jeden Preis, sondern um langfristige Verlässlichkeit. = In diplomacy it is not about concessions at any price, but about long-term reliability.
-> Ich verstehe: Sie deuten Annäherung an, legen sich aber bewusst nicht fest. = I understand: you hint at rapprochement, yet deliberately do not commit yourself.
+< Wir schließen einen tragfähigen Kompromiss nicht aus, sofern alle Seiten ein gewisses Maß an Flexibilität zeigen. = We don't rule out a viable compromise, provided all sides show a certain degree of flexibility.
+> Wird Ihr Land dafür auch eigene Positionen spürbar zurückstellen müssen? = Will your country also have to give ground noticeably on its own positions for that?
+< In der Diplomatie geht es nicht um Zugeständnisse um jeden Preis, sondern um langfristige Verlässlichkeit. = In diplomacy it isn't about concessions at any price, but about long-term reliability.
+> Ich verstehe: Sie deuten Annäherung an, legen sich aber bewusst nicht fest. = I understand: you hint at rapprochement, yet deliberately don't commit yourself.
 `;
 const DIALOGS = DIALOG_TEXT.trim().split(/\n\s*\n/).map(b => {
   const [head, ...rest] = b.trim().split('\n').map(l => l.trim()).filter(Boolean), [id, level, title, who, sex, scene] = head.slice(2).split('|').map(s => s.trim());
