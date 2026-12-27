@@ -8,12 +8,18 @@ const HEAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const chatBubble = (u, l, i, english) => `<div class="bub${l.me ? ' me' : ''}" data-i="${i}"><small>${esc(l.me ? 'You' : u.who)}</small><b lang="de">${tapLine(l.de)}</b><span class="bub-en"${english ? '' : ' hidden'}>${esc(l.en)}</span><button type="button" class="bub-say" aria-label="Hear this line">${HEAR_ICON}</button></div>`;
 
 /* The bubbles of a chat: tap a word for its meaning, the little speaker for the line, and the line that is being read lights up. Returns { mark, en }. */
-function chatLog(host, u, ui, { onWord = () => { } } = {}) {
+function chatLog(host, u, ui, { onWord = () => { }, onVeil = null } = {}) {
   const log = host.querySelector('.dlg-log'), pop = host.querySelector('.word-pop'), bubs = [...log.querySelectorAll('.bub')];
   const mark = i => bubs.forEach((b, k) => { const on = k === i; b.classList.toggle('speaking', on); if (on) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   const off = () => { pop.hidden = true; log.querySelectorAll('.sw.on').forEach(x => x.classList.remove('on')); };
   log.onclick = e => {
-    const b = e.target.closest('.bub'); if (!b || log.classList.contains('veiled')) return;
+    const b = e.target.closest('.bub'); if (!b) return;
+    if (log.classList.contains('veiled')) {
+      if (!onVeil) return;
+      const l = u.lines[b.dataset.i];
+      onVeil(); ui.stop(); mark(-1); off();
+      return ui.speak(l.de, l);
+    }
     const l = u.lines[b.dataset.i], sw = e.target.closest('.sw'); ui.stop(); mark(-1);
     if (!sw) { off(); return ui.speak(l.de, l); }
     const raw = sw.textContent, hit = chatMeaning(u, raw, l.de, [...b.querySelectorAll('.sw')].indexOf(sw)), lit = hit?.word && literalOf(hit.word), g = hit?.g && ART[hit.g] ? hit.g : '';
@@ -30,21 +36,20 @@ function chatLog(host, u, ui, { onWord = () => { } } = {}) {
 function chatPage(host, u, ui) {
   const veil = ui.hears(), tapped = new Set();
   host.innerHTML = `<div class="daily-story chat-page">
-    <div class="row tools"><button type="button" class="btn" data-do="play">Listen</button><button type="button" class="btn alt" data-do="slow">Slowly</button><button type="button" class="btn alt chat-stop" data-do="stop" hidden>Stop</button><button type="button" class="pill" data-do="en" aria-pressed="false"${veil ? ' hidden' : ''}>Show English</button></div>
+    <div class="row tools"><button type="button" class="btn" data-do="play">Listen</button><button type="button" class="btn alt" data-do="slow">Slowly</button><button type="button" class="btn alt chat-show" data-do="show"${veil ? '' : ' hidden'}>Show text</button><button type="button" class="btn alt chat-stop" data-do="stop" hidden>Stop</button><button type="button" class="pill" data-do="en" aria-pressed="false"${veil ? ' hidden' : ''}>Show English</button></div>
     <div class="box">
       <p class="scene">${esc(u.scene)}</p>
       ${u.plus.length ? `<p class="fresh"><small>Small words in it</small>${u.plus.map(p => `<span><b lang="de">${esc(p.de)}</b> ${esc(p.en)}</span>`).join('')}</p>` : ''}
-      <div class="row veil-row"${veil ? '' : ' hidden'}><span>Listen first. The text appears when it is over.</span><button type="button" class="plain" data-do="show">Show it now</button></div>
+      <div class="row veil-row"${veil ? '' : ' hidden'}><span>Listen first — or tap any bubble to read it now.</span></div>
       <div class="dlg-log${veil ? ' veiled' : ''}">${u.lines.map((l, i) => chatBubble(u, l, i, false)).join('')}</div>
-      <p class="told chat-tip"${veil ? ' hidden' : ''}>Tap a word to see what it means.</p>
+      <p class="told chat-tip"${veil ? ' hidden' : ''}>Tap any word to see what it means, or the speaker to hear a line again.</p>
       <button type="button" class="btn chat-on" data-do="on"${veil ? ' hidden' : ''}>On to the questions</button>
     </div>
     <div class="word-pop" hidden></div>
   </div>`;
-  const q = s => host.querySelector(s), log = chatLog(host, u, ui, { onWord: id => tapped.add(id) }); let english = false;
-  const unveil = () => { q('.dlg-log').classList.remove('veiled'); q('.veil-row').hidden = true; for (const s of ['.chat-tip', '.chat-on', '[data-do="en"]']) q(s).hidden = false; };
+  const q = s => host.querySelector(s), unveil = () => { q('.dlg-log').classList.remove('veiled'); q('.veil-row').hidden = true; q('.chat-show').hidden = true; for (const s of ['.chat-tip', '.chat-on', '[data-do="en"]']) q(s).hidden = false; }, log = chatLog(host, u, ui, { onWord: id => tapped.add(id), onVeil: unveil }); let english = false;
   const play = rate => { let over = false; const on = ui.play(rate, i => { if (!q('.dlg-log')) return; log.mark(i ?? -1); if (i === null) { over = q('.chat-stop').hidden = true; unveil(); } }); q('.chat-stop').hidden = over || !on; };
-  const does = { play: () => play(.92), slow: () => play(.65), stop: ui.stop, show: unveil, en: b => { english = !english; log.en(english); b.classList.toggle('on', english); b.setAttribute('aria-pressed', english); b.textContent = english ? 'Hide English' : 'Show English'; }, on: () => { ui.stop(); ui.done(tapped); } };
+  const does = { play: () => play(.92), slow: () => play(.65), stop: () => { ui.stop(); unveil(); }, show: unveil, en: b => { english = !english; log.en(english); b.classList.toggle('on', english); b.setAttribute('aria-pressed', english); b.textContent = english ? 'Hide English' : 'Show English'; }, on: () => { ui.stop(); ui.done(tapped); } };
   host.querySelectorAll('[data-do]').forEach(b => b.onclick = () => does[b.dataset.do](b));
 }
 

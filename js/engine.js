@@ -97,11 +97,30 @@ function judge(typed, accepted, card = null) {
 function speechNorm(s) {
   return cleanText(String(s || '')).replace(/\b\d+\b/g, m => { const n = +m; return n >= 0 && n <= 1000 ? numDE(n) : m; });
 }
-function lcsLen(a, b, fuzzy = false) {
+const SPEECH_EQ = {
+  hi: ['hai', 'hei', 'hey', 'high'],
+  hey: ['hei', 'hay', 'hi', 'hai'],
+  ja: ['ya'],
+  nee: ['ne', 'nae', 'na'],
+  okay: ['ok'],
+  ok: ['okay'],
+  tschuess: ['tschues', 'tschuss', 'tschus'],
+  tschuss: ['tschuess', 'tschues', 'tschus'],
+  tom: ['thom'],
+  ciao: ['tschau', 'tschao'],
+  tschau: ['ciao', 'tschao'],
+  hm: ['hmm', 'ahm', 'aehm', 'mhm'],
+  na: ['nah'],
+};
+const speechTokEq = (got, want, fuzzy = false) =>
+  got === want ||
+  (SPEECH_EQ[want]?.includes(got) ?? false) ||
+  (fuzzy && want.length >= 5 && levenshtein(got, want) <= 1);
+function lcsLen(a, b, fuzzy = false, eq = null) {
   const m = a.length, n = b.length;
   if (!m || !n) return 0;
   let prev = new Array(n + 1).fill(0), cur = new Array(n + 1).fill(0);
-  const eqTok = (x, y) => x === y || (fuzzy && y.length >= 5 && levenshtein(x, y) <= 1);
+  const eqTok = eq ? (x, y) => eq(x, y, fuzzy) : (x, y) => x === y || (fuzzy && y.length >= 5 && levenshtein(x, y) <= 1);
   for (let i = 1; i <= m; i++) {
     cur[0] = 0;
     for (let j = 1; j <= n; j++) {
@@ -127,18 +146,19 @@ function judgeSpeech(transcripts, accepted, card = null) {
       const aNorm = speechNorm(a);
       if (fold(t) === fold(aNorm) || foldRaw(t) === foldRaw(aNorm)) return { ok: true, best: raw.trim() };
       const aToks = fold(aNorm).split(' ').filter(Boolean);
-      if (must.length >= 2 ? lcsLen(tToks, must) < must.length : must.some(w => !tToks.includes(w))) continue;
+      if (must.length >= 2 ? lcsLen(tToks, must, false, speechTokEq) < must.length : must.some(w => !tToks.some(x => speechTokEq(x, w)))) continue;
+      if (tToks.length === aToks.length && tToks.every((x, i) => speechTokEq(x, aToks[i]))) return { ok: true, best: raw.trim() };
       if (aToks.length >= 2) {
         // Reject exact-multiset word-order swaps (e.g. "Morgen ich fahre" vs "Morgen fahre ich")
         if (tToks.length === aToks.length && tSorted === [...aToks].sort().join(' ') && tToks.join(' ') !== aToks.join(' ')) continue;
         if (tToks.length > Math.ceil(aToks.length * 1.35)) continue;
-        const lcs = lcsLen(tToks, aToks, true);
+        const lcs = lcsLen(tToks, aToks, true, speechTokEq);
         if (aToks.length <= 3) {
           if (lcs === aToks.length) return { ok: true, best: raw.trim() };
         } else if (lcs / aToks.length >= 0.85) {
           return { ok: true, best: raw.trim() };
         }
-      } else if (aToks.length === 1 && tToks.includes(aToks[0])) {
+      } else if (aToks.length === 1 && tToks.some(x => speechTokEq(x, aToks[0]))) {
         return { ok: true, best: raw.trim() };
       }
     }
@@ -1246,7 +1266,7 @@ const FUNC_WORDS = {
   paar: ['ein paar', '', 'a few'], nicht: ['nicht', '', 'not'], nichts: ['nichts', '', 'nothing'], nie: ['nie', '', 'never'], nur: ['nur', '', 'only'], auch: ['auch', '', 'also, too'], noch: ['noch', '', 'still, yet'], schon: ['schon', '', 'already'], sehr: ['sehr', '', 'very'], so: ['so', '', 'so, like this'], wie: ['wie', '', 'how, like, as'], wo: ['wo', '', 'where'], wer: ['wer', '', 'who'], was: ['was', '', 'what'], warum: ['warum', '', 'why'], wann: ['wann', '', 'when'],
   ja: ['ja', '', 'yes / (as you know)'], nein: ['nein', '', 'no'], doch: ['doch', '', 'yes! (after negative) / really'], mal: ['mal', '', 'once / (softens requests)'], halt: ['halt', '', 'just (how it is)'], eben: ['eben', '', 'just, simply'], wohl: ['wohl', '', 'probably'],
   hier: ['hier', '', 'here'], dort: ['dort', '', 'there'], da: ['da', '', 'there / since'], heute: ['heute', '', 'today'], gestern: ['gestern', '', 'yesterday'], morgen: ['morgen', '', 'tomorrow'], jetzt: ['jetzt', '', 'now'], immer: ['immer', '', 'always'], oft: ['oft', '', 'often'], manchmal: ['manchmal', '', 'sometimes'], bald: ['bald', '', 'soon'], spät: ['spät', '', 'late'], früh: ['früh', '', 'early'],
-  gern: ['gern', '', 'gladly, like to'], gerne: ['gerne', '', 'gladly, like to'], bitte: ['bitte', '', 'please / you’re welcome'], danke: ['danke', '', 'thanks'], dank: ['der Dank', 'r', 'thanks, gratitude'],
+  gern: ['gern', '', 'gladly, like to'], gerne: ['gerne', '', 'gladly, like to'], bitte: ['bitte', '', 'please / here you are / you’re welcome'], danke: ['danke', '', 'thanks'], dank: ['der Dank', 'r', 'thanks, gratitude'],
   mehr: ['mehr', '', 'more'], weniger: ['weniger', '', 'less'], gut: ['gut', '', 'good, well'], besser: ['besser', '', 'better'], viel: ['viel', '', 'much, a lot'], ganz: ['ganz', '', 'quite, completely'], genau: ['genau', '', 'exactly'], wirklich: ['wirklich', '', 'really'], eigentlich: ['eigentlich', '', 'actually'], vielleicht: ['vielleicht', '', 'maybe'], leider: ['leider', '', 'unfortunately'],
   ab: ['ab', '', 'off, from (separable prefix)'], ein: ['ein', '', 'a / in (separable prefix)'], los: ['los', '', 'off, going (prefix)'], weg: ['weg', '', 'away'], zurück: ['zurück', '', 'back'],
 };
@@ -1441,6 +1461,7 @@ function lookupIn(raw, line, n, story) {
   }
   if (lc === 'weiß' && (PRONOUN.has(prev.toLowerCase()) || PRONOUN.has(next) || next === 'nicht')) return { base: 'wissen', g: '', en: OTHER_BY_LC.wissen.en, word: OTHER_BY_LC.wissen };
   if (first && raw !== lc && (VERB_FORMS[lc] || OTHER_BY_LC[lc]?.pos === 'v') && PRONOUN.has(next)) return lookupWord(lc, story); // "Zahlen Sie" is no noun
+  if (first && raw !== lc && lc === 'bitte') return lookupWord(lc, story);
   const found = lookupWord(raw, story) || ((raw === lc || first) && orderOf(lc) ? lookupWord(orderOf(lc), story) : null), polite = / \/ (?:to )?you[r]? \(formal\)/;
   if (found && !first && polite.test(found.en)) return raw === lc ? { ...found, base: lc, en: found.en.replace(polite, '') } : { ...found, base: raw, en: /^to them/.test(found.en) ? 'to you (polite)' : lc === 'sie' ? 'you (polite)' : 'your (polite)', ...(lc === 'sie' && { word: WORD.Sie || null }) };
   return found;

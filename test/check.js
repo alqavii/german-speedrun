@@ -113,6 +113,7 @@ function wordCards(list) {
   if (!judgeSpeech(['der Hund'], ['Hund'], { g: 'r' }).ok) flag('judgeSpeech basic', 'der Hund');
   if (!judgeSpeech(['Ich habe 2 Hunde'], ['Ich habe zwei Hunde']).ok) flag('judgeSpeech numbers', '2/zwei');
   if (judgeSpeech(['völlig falsch'], ['der Tisch'], { g: 'r' }).ok) flag('judgeSpeech false positive', 'wrong');
+  if (!judgeSpeech(['Hai'], ['Hi!']).ok || !judgeSpeech(['Hey'], ['Hi!']).ok || !judgeSpeech(['Hai nein Tom'], ['Hallo! Nein, Tom!', 'Hi! Nein, Tom!']).ok) flag('judgeSpeech greeting homophones', 'hi/hai/hey');
 }
 for (const w of WORDS) {
   if (!w.en || !w.de) flag('word without meaning', w.id);
@@ -294,7 +295,7 @@ for (const [line, word, want] of [
   ['Er kauft im Supermarkt ein und geht nach Hause.', 'kauft', 'einkaufen'], ['Er kauft im Supermarkt ein und geht nach Hause.', 'geht', 'gehen = to go'], ['Aber ziehen Sie bitte die Schuhe aus.', 'ziehen', 'ausziehen'],
   ['Die Augen fielen ihr fast zu.', 'fielen', 'zufallen'], ['Das hängt vom Wetter ab.', 'hängt', 'depend'], ['Er hielt ihn und lief hin und her.', 'lief', 'laufen'], ['Der Tisch steht auf dem Teppich.', 'steht', 'stehen'],
   ['Ich weiß es nicht.', 'weiß', 'wissen'], ['Der Schnee ist weiß.', 'weiß', 'white'], ['Zahlen Sie bar?', 'Zahlen', 'zahlen = to pay'], ['Die Zahlen sind falsch.', 'Zahlen', 'die Zahl'],
-  ['Haben Sie Zeit?', 'Sie', 'you (polite)'], ['Wo ist sie?', 'sie', 'she, her / they, them'], ['Das ist im Café.', 'Café', ''],
+  ['Haben Sie Zeit?', 'Sie', 'you (polite)'], ['Wo ist sie?', 'sie', 'she, her / they, them'], ['Das ist im Café.', 'Café', ''], ['Bitte, Tom!', 'Bitte', 'bitte = please'],
 ]) { const k = lineWords(line).indexOf(word), hit = k < 0 ? null : lookupIn(word, line, k, null); if (k < 0 || want && !(hit?.base + ' = ' + hit?.en).includes(want)) flag('word in its sentence', line + ' ' + word + ': ' + hit?.base + ' = ' + hit?.en); }
 
 // The books: German and English line up, the numbers on the shelf are true, the pages hold everything once, and every word is explained
@@ -480,6 +481,11 @@ eq('placement all aced', scorePlacement({ A1: 2, A2: 2, B1: 2, B2: 2, C1: 2 }).l
   if (dueSents(st, st.s[k][1] + 1).length) flag('conversations turn up among the reviews', k);
   const seen = []; for (let i = 0; i < DIALOGS.length; i++) { const x = nextDialog(st, seen, now); if (!x || seen.includes(x)) { flag('conversations run out early', String(i)); break; } seen.push(x); }
   const c = sentCard(st, 'd:baecker', { audio: true, speak: true, step: 0, mode: 'cue' }); if (c.kind !== 'speak' || !c.hear || c.say !== SENT['d:baecker'].x.lines[0].de || c.a[0] !== SENT['d:baecker'].x.lines[1].de) flag('conversation card asks the wrong thing', c);
+  const c01 = dialogCard({}, 'd:c01', { speak: true, audio: true, turn: 0, how: 'cue' });
+  for (const s of ['Hi! Kaffee, bitte.', 'Hallo! Kaffee, bitte.']) if (judge(s, c01.a, c01) === 'wrong' || !judgeSpeech([s], c01.a, c01).ok) flag('c01 greeting rejected', s);
+  if (!judgeSpeech(['Hai Kaffee bitte'], c01.a, c01).ok) flag('c01 greeting homophone rejected', 'Hai Kaffee bitte');
+  const ken = dialogCard({}, 'd:kennen', { speak: true, audio: true, turn: 0, how: 'cue' });
+  for (const s of ['Hallo, ich bin Sam. Freut mich!', 'Hi, ich bin Sam. Freut mich!']) if (judge(s, ken.a, ken) === 'wrong' || !judgeSpeech([s], ken.a, ken).ok) flag('kennen greeting rejected', s);
 }
 // The 110 chats: 50 A1 (strict zero unseen words), 30 A2, and 30 B1 (dual-register standard + spoken German).
 {
@@ -640,6 +646,10 @@ for (const id of RIVALS.flat()) if (!PAT[id]) flag('rival does not exist', id);
   const st = { p: { g1: { n: 4 } }, w: {} };
   for (const p of PATTERNS) { const c = patternCard(p), l = clues(p, c, st); if (l.length < 3) flag('too few clues', p.id + ' ' + l.length); if (l.some(x => bare(x) === bare(c.ev))) flag('clue gives the answer', p.id); }
   if (!(inkFor({ kind: 'pick' }) < inkFor({ kind: 'type' }))) flag('ink does not reward recall', 'pick/type');
+  if (inkFor({ kind: 'type' }, { review: true }) !== 0) flag('review still prints ink', 'review');
+  if (inkFor({ kind: 'pick' }, { ws: [3, 0, 0, 0, 5, 5] }) !== 0) flag('graduated word still prints ink', 'ws');
+  if (!(inkFor({ kind: 'pick' }, { ws: [1, 0, 0, 0, 0, 0] }) > 0)) flag('learning word does not print ink', 'learning');
+  if (inkFor({ kind: 'type' }, { review: false, cracked: true }) !== INK_PER_COLOUR + 2) flag('cracking ink mismatch', 'cracked');
   const s = { seed: 1, posters: [], p: {} }, seen = new Set(); for (let i = 0; i < TOTAL_EDITIONS; i++) { const at = (s.seed - 1) % TOTAL_EDITIONS; if (PRINTS[at % PRINTS.length].need) flag('locked landscape printed', String(at)); seen.add(at); s.posters.push(s.seed); s.seed = nextSeed(s); }
   if (seen.size !== PRINTS.filter(p => !p.need).length * 3) flag('prints repeat too early', String(seen.size));
   // finishing any print after cracking enough patterns brings up the landscape that just opened, and not one pattern sooner

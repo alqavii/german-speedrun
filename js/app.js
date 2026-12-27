@@ -73,7 +73,7 @@ function clean(o) {
   const s = fresh(); if (!o || typeof o !== 'object') return s;
   for (const k of ['at', 'xp', 'ans', 'ok', 'combo', 'best', 'from', 'seed', 'fill']) s[k] = Math.floor(num(o[k], s[k]));
   const old = num(o.v) < 3;
-  s.from %= ROUTE.length; s.fill %= 20; s.seed = moveSeed(s.seed || 1, old); s.ink = num(o.ink) >= 1 ? 1 : 0;
+  s.from %= ROUTE.length; s.fill %= 20; s.seed = moveSeed(s.seed || 1, old); s.ink = Math.max(0, Math.min(INK_PER_COLOUR - 1, Math.floor(num(o.ink))));
   s.fit = o.fit > 0 ? hold(+o.fit, .4, 3) : 1; s.rw = String(o.rw || '').replace(/[^01]/g, '').slice(-40);
   for (const [k, v] of Object.entries(o.days || {})) if (/^\d{4}-\d\d-\d\d$/.test(k)) s.days[k] = num(v);
   for (const [k, v] of Object.entries(o.newDays || {})) if (/^\d{4}-\d\d-\d\d$/.test(k)) s.newDays[k] = num(v);
@@ -439,9 +439,9 @@ function drawPrint(fresh = 0) {
   root.setProperty('--night', print.inks.night); root.setProperty('--sun', print.accent);
   fresh = S.set.pinPrint ? 0 : +fresh;
   $('print-wrap').innerHTML = renderPrintSvg(showSeed, showFill, fresh, 'main', phone.matches ? stripBox(showSeed, 560, 190) : undefined);
-  fitPrint(); const printed = Math.min(20, S.fill + S.ink / 2); $('st-print').textContent = `${Math.floor(printed)}${printed % 1 ? '½' : ''} of 20 colours`; $('print-name').textContent = print.title;
+  fitPrint(); $('st-print').textContent = `${formatColours(Math.min(20 * INK_PER_COLOUR, S.fill * INK_PER_COLOUR + S.ink))} of 20 colours`; $('print-name').textContent = print.title;
   if ($('print-sub')) $('print-sub').textContent = print.subtitle;
-  $('inks').innerHTML = blockColours(showSeed).map((c, i) => `<i${i < showFill ? ` style="background:${c}"` : ''}${i < showFill && i >= showFill - fresh ? ' class="fresh"' : !S.set.pinPrint && i === showFill && S.ink ? ` class="half" style="--c:${c}"` : ''} title="Colour ${i + 1} of 20${i < showFill ? ' (printed)' : ''}"></i>`).join('');
+  $('inks').innerHTML = blockColours(showSeed).map((c, i) => `<i${i < showFill ? ` style="background:${c}"` : ''}${i < showFill && i >= showFill - fresh ? ' class="fresh"' : !S.set.pinPrint && i === showFill && S.ink ? ` class="part" style="--c:${c};--p:${S.ink * 100 / INK_PER_COLOUR}%"` : ''} title="Colour ${i + 1} of 20${i < showFill ? ' (printed)' : ''}"></i>`).join('');
   $('inks').setAttribute('aria-label', `${showFill} of 20 colours printed`);
   applyTheme();
 }
@@ -902,6 +902,7 @@ addEventListener('visibilitychange', () => { if (cur) cur.away = true; }); // a 
 function show(root, card, done, quick) {
   clearTimeout(cur?.timer);
   stopSpeechRec();
+  stopStoryAudio();
   const typing = card.kind === 'type', build = card.kind === 'build', fix = card.kind === 'fix', speaking = card.kind === 'speak', art = isArt(card), len = card.q.length;
   const q = (card.marked ? hl(card.marked) : esc(card.q)).replace(/___?/g, '<span class="gap">&nbsp;</span>');
   const patObj = card.src.t === 'p' ? PAT[card.src.id] : null;
@@ -910,18 +911,23 @@ function show(root, card, done, quick) {
   const qTag = `<h2 class="q ${enPrompt ? 'en ' : ''}${fix ? 'fix-wrong' : len > 28 ? 'l' : len > 13 ? 'm' : ''}" ${enPrompt || fix || (speaking && card.ask === 'Say it in German') || /[a-z] (the|to|it)\b/.test(card.q) ? '' : 'lang="de"'}>${q}</h2>`;
   const ctxHtml = card.contextDe ? `<p class="ctx-sent" lang="de">${hl(card.contextDe)}</p>` : '';
   const hearHtml = `<div class="hear-wrap"><button class="hear" type="button"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="9" fill="var(--sun)"/><path d="M24 17v30l25-15z" fill="var(--night)"/></svg>Play it again</button><button class="plain hear-slow" type="button">Slow <kbd>S</kbd></button></div>`;
+  const dlgHearHtml = `<div class="hear-wrap dlg-hear"><button class="plain hear" type="button">${VOL_ICON_ON}<span>${card.lead ? 'Hear both lines' : card.how === 'echo' ? 'Hear your line' : `Hear ${esc(card.who || 'again')}`}</span> <kbd>R</kbd></button><button class="plain hear-slow" type="button">Slow <kbd>S</kbd></button>${card.log?.some(l => l.now && !l.me) ? '<button class="plain dlg-en" type="button" aria-pressed="false">Show English</button>' : ''}</div>`;
+  const cueLabel = card.how === 'echo'
+    ? (speaking ? 'Your line — listen, then repeat aloud' : typing ? 'Your line — type what you hear' : build ? 'Your line — build what you hear' : 'Your line — pick what you hear')
+    : (speaking ? 'Your reply — say this in German' : typing ? 'Your reply — type this in German' : build ? 'Your reply — build this in German' : 'Your reply — pick the German');
+  const dlgCueHtml = `<div class="dlg-cue"><small>${cueLabel}</small>${qTag}${card.sub ? `<p class="sub">${card.sub}</p>` : ''}</div>`;
   const speakHtml = `<div class="speak-box"><button type="button" class="mic-btn" id="mic-btn">${MIC_ICON}<span>Tap to speak</span></button><p class="speak-live" id="speak-live" aria-live="polite"></p><div class="row speak-acts">${card.ask === 'Read it aloud' ? '<button class="plain" type="button" id="sp-hear">Hear example</button>' : ''}<button class="plain" type="button" id="sp-type">Type instead</button><button class="plain" type="button" id="sp-mute">Can’t speak now</button><button class="plain" type="button" id="sp-show">Show me</button></div></div>`;
   const cluesHtml = card.clues?.length ? `<div class="clues"><b>${esc(card.cluesHead || 'Find the rule in these')}</b>${card.clues.map(x => `<span>${hl(x)}</span>`).join('')}</div>` : '';
-  const logHtml = card.log?.length ? `<div class="dlg-log">${card.log.map(l => `<button type="button" class="bub${l.me ? ' me' : ''}${l.now && card.hear && !l.me ? ' veil' : ''}" data-de="${esc(l.de)}"${l.me ? ' data-me="1"' : ''}><b lang="de">${esc(l.de)}</b>${l.now ? '' : `<span>${esc(l.en)}</span>`}</button>`).join('')}${card.hear && card.log.some(l => l.now && !l.me) ? '<small>Listen first. Tap the line to read it.</small>' : ''}</div>` : '';
-  const fromHtml = logHtml + (card.scene && card.dlg ? `<p class="sub scene">${esc(card.scene)}</p>` : '') + (card.from ? `<p class="from"><b lang="de">${esc(card.from.de)}</b><span>${esc(card.from.en)}</span></p>` : '');
+  const logHtml = card.log?.length ? `<div class="dlg-log">${card.log.map(l => `<button type="button" class="bub${l.me ? ' me' : ''}${l.now ? ' now' : ''}${l.now && card.hear && !l.me ? ' veil' : ''}" data-de="${esc(l.de)}"${l.me ? ' data-me="1"' : ''}><small>${l.me ? 'You' : esc(card.who || '')}</small><b lang="de">${esc(l.de)}</b>${l.now ? `<span class="bub-en" hidden>${esc(l.en)}</span>` : `<span>${esc(l.en)}</span>`}</button>`).join('')}</div>${card.hear && card.log.some(l => l.now && !l.me) ? `<small class="dlg-hint">Listen first — tap ${esc(card.who || 'their')}’s bubble to read it.</small>` : ''}` : '';
+  const fromHtml = (card.scene && card.dlg ? `<p class="sub scene">${esc(card.scene)}</p>` : '') + logHtml + (card.from ? `<p class="from"><b lang="de">${esc(card.from.de)}</b><span>${esc(card.from.en)}</span></p>` : '');
   if (card.src.t === 'p' && !card.lit) { card.lit = LIT_ITEM[bare(card.say || '')] || null; card.guess = !!card.lit && dir === 'de-en' && !quick && !card.blind; }
   const guessHtml = card.guess ? `<div class="guess">${litHtml(card.lit)}</div>` : '';
   const freshHtml = card.fresh?.length && !quick ? `<p class="fresh"><small>New here</small>${card.fresh.map(x => `<span><b lang="de">${esc(x.de)}</b> ${esc(x.en)}</span>`).join('')}</p>` : '';
   const wide = card.opts?.some(o => o.length > 30) || card.src.t === 's' && card.opts?.length === 3;
   root.innerHTML = cluesHtml + `<p class="ask"><span>${esc(card.ask || 'Pick one')}${card.nudge ? ' ' + esc(card.nudge) : ''}</span>${dirTag(dir)}</p>` +
-    fromHtml + (card.hear ? hearHtml + (card.showQ ? qTag : '') : isDePrompt ? `<div class="q-row">${qTag}<button type="button" class="q-say" title="Hear pronunciation (R)" aria-label="Hear pronunciation">${VOL_ICON_ON}</button></div>` : qTag) +
+    fromHtml + (card.dlg ? (card.hear ? dlgHearHtml : '') + dlgCueHtml : card.hear ? hearHtml + (card.showQ ? qTag : '') : isDePrompt ? `<div class="q-row">${qTag}<button type="button" class="q-say" title="Hear pronunciation (R)" aria-label="Hear pronunciation">${VOL_ICON_ON}</button></div>` : qTag) +
     ctxHtml + guessHtml +
-    ((build || card.hear) && !(card.src.t === 's' && card.sub) ? '' : `<p class="sub">${card.sub || (card.en && card.src.t === 'p' && !fix ? esc(card.en) : '')}${card.sub && card.en && dir !== 'de-en' && card.sub.includes('chip') && card.kind !== 'show' ? ' &nbsp; ' + esc(card.en) : ''}</p>`) + freshHtml +
+    (card.dlg || (build || card.hear) && !(card.src.t === 's' && card.sub) ? '' : `<p class="sub">${card.sub || (card.en && card.src.t === 'p' && !fix ? esc(card.en) : '')}${card.sub && card.en && dir !== 'de-en' && card.sub.includes('chip') && card.kind !== 'show' ? ' &nbsp; ' + esc(card.en) : ''}</p>`) + freshHtml +
     (card.kind === 'show' ? '' : build ? `<p class="slots-hint${patObj ? '' : card.spare ? ' plainly' : ' plainly bare'}"><span>${esc(buildHint(patObj))} </span>${card.spare ? 'One tile is left over.' : ''}</p><div class="line"></div><div class="tiles"></div><div class="row"><button class="plain" type="button" id="b-undo">Undo</button><button class="plain" type="button" id="b-show">Show me</button></div>` :
       speaking ? speakHtml :
       typing ? `<form class="typed${card.a[0].length > 24 ? ' long' : ''}"><input id="answer" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" lang="de"${/^(en|no)-de$/.test(dir) ? ' placeholder="in German"' : ''}><button class="btn" type="submit">Check</button></form><div class="umls">${[...'äöüß'].map(x => `<button type="button" tabindex="-1">${x}</button>`).join('')}<span class="uml-note">ae, oe, ue and ss work too</span>${card.hear ? '<button class="plain" type="button" id="t-nolisten">Can’t listen now</button>' : ''}<button class="plain" type="button" id="t-show">Show me</button></div>${card.needArt ? '<div class="need-art" hidden><span>Right word. Which article?</span><button type="button" class="r">der</button><button type="button" class="e">die</button><button type="button" class="s">das</button></div>' : ''}` :
@@ -962,6 +968,9 @@ function show(root, card, done, quick) {
   const finish = (ok, note = '', choseText = '') => {
     if (me.done) return; me.done = true; me.doneAt = performance.now(); me.ok = ok; me.choseText = choseText; me.ms = me.away ? 0 : performance.now() - me.t0; me.helped ||= me.hinted;
     stopSpeechRec();
+    stopStoryAudio();
+    const mb = root.querySelector('#mic-btn');
+    if (mb) { mb.classList.remove('listening'); const sp = mb.querySelector('span'); if (sp) sp.textContent = ok ? 'Heard' : 'Tap to speak'; }
     const hold = me.hold = holds(card);
     root.querySelectorAll('.opt').forEach(b => {
       b.disabled = true;
@@ -994,14 +1003,14 @@ function show(root, card, done, quick) {
     const showWhy = (!ok && (why || !fixed && rule)) || (ok && !!why && (hold || (card.note && !quick)));
     const w = me.words, named = l => l.slice(0, 4).map(id => `<b lang="de">${esc(WORD[id].de.replace(/\s*\.\.\./, ''))}</b>`).join(', '); // a sentence that went wrong: which of its words you had, and which come back
     const wordsHtml = !ok && w && !w.blank && (w.full.length || w.missed.length) ? `<p class="note">${w.full.length ? `You remembered ${named(w.full)}. ` : ''}${w.missed.length ? `Coming back soon: ${named(w.missed)}.` : ''}</p>` : '';
-    back.innerHTML = `<div class="back-timer" hidden><i></i></div><div><p class="tag">${card.kind === 'show' ? 'A new word' : ok ? (me.quick ? 'Right, and quick' : 'Right') : me.shown ? 'Here it is' : 'Not quite'}${quick ? `${ok ? '' : '<span>−3 seconds</span>'}<span>The clock waits for you</span>` : ''}${ok && card.kind !== 'show' ? `<span>+${me.gained} XP</span><span class="ink">${colourText(me.ink)}</span>${w?.full.length ? `<span>${w.full.length} word${w.full.length > 1 ? 's' : ''} remembered</span>` : me.side && !quick ? `<span>${me.side} other word${me.side > 1 ? 's' : ''} refreshed</span>` : ''}` : ''}</p><p class="sol">${sol}</p>` +
+    back.innerHTML = `<div class="back-timer" hidden><i></i></div><div><p class="tag">${card.kind === 'show' ? 'A new word' : ok ? (me.quick ? 'Right, and quick' : 'Right') : me.shown ? 'Here it is' : 'Not quite'}${quick ? `${ok ? '' : '<span>−3 seconds</span>'}<span>The clock waits for you</span>` : ''}${ok && card.kind !== 'show' ? `<span>+${me.gained} XP</span>${me.ink > 0 ? `<span class="ink">${colourText(me.ink)}</span>` : ''}${w?.full.length ? `<span>${w.full.length} word${w.full.length > 1 ? 's' : ''} remembered</span>` : me.side && !quick ? `<span>${me.side} other word${me.side > 1 ? 's' : ''} refreshed</span>` : ''}` : ''}</p><p class="sol">${sol}</p>` +
       (fixed ? `<div class="fix">${fix.notes.map(n => `<p>${hl(n)}</p>`).join('')}</div>` : '') +
       (twin ? '<p class="note">Your order is just as right as this one.</p>' : '') +
       (missed && bare(card.full) !== answer && (!card.lit || card.lit.parts) ? `<p class="note">${solved(card)}</p>` : '') + (subNote && (subNote !== answer || first && ok) ? `<p class="note${hold || first && ok ? ' mean' : ''}">${esc(subNote)}</p>` : '') + wordsHtml +
       (card.lit && !(quick && ok) ? `<div class="lit-row">${litHtml(card.lit)}${card.lit.why ? `<p class="why">${esc(card.lit.why)}</p>` : ''}</div>` : '') +
       exHtml +
       (showWhy ? `<p class="why">${hl(why || rule)}</p>` : '') + (ok && !quick && patObj && pst(patObj.id).c ? `<p class="rule-line">${esc(patObj.formula || patObj.title)}</p>` : '') +
-      `</div><div class="back-btns"><button class="plain say" type="button">Hear <kbd>R</kbd></button><button class="plain slow" type="button">Slow <kbd>S</kbd></button>${ex && !['meet', 'show'].includes(card.mode) ? '<button class="plain say-ex" type="button">Sentence</button>' : ''}${!ok && choseText && (card.src.t === 's' || card.sent || card.kind === 'build') && ['type', 'speak', 'build'].includes(card.kind) && !card.hear && canCloud ? `<button class="plain mine-too" type="button">${fix.sure ? 'Is mine right too?' : 'Explain my mistake'}</button>` : ''}<button class="btn go" type="button">${card.kind === 'show' ? 'Got it' : 'Continue'}</button></div>`;
+      `</div><div class="back-btns"><button class="plain say" type="button">Hear <kbd>R</kbd></button><button class="plain slow" type="button">Slow <kbd>S</kbd></button>${ex && !['meet', 'show'].includes(card.mode) ? '<button class="plain say-ex" type="button">Sentence</button>' : ''}${!ok && choseText && (card.src.t === 's' || card.sent || card.kind === 'build') && ['type', 'speak', 'build'].includes(card.kind) && (!card.hear || (card.dlg && card.how === 'cue')) && canCloud ? `<button class="plain mine-too" type="button">${fix.sure ? 'Is mine right too?' : 'Explain my mistake'}</button>` : ''}<button class="btn go" type="button">${card.kind === 'show' ? 'Got it' : 'Continue'}</button></div>`;
 
     const canTap = !quick && tapWords(back, card);
     back.onclick = e => {
@@ -1031,11 +1040,25 @@ function show(root, card, done, quick) {
   if (card.hear) {
     const as = cardVoice(card);
     const play = asked => card.lead ? playLines([[card.lead], [card.say]], .95, () => {}, i => i ? null : as) : speak(card.say, asked, card.rate || null, card.how === 'echo' ? null : as); // in a conversation: first them, then your line
+    me.replay = slow => slow ? speak(card.say, true, 0.65, card.how === 'echo' ? null : as) : play(true);
     root.querySelector('.hear').onclick = () => play(true);
     const hs = root.querySelector('.hear-slow'); if (hs) hs.onclick = () => speak(card.say, true, 0.65, card.how === 'echo' ? null : as);
     setTimeout(() => cur === me && play(true), 120);
   }
-  root.querySelectorAll('.dlg-log .bub').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.classList.contains('veil')) { b.classList.remove('veil'); return; } speak(b.dataset.de, true, null, b.dataset.me ? null : cardVoice(card)); });
+  root.querySelectorAll('.dlg-log .bub').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.classList.contains('veil')) { b.classList.remove('veil'); if (!root.querySelector('.dlg-log .bub.veil')) { const h = root.querySelector('.dlg-hint'); if (h) h.textContent = 'Tap any bubble to hear it again.'; } return; } speak(b.dataset.de, true, null, b.dataset.me ? null : cardVoice(card)); });
+  const dlgEnBtn = root.querySelector('.dlg-en');
+  if (dlgEnBtn) dlgEnBtn.onclick = e => {
+    e.stopPropagation();
+    const on = dlgEnBtn.getAttribute('aria-pressed') !== 'true';
+    dlgEnBtn.setAttribute('aria-pressed', on);
+    dlgEnBtn.textContent = on ? 'Hide English' : 'Show English';
+    root.querySelectorAll('.dlg-log .bub.now .bub-en').forEach(x => { x.hidden = !on; });
+    if (on) {
+      root.querySelectorAll('.dlg-log .bub.veil').forEach(b => b.classList.remove('veil'));
+      const h = root.querySelector('.dlg-hint'); if (h) h.textContent = 'Tap any bubble to hear it again.';
+      const dl = root.querySelector('.dlg-log'); if (dl) dl.scrollTop = dl.scrollHeight;
+    }
+  };
   root.querySelectorAll('.opt').forEach(b => b.onclick = () => me.choose(+b.dataset.i));
   if (typing) {
     const inp = root.querySelector('input'), form = root.querySelector('form');
@@ -1066,7 +1089,7 @@ function show(root, card, done, quick) {
       if (me.done) return;
       if (listening) { stopSpeechRec(); listening = false; micBtn.classList.remove('listening'); micBtn.querySelector('span').textContent = 'Tap to speak'; return; }
       if (!SpeechRec) { toast('Speech recognition is not supported in this browser.'); return; }
-      window.speechSynthesis?.cancel();
+      stopStoryAudio();
       const rec = activeRec = new SpeechRec();
       rec.lang = 'de-DE'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
       listening = true;
@@ -1093,8 +1116,8 @@ function show(root, card, done, quick) {
       };
       rec.onend = () => {
         listening = false; if (activeRec === rec) activeRec = null;
+        micBtn.classList.remove('listening');
         if (!me.done) {
-          micBtn.classList.remove('listening');
           micBtn.querySelector('span').textContent = 'Tap to speak';
           if (!gotFinal && live.textContent) {
             const cleaned = live.textContent.replace(/^“|”$/g, '');
@@ -1112,7 +1135,9 @@ function show(root, card, done, quick) {
     const spType = root.querySelector('#sp-type');
     if (spType) spType.onclick = () => {
       stopSpeechRec();
-      const typedCard = { ...card, kind: 'type', ask: 'Type it in German', dir: card.dir || 'en-de', q: card.ask === 'Read it aloud' ? bare(card.en || card.q) : card.q };
+      const typedCard = card.dlg && card.how === 'echo'
+        ? { ...card, kind: 'type', ask: 'Type your reply', dir: 'en-de', q: card.en, deq: false, sub: '' }
+        : { ...card, kind: 'type', ask: 'Type it in German', dir: card.dir || 'en-de', q: card.ask === 'Read it aloud' ? bare(card.en || card.q) : card.q };
       const nextMe = show(root, typedCard, done, quick);
       nextMe.next = me.next;
     };
@@ -1137,6 +1162,8 @@ function show(root, card, done, quick) {
     const bs = root.querySelector('#b-show'); if (bs) bs.onclick = me.reveal;
     draw();
   } else root.onclick = null;
+  const dlgLog = root.querySelector('.dlg-log');
+  if (dlgLog) dlgLog.scrollTop = dlgLog.scrollHeight;
   if (card.kind === 'show') finish(true); // nothing to answer: it is only shown
   return me;
 }
@@ -1144,9 +1171,12 @@ function show(root, card, done, quick) {
 /* ================= Play & Companion Panel ================= */
 /* Everything one answer changes in your progress. Play and Blitz both come through here. */
 const tagOf = c => c.src.t === 's' ? '' : c.src.t === 'p' ? PAT[c.src.id].tag || 'vocab' : c.mode === 'art' ? 'gender' : c.mode === 'pl' ? 'plural' : 'vocab';
-const colourText = half => half === 1 ? 'half a colour' : half === 2 ? '1 colour' : `${half >> 1}${half % 2 ? '½' : ''} colours`;
+const FRAC_QUARTER = ['', '¼', '½', '¾'];
+const formatColours = q => { const w = Math.floor(q / INK_PER_COLOUR), r = q % INK_PER_COLOUR; return w ? `${w}${FRAC_QUARTER[r]}` : r ? FRAC_QUARTER[r] : '0'; };
+const colourText = q => q <= 0 ? '' : q === INK_PER_COLOUR ? '1 colour' : `${formatColours(q)} ${q < INK_PER_COLOUR ? 'colour' : 'colours'}`;
 function learnFrom(c, ok, me, times = 1) {
   const now = NOW(), day = dayKey(), pat = c.src.t === 'p', sen = c.src.t === 's', id = c.src.id, ws = pat ? null : sen ? S.s[id] : S.w[id], isNewWord = !pat && !sen && !ws, free = pat ? pst(id).n < 2 && !pst(id).c : isNewWord;
+  const wasCracked = pat && !!pst(id).c, wasSeen = sen && id[0] === 'c' && !!S.seen[id];
   const g = gradeOf(c, ok, { ms: me.ms, helped: me.helped, touch: TOUCH.matches }), how = { recall: g.recall, now, fit: S.fit, roll: Math.random() }, was = { fit: S.fit, rw: S.rw, w: {} };
   S.ans++; S.days[day] = (S.days[day] || 0) + 1; if (isNewWord) S.newDays[day] = (S.newDays[day] || 0) + 1;
   if (!free) recordOutcome(c, ok, me.choseText || ''); // guessing something you have never seen is no weakness
@@ -1177,16 +1207,19 @@ function learnFrom(c, ok, me, times = 1) {
   me.side = own ? me.words.side.length : line ? creditSentence(S, bare(line), c.how === 'echo' ? .2 : c.mode === 'dict' ? CREDIT.dict : CREDIT[c.kind] || CREDIT.read, { now, skip: pat || sen ? '' : id }).length : 0;
   if (ok) S.ok++;
   S.xp += xp;
-  // Half colours wait in S.ink. The print and this device's counter always go up by the same whole number, or two devices could not be added up.
-  const oldest = own ? me.words.full.map(k => was.w[k]).filter(Boolean).sort((a, b) => a[2] - b[2])[0] : ws, half = ok ? inkFor(c, { ws: oldest, cracked, now }) : 0, colours = (S.ink + half) >> 1; S.ink = (S.ink + half) % 2; S.fill += colours;
+  // Quarter colours wait in S.ink (4 = 1 colour). The print and this device's counter always go up by the same whole number, or two devices could not be added up.
+  const oldest = own ? me.words.full.map(k => was.w[k]).filter(Boolean).sort((a, b) => a[2] - b[2])[0] : ws;
+  const hasNewWord = own && me.words.full.some(k => !(strengthOf(was.w[k]) > 0));
+  const review = pat ? wasCracked : own ? !hasNewWord && (wasSeen || (!!oldest && strengthOf(oldest) > 0)) : !!(ws && strengthOf(ws) > 0);
+  const ink = ok ? inkFor(c, { ws: oldest, review, cracked }) : 0, colours = Math.floor((S.ink + ink) / INK_PER_COLOUR); S.ink = (S.ink + ink) % INK_PER_COLOUR; S.fill += colours;
   recordDevAnswer({ ok, xpGain: xp, day, isNewWord, patId: pat ? id : '', tag: free ? '' : tagOf(c), colours });
   let finished = 0;
   if (S.fill >= 20) {
     finished = S.seed; S.posters.push(finished);
     const extra = S.fill - 20; S.fill = 20; drawPrint(colours);
     S.seed = nextSeed(S); S.fill = extra;
-  } else if (half) drawPrint(colours);
-  Object.assign(me, { quick: g.quick, gained: xp, ink: half });
+  } else if (ink) drawPrint(colours);
+  Object.assign(me, { quick: g.quick, gained: xp, ink });
   return { ws, isNewWord, cracked, xp, finished };
 }
 /* Landscapes that this pattern has just unlocked */
@@ -1321,7 +1354,7 @@ function meta(c, answered) {
   }
   if (c.dlg) {
     const n = Math.min(talk?.steps.length || 1, 12), i = talk ? talk.i : n, part = todaysRun()?.stage, own = SENT[c.src.id].path;
-    return headLine(c.title, own ? c.how === 'echo' ? 'Once more, after them.' : part === 'again' ? 'From memory, and a little faster.' : 'Your side, from the English.' : `${c.level}. ${c.how === 'echo' ? 'Say your line after them.' : S.s[c.src.id] ? 'Now from memory.' : 'Now on your own.'}`, pipRow(n, i), `Line ${Math.min(i + 1, n)} of ${n}`, { hint: true });
+    return headLine(c.title, own ? c.how === 'echo' ? 'Listen to your line, then say it.' : part === 'again' ? 'From memory, and a little faster.' : 'Your turn: reply in German.' : `${c.level}. ${c.how === 'echo' ? 'Hear your line first, then repeat it.' : S.s[c.src.id] ? 'Now from memory.' : 'Now on your own.'}`, pipRow(n, i), `Line ${Math.min(i + 1, n)} of ${n}`, { hint: true });
   }
   if (c.src.t === 's' && c.src.id[0] === 'c') { // a line of the chats, for the words in it that are waiting
     const due = c.due || [], full = cur?.card === c && cur.words?.full || [], got = due.filter(id => full.includes(id)).length, n = due.length;
@@ -1437,10 +1470,10 @@ async function askTutor(job) {
   } catch { return { fail: navigator.onLine === false ? TUTOR_FAIL.offline : TUTOR_FAIL.failed }; }
 }
 /* XP, colours and the day's count for something that is not a card */
-function reward(ok, xp, half) {
-  const day = dayKey(), colours = (S.ink + half) >> 1;
+function reward(ok, xp, ink) {
+  const day = dayKey(), colours = Math.floor((S.ink + ink) / INK_PER_COLOUR);
   S.ans++; if (ok) S.ok++; S.days[day] = (S.days[day] || 0) + 1; S.xp += xp;
-  S.ink = (S.ink + half) % 2; S.fill += colours;
+  S.ink = (S.ink + ink) % INK_PER_COLOUR; S.fill += colours;
   recordDevAnswer({ ok, xpGain: xp, day, colours });
   round.n++; if (ok) round.ok++; round.xp += xp;
   if (S.fill < 20) return drawPrint(colours);
@@ -1489,7 +1522,7 @@ function showMake(task, draft = '') {
     const kept = keep ? keepOwn(S, keep[0], keep[1], NOW()) : '', xp = verdict === 'perfect' ? 40 : 30; // trying is what counts, so a mistake costs next to nothing
     addStrandMinutes(S, devId, 'o', 2);
     step1(); reward(me.ok, xp, 4); if (me.ok) sfx.ok(2);
-    back.className = `back on wide ${me.ok ? 'yes' : 'try'}`; back.innerHTML = `<div class="back-timer" hidden><i></i></div><div><p class="tag">${MADE[verdict]?.[0] || 'Done'}<span>+${xp} XP</span><span>2 colours</span></p>${html}${kept ? '<p class="note">This sentence comes back tomorrow.</p>' : ''}</div><div class="back-btns">${keep ? '<button class="plain say" type="button">Hear <kbd>R</kbd></button>' : ''}<button class="btn go" type="button">Continue</button></div>`;
+    back.className = `back on wide ${me.ok ? 'yes' : 'try'}`; back.innerHTML = `<div class="back-timer" hidden><i></i></div><div><p class="tag">${MADE[verdict]?.[0] || 'Done'}<span>+${xp} XP</span><span>${colourText(4)}</span></p>${html}${kept ? '<p class="note">This sentence comes back tomorrow.</p>' : ''}</div><div class="back-btns">${keep ? '<button class="plain say" type="button">Hear <kbd>R</kbd></button>' : ''}<button class="btn go" type="button">Continue</button></div>`;
     if (keep) { const say = () => speak(keep[0], true, .92); back.querySelector('.say').onclick = say; cur.card = { src: { t: 's', id: 'o:' }, say: keep[0], hear: true }; speak(keep[0]); }
     me.next = leave; back.querySelector('.go').onclick = me.next; save(); hud(); drawDailyBar();
     if (!TOUCH.matches) back.querySelector('.go').focus({ preventScroll: true });
@@ -1956,7 +1989,6 @@ function showCard(c) {
   step++; recent = [c.key, ...recent].slice(0, 10); c.fresh ||= freshOn(c);
   meta(c); drawDailyBar(); drawCheckupBanner(); drawRack(c);
   const me = show($('card'), c, (ok, me) => answered(c, ok, me)); me.next = next;
-  if (c.dlg) $('card-shell').scrollTop = $('card-shell').scrollHeight; // a conversation is read from the bottom
 }
 /* A new word with nothing to guess from is shown, not asked. That is no answer yet: it counts once you pull it out of memory. */
 function met(c) {
@@ -2270,15 +2302,15 @@ addEventListener('keydown', e => {
   if (viewNow === 'read' && openBookId && !$('sheet').open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const b = $('read-view').querySelector(e.key === 'ArrowRight' ? '.bk-next' : '.bk-prev'); if (b) { e.preventDefault(); b.click(); } return; }
   if (!cur || $('sheet').open) return;
   const v = location.hash.slice(1) || 'play', live = v === 'play' || (v === 'blitz' && run); if (!live) return;
-  const inField = e.target.matches?.('input,textarea'), onCtl = e.target.closest?.('header,.top,.legend,.ck-banner,#daily-bar,#b-quit,.back .plain,.q-say,.hear-slow,.bub,.win :is(button:not(.go),a,summary)');
+  const inField = e.target.matches?.('input,textarea'), onCtl = e.target.closest?.('header,.top,.legend,.ck-banner,#daily-bar,#b-quit,.back .plain,.q-say,.hear-slow,.dlg-hear .hear,.dlg-en,.bub,.win :is(button:not(.go),a,summary)');
   if (inField && !(cur.done && (e.key === ' ' || e.key === 'Enter'))) return;
   if (onCtl && (e.key === ' ' || e.key === 'Enter')) return;
   if (e.key === ' ' || e.key === 'Enter') { if (e.repeat) return e.preventDefault(); if (cur.done) { e.preventDefault(); if (!justDone(cur)) cur.next?.(); } else if (cur.toggleMic && !onCtl) { e.preventDefault(); cur.toggleMic(); } else if (!onCtl && e.target === document.body) e.preventDefault(); return; }
   if (/^[1-9]$/.test(e.key)) { e.preventDefault(); if (e.repeat) return; if (cur.done) return; if (cur.put) cur.put(+e.key - 1); else cur.choose?.(+e.key - 1); }
   else if (e.key === 'Backspace' && cur.undo) { e.preventDefault(); cur.undo(); }
   else if (e.key.toLowerCase() === 'm' && cur.toggleMic && !cur.done) { e.preventDefault(); cur.toggleMic(); }
-  else if (e.key.toLowerCase() === 'r' && cur.card && (cur.done || cur.card.hear || cur.promptSay)) { if (cur.done && viewNow === 'play') cur.pauseTimer?.(); speak(cur.done || cur.card.hear ? cur.card.say : cur.promptSay, true, 0.95); }
-  else if (e.key.toLowerCase() === 's' && cur.card && (cur.done || cur.card.hear || cur.promptSay)) { if (cur.done && viewNow === 'play') cur.pauseTimer?.(); speak(cur.done || cur.card.hear ? cur.card.say : cur.promptSay, true, 0.65); }
+  else if (e.key.toLowerCase() === 'r' && cur.card && (cur.done || cur.card.hear || cur.promptSay)) { if (cur.done) { if (viewNow === 'play') cur.pauseTimer?.(); speak(cur.card.sayAfter || cur.card.say, true, 0.95); } else if (cur.card.hear && cur.replay) cur.replay(false); else speak(cur.promptSay, true, 0.95); }
+  else if (e.key.toLowerCase() === 's' && cur.card && (cur.done || cur.card.hear || cur.promptSay)) { if (cur.done) { if (viewNow === 'play') cur.pauseTimer?.(); speak(cur.card.sayAfter || cur.card.say, true, 0.65); } else if (cur.card.hear && cur.replay) cur.replay(true); else speak(cur.promptSay, true, 0.65); }
   else if (e.key.toLowerCase() === 'h' && v === 'play') triggerHint();
   else if (e.key.toLowerCase() === 'b' && v === 'play' && cur.card?.src) toggleBookmark(cur.card.src);
   else if (e.key.toLowerCase() === 'e' && v === 'play' && cur.card?.src.t === 'p') sheet(PAT[cur.card.src.id], true);
@@ -2332,8 +2364,8 @@ function endRun() {
   $('clock-row').hidden = document.querySelector('.race').hidden = true; $('b-quit').textContent = 'All decks';
   const miss = [...new Map(r.misses.map(m => [m.c.key, m])).values()].slice(0, 8);
   const printNote = r.printsFinished.length
-    ? `<p>Finished ${r.printsFinished.length} print${r.printsFinished.length > 1 ? 's' : ''}: <b>${r.printsFinished.map(sd => esc(getPrintMeta(sd).print.title)).join(', ')}</b> (+${colourText(r.ink)})</p>`
-    : r.score > 0 ? `<p>+${colourText(r.ink)} printed on ${esc(getPrintMeta(S.seed).print.title)} (${S.fill}/20).</p>` : '';
+    ? `<p>Finished ${r.printsFinished.length} print${r.printsFinished.length > 1 ? 's' : ''}: <b>${r.printsFinished.map(sd => esc(getPrintMeta(sd).print.title)).join(', ')}</b>${r.ink > 0 ? ` (+${colourText(r.ink)})` : ''}</p>`
+    : r.ink > 0 ? `<p>+${colourText(r.ink)} printed on ${esc(getPrintMeta(S.seed).print.title)} (${S.fill}/20).</p>` : '';
   $('bcard').innerHTML = `<div class="win blitz-end"><h2>${rec ? (best ? 'New best run' : 'First run on the board') : 'Time is up'}</h2><div class="nums"><div><b>${r.score}</b>right</div><div><b>${r.n ? Math.round(r.score / r.n * 100) : 0}%</b>accuracy</div><div><b>${Math.max(best, r.score)}</b>best</div></div>${printNote}${miss.length ? `<p>You missed these (tap to hear):</p><div class="exs">${miss.map(({ c, said }) => `<button type="button" data-bsay="${esc(c.say)}">${said ? `<s>${esc(said)}</s> ` : ''}${hl(c.full)}${c.src.t === 'w' ? ' = ' + esc(c.en) : ''}</button>`).join('')}</div>` : ''}<div class="row"><button class="btn go" type="button">Run it again</button>${miss.length ? '<button class="btn alt" id="b-drill-miss" type="button">Drill these misses</button>' : ''}</div></div>`;
   $('bcard').querySelectorAll('[data-bsay]').forEach(b => b.onclick = () => speak(b.dataset.bsay, true));
   if ($('b-drill-miss')) $('b-drill-miss').onclick = () => { blitzMissQueue = miss.map(m => m.c); S.focus = 'blitz-miss'; save(); playNow(); };
@@ -3040,7 +3072,7 @@ function drawProgress() {
     </div>
     <div class="prog-card" data-seg="now"><h2>Last 12 weeks</h2><div class="cal-wrap"><div class="cal-days" aria-hidden="true"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div><div class="cal">${cal.join('')}</div></div><div class="cal-leg" aria-hidden="true"><span>Less</span><i></i><i class="a"></i><i class="b"></i><i class="c"></i><span>More</span><i class="sh" title="Streak shield used"></i><span>Shield</span></div></div>
     <div class="prog-card wide" data-seg="prints"><h2>Your prints</h2>
-      <p class="lead">${S.posters.length ? `${S.posters.length} finished. There are ${PRINTS.length} landscapes in three editions each. Tap a finished one to download it or use it as your theme.` : 'Twenty colours finish a landscape.'} Typing or building an answer prints a whole colour, picking one prints half, and cracking a pattern prints two more.</p>
+      <p class="lead">${S.posters.length ? `${S.posters.length} finished. There are ${PRINTS.length} landscapes in three editions each. Tap a finished one to download it or use it as your theme.` : 'Twenty colours finish a landscape.'} Learning something new prints ¼ colour (½ if you type, build or say it), cracking a pattern prints 1 more, and reviews don’t add ink.</p>
       <div class="collector-grid">${collector}</div>
     </div>
     <div class="prog-card" data-seg="practice"><h2>Your own sentences</h2>

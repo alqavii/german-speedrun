@@ -32,7 +32,7 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 - **Patterns** crack at 5 of 5, at 7 of the last 8, or sooner with quick answers. The first cards of a pattern show solved examples to work the rule out from, one of them from a `RIVALS` pattern when you have met one.
 - **Sentences** (`js/sentences.js`) are remembered like words, in `S.s`: `[box, due, last, misses, strength, difficulty, steps seen]`.
 - **Weak spots**: the tag you miss most (gender, cases...) gets up to a quarter of the cards in Mix.
-- **Ink**, counted in half colours: picking prints half a colour, recalling a whole one, recalling a word after three days half more, cracking a pattern two more. A spare half waits in `S.ink`.
+- **Ink**, counted in quarter colours (`INK_PER_COLOUR = 4`, so 20 colours finish a print): reviews of already-learned words, sentences or cracked patterns add no ink. Picking a new or learning card prints ¼ colour, recalling it prints ½ colour, and cracking a pattern prints 1 more. Pending quarters wait in `S.ink`.
 
 ## The course (`js/course.js`)
 

@@ -11,41 +11,44 @@
    q a question in German = right / wrong / wrong        Q the same in English
    s a sentence to practise from the next day on / another way to say it = English */
 const PATH_TEXT_1 = `
-# 1 | Hello! | Anna | f | A new house. Your neighbour is at your door with a cup in her hand.
+# 1 | Coffee or tea? | Lisa | f | Your first morning in Germany. You're at a café counter.
 w hallo | ~ |
 w danke | Ding = thing, drei = three | English th is often a German d.
 w bitte | | It has three jobs. Watch for them in the chat.
 w ja | | Say it like yeah without the last bit: ya.
 w nein | | It sounds exactly like the English number nine.
 w hi | ~ |
-< Hallo! = Hello!
-> Hi! = Hi!
-< Tim? = Tim?
-> Nein, Tom! = No, Tom!
-< Ja, Tom! Bitte, Tom! = Yes, Tom! Here you are, Tom!
++ Kaffee, Tee, Milch, Zucker = coffee, tea, milk, sugar
++ mit, oder = with, or
+< Hallo! Kaffee oder Tee? = Hello! Coffee or tea?
+> Hi! Kaffee, bitte. / Hallo! Kaffee, bitte. = Hi! Coffee, please.
+< Mit Milch? = With milk?
+> Ja, bitte! = Yes, please!
+< Mit Zucker? = With sugar?
+> Nein, danke. = No, thank you.
+< Bitte! = Here you are!
 > Danke! = Thank you!
 < Bitte! = You're welcome!
-r - | Bitte, Tom! = Here you are, Tom! ; Danke! Bitte! = Thank you! You're welcome! | Anna holds up a cup. Tom says: “Ja, bitte!” What does he mean? = Yes, please! / Yes, here you are! / Yes, you're welcome! | One word, three jobs | bitte comes from the old word for asking, a relative of “bid”. You say it when you ask (please), when you give (here you are) and when you are thanked (you're welcome).
-Q What does Anna say after “Danke!”? = Bitte! / Danke! / Hallo!
-s Hallo, Anna! = Hello, Anna!
-s Hi, Tom! = Hi, Tom!
+r - | Kaffee, bitte. = Coffee, please. ; Bitte! = Here you are! ; Danke! Bitte! = Thank you! You're welcome! | Lisa hands you a cup and says “Bitte!” What does she mean? = Here you are! / Please! / Thank you! | One word, three jobs | bitte comes from the old word for asking, a relative of “bid”. You say it when you ask (please), when you give (here you are) and when you are thanked (you're welcome).
+Q What do you order? = Coffee with milk, no sugar / Tea with sugar / Coffee with milk and sugar
+s Hallo! Kaffee, bitte. / Hi! Kaffee, bitte. = Hello! Coffee, please.
+s Hi! Tee, bitte. / Hallo! Tee, bitte. = Hi! Tea, please.
 s Ja, bitte! = Yes, please!
-s Nein, danke! = No, thank you!
-s Danke, Tom! = Thank you, Tom!
+s Nein, danke. = No, thank you.
+s Danke, Lisa! = Thank you, Lisa!
 
-# 2 | What's your name? | Anna | f | The next morning, on the stairs.
+# 2 | What's your name? | Anna | f | Your new flat. You're Tom. You meet your neighbour Anna on the stairs.
 w ich heiße ... | | Word for word: I am-called.
 w und | | It is “and” with a u.
 w nicht | | The same old word as naught.
 w ich | | Old English said ic. Later the end fell off, and I was left.
 w du | Ding = thing, danke = thank | It is the old English thou.
 w ein bisschen | Biss = bite, -chen = little | A little bite.
-+ Kaffee = coffee
 < Hallo! Ich heiße Anna. Und du? = Hello! My name is Anna. And you?
 > Ich heiße Tom. = My name is Tom.
 < Tim? = Tim?
 > Nein, nicht Tim. Tom! = No, not Tim. Tom!
-< Hi, Tom! Kaffee? = Hi, Tom! Coffee?
+< Oh, Tom! Kaffee? = Oh, Tom! Coffee?
 > Ja, bitte. Ein bisschen. = Yes, please. A little.
 < Bitte! = Here you are!
 > Danke, Anna! = Thank you, Anna!

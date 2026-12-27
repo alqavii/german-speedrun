@@ -94,12 +94,25 @@ function chatDecoys(it) {
   return shuffle(pool).slice(0, 250).map(i => [i.x.en, itemWords(i).filter(id => mine.has(id)).length - Math.abs(i.n - it.n) * .4]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([en]) => en);
 }
 
+/* Casual greetings that mean the same thing between friends or neighbours. Formal lines stay exact. */
+function alsoGreet(de, also = []) {
+  const out = [];
+  for (const s of [de, ...also]) {
+    if (/\b(Herr|Frau|Sie|Ihnen|Ihr)\b/.test(s)) continue;
+    if (/^Hallo(?=[!,.\s]|$)/.test(s)) out.push(s.replace(/^Hallo/, 'Hi'));
+    else if (/^Hi(?=[!,.\s]|$)/.test(s)) out.push(s.replace(/^Hi/, 'Hallo'));
+    else if (/^Hey(?:,\s+|\s+)[A-ZÄÖÜ]/.test(s)) out.push(s.replace(/^Hey/, 'Hi'), s.replace(/^Hey/, 'Hallo'));
+  }
+  return out;
+}
+
 /* key: which item. opt: {type, typeMore, audio, speak}, what the settings allow. step: which bend to ask, otherwise the next or a random one. */
 function sentCard(state, key, { type = false, typeMore = false, audio = false, speak = false, step = -1, mode = '' } = {}) {
   const it = sentItem(state, key); if (!it) return null;
   const { t, x } = it, ws = state.s?.[key], first = !ws, s = strengthOf(ws), c = { src: { t: 's', id: key }, level: it.level, sent: true, talk: true, note: true, g: '', sub: '' };
   /* the ways to ask for a whole German sentence when you have the English */
   const produce = (de, also, en, from, easy) => {
+    also = [...also, ...alsoGreet(de, also)];
     if (!from || !nothingNew(from, de)) also = [...also, ...[de, ...also].flatMap(alsoTurned)]; // "Heute hab ich" is as right as "Ich hab heute", unless the order is the exercise
     const n = sentToks(de).length, ways = [...(n <= 11 ? easy ? ['build', 'build'] : ['build'] : []), ...(type ? easy ? ['type'] : ['type', 'type', ...(typeMore ? ['type'] : [])] : []), ...(speak && !easy && de.length < 60 && !(from && nothingNew(from, de)) ? ['speak'] : [])]; // the microphone hears words, not their order
     const m = mode && mode !== 'hear' && mode !== 'dict' ? mode : any(ways.length ? ways : ['build']);
@@ -153,18 +166,19 @@ function sentCard(state, key, { type = false, typeMore = false, audio = false, s
    Without a microphone the same line is built from tiles, so the part works in a quiet room too. The short lines of a chat are typed: two tiles are no exercise. */
 function dialogCard(state, key, { type = false, audio = false, speak = false, turn = 0, how = 'cue' } = {}) {
   const x = SENT[key].x, at = x.mine[turn], me = x.lines[at], before = x.lines.slice(turn ? x.mine[turn - 1] + 1 : 0, at), heard = before.length ? { de: before.map(l => l.de).join(' '), en: before.map(l => l.en).join(' ') } : null, echo = how === 'echo';
-  const c = { src: { t: 's', id: key }, key: `${key}:${turn}`, level: x.level, sent: true, talk: true, note: true, g: '', sub: '', dlg: true, turn, how, mode: how, title: x.title, why: '', voice: x.sex, a: uniq([me.de, ...me.also]), full: me.de, en: me.en, ev: `${me.de} = ${me.en}`, deq: false, dir: 'en-de', q: me.en, sayAfter: me.de };
-  if (heard) Object.assign(c, { line: heard, told: heard }); else c.scene = x.scene;
+  const c = { src: { t: 's', id: key }, key: `${key}:${turn}`, level: x.level, sent: true, talk: true, note: true, g: '', sub: '', dlg: true, who: x.who, turn, how, mode: how, title: x.title, why: '', voice: x.sex, a: uniq([me.de, ...me.also, ...alsoGreet(me.de, me.also)]), full: me.de, en: me.en, ev: `${me.de} = ${me.en}`, deq: false, dir: 'en-de', q: me.en, sayAfter: me.de };
+  if (heard) Object.assign(c, { line: heard, told: heard });
+  if (!turn || !heard) c.scene = x.scene;
   c.log = x.lines.slice(0, at).map((l, i) => ({ me: l.me, de: l.de, en: l.en, now: !echo && i >= at - before.length })); // what was said so far. The last thing they said is for your ears first
   c.say = echo || !heard ? me.de : heard.de; c.hear = audio && (echo || !!heard); c.showQ = true; // you hear them, or in an echo yourself
   if (echo && heard) c.lead = heard.de; // first them, then you
-  const ask = echo ? 'say it after them' : heard ? 'answer in German' : 'you start';
+  const ask = !echo ? (heard ? `Reply to ${x.who}` : `Start the conversation with ${x.who}`) : '';
   if (!echo) c.sub = whichYou(me.de, me.en);
-  if (speak) return Object.assign(c, { kind: 'speak', ask: `${x.who}: ${ask}` }, echo ? { q: me.de, deq: true, dir: '', sub: esc(me.en) } : {});
+  if (speak) return Object.assign(c, { kind: 'speak', ask: echo ? 'Repeat your reply' : ask }, echo ? { q: me.de, deq: true, dir: '', sub: esc(me.en) } : {});
   const n = sentToks(me.de).length;
-  if (type && (n > 14 || SENT[key].path && n < 4)) return Object.assign(c, { kind: 'type', ask: `${x.who}: ${echo ? 'type what you hear' : ask}` });
-  if (n < 2) { const mine = [...x.mine.map(i => x.lines[i]), ...PATH[0].mine.map(i => PATH[0].lines[i])].filter(l => sentToks(l.de).length < 4).map(l => l.de); return Object.assign(c, { kind: 'pick', ask: `${x.who}: ${ask}`, opts: few(me.de, mine), a: me.de }); } // one word is no sentence to build
-  return Object.assign(c, { kind: 'build', lower: true, ask: `${x.who}: ${echo ? 'build what you hear' : ask}` }, tiles(me.de, me.also));
+  if (type && (n > 14 || SENT[key].path && n < 4)) return Object.assign(c, { kind: 'type', ask: echo ? 'Type your reply' : ask });
+  if (n < 2) { const mine = [...x.mine.map(i => x.lines[i]), ...PATH[0].mine.map(i => PATH[0].lines[i])].filter(l => sentToks(l.de).length < 4).map(l => l.de); return Object.assign(c, { kind: 'pick', ask: echo ? 'Pick your reply' : ask, opts: few(me.de, mine), a: me.de }); } // one word is no sentence to build
+  return Object.assign(c, { kind: 'build', lower: true, ask: echo ? 'Build your reply' : ask }, tiles(me.de, me.also));
 }
 /* The dialogue for today: one that is due, then a new one near your level, then the one that has waited longest. not: already done today */
 function nextDialog(state, not = [], now = Date.now()) {

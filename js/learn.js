@@ -103,10 +103,12 @@ function weakTag(state) {
   return l[0] && l[0].rate > .12 ? { ...l[0], share: hold((l[0].rate - .08) * .9, .05, .25) } : null;
 }
 
-/* ---------- Ink: colour is paid for by effort ----------
-   Counted in half colours. Picking from a list prints half a colour, recalling it yourself prints a whole one,
-   a word recalled after three days or more prints half extra, and cracking a pattern prints two more. */
-const inkFor = (card, { ws = null, cracked = false, now = Date.now() } = {}) => (isRecall(card) ? 2 : 1) + (ws && strengthOf(ws) > 0 && now - ws[2] >= 3 * DAY_MS ? 1 : 0) + (cracked ? 4 : 0);
+/* ---------- Ink: colour is paid for by new learning ----------
+   Counted in quarter colours (4 = 1 colour, 20 colours finish a print).
+   Reviews of already-learned words, sentences or cracked patterns add no ink.
+   Picking a new or learning card prints ¼ colour, recalling it prints ½ colour, and cracking a pattern prints 1 more. */
+const INK_PER_COLOUR = 4;
+const inkFor = (card, { ws = null, review = !!(ws && strengthOf(ws) > 0), cracked = false } = {}) => (review && !cracked ? 0 : (isRecall(card) ? 2 : 1)) + (cracked ? INK_PER_COLOUR : 0);
 
 /* ---------- Landscapes: the later ones are unlocked by cracking patterns ---------- */
 const crackedCount = state => PATTERNS.filter(p => state.p?.[p.id]?.c).length;

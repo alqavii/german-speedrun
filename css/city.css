@@ -13,11 +13,11 @@
 .city-nav .on{background:var(--sun);color:var(--night)}.city-nav .on:hover{background:color-mix(in oklab,var(--sun) 86%,var(--night))}.city-nav :focus-visible{outline-color:var(--sun);outline-offset:-3px}.city-list:not([hidden])~.city-nav,.city-nav:has(~.city-list:not([hidden])){display:none}
 /* What people say: paper with a printed shadow. A tap shows every word */
 .city-live{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
-.say{position:absolute;left:0;top:0;pointer-events:auto;text-align:left;background:#fffaf0;color:#2c1c40;border-radius:13px;padding:6px 12px 7px;max-width:min(290px,78vw);filter:drop-shadow(2px 3px 0 #2c1c4059);animation:say .16s ease-out;display:grid;gap:2px}
-.say::after{content:'';position:absolute;top:calc(100% - 1px);left:calc(var(--at,20px) - 7px);border:7px solid transparent;border-top:9px solid #fffaf0;border-bottom:0}
-.say b{font:700 17px/1.25 var(--d)}.say span,.say i{display:none;font-style:normal;font-size:15px;line-height:1.35}.say.open{padding:9px 14px 11px}.say.open span,.say.open i{display:block}.say span{color:#6a4f86}.say.open i{border-top:1px solid #2c1c4026;padding-top:4px;margin-top:3px}
+.city-live .say{position:absolute;left:0;top:0;pointer-events:auto;text-align:left;background:#fffaf0;color:#2c1c40;border-radius:13px;padding:6px 12px 7px;max-width:min(290px,78vw);filter:drop-shadow(2px 3px 0 #2c1c4059);animation:say .16s ease-out;display:grid;gap:2px}
+.city-live .say::after{content:'';position:absolute;top:calc(100% - 1px);left:calc(var(--at,20px) - 7px);border:7px solid transparent;border-top:9px solid #fffaf0;border-bottom:0}
+.city-live .say b{font:700 17px/1.25 var(--d)}.city-live .say span,.city-live .say i{display:none;font-style:normal;font-size:15px;line-height:1.35}.city-live .say.open{padding:9px 14px 11px}.city-live .say.open span,.city-live .say.open i{display:block}.city-live .say span{color:#6a4f86}.city-live .say.open i{border-top:1px solid #2c1c4026;padding-top:4px;margin-top:3px}
 @keyframes say{from{scale:.7;translate:0 10px}}
-@media (prefers-reduced-motion:reduce){.say{animation:none}}
+@media (prefers-reduced-motion:reduce){.city-live .say{animation:none}}
 .city-list{position:absolute;inset:0;z-index:2;overflow-y:auto;background:var(--bg);padding:clamp(18px,3vw,40px) max(5vw,16px) 110px}
 .city-list section{max-width:1240px;margin:0 auto 34px}.city-list h2{font-size:30px}.city-list ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px}.city-list section>.btn{margin-top:10px}
 .city-list li button{width:100%;height:100%;text-align:left;background:var(--block);border-radius:var(--cut);padding:11px 15px 12px;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline}.city-list li button:hover{background:var(--press)}
