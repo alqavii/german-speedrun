@@ -430,7 +430,11 @@ function speakHVPT(text, lv = 'A2', idx = 0, onEnd = null) {
 const phone = app; // the phone layout, see shell.js
 const shot = (seed, n, box) => `url("${printShot(seed, n, box)}")`;
 /* A wide frame shows more landscape at the sides; a narrow one crops them. Never the top or bottom. */
-const fitPrint = () => { const w = $('print-wrap'), g = w.firstElementChild; if (g && !phone.matches) g.setAttribute('preserveAspectRatio', w.clientWidth / w.clientHeight > .8 ? 'xMidYMid meet' : 'xMidYMid slice'); };
+const fitPrint = () => {
+  const w = $('print-wrap'), g = w.firstElementChild; if (!g || !w.clientHeight) return;
+  if (phone.matches) { g.setAttribute('preserveAspectRatio', 'xMidYMid slice'); g.setAttribute('viewBox', w.clientHeight > w.clientWidth * .7 ? '0 0 400 500' : stripBox(activePrintSeed(), 480, 280)); } // the whole picture where it has the room
+  else g.setAttribute('preserveAspectRatio', w.clientWidth / w.clientHeight > .8 ? 'xMidYMid meet' : 'xMidYMid slice');
+};
 const frame = new ResizeObserver(fitPrint); frame.observe($('print-wrap'));
 const activePrintSeed = () => S.set.pinPrint || S.seed;
 let pressed = { on: '', blocks: [] }; // what is on the press now
@@ -440,7 +444,7 @@ function drawPrint(fresh = 0) {
   root.setProperty('--night', print.inks.night); root.setProperty('--sun', print.accent);
   fresh = S.set.pinPrint ? 0 : +fresh;
   // Only the blocks that changed are drawn again: the whole picture after every answer would be slow on a phone
-  const wrap = $('print-wrap'), box = phone.matches ? stripBox(showSeed, 560, 190) : '0 0 400 500', blocks = printBlocks(showSeed, showFill, fresh, 'main'), on = print.id + box, svg = wrap.firstElementChild;
+  const wrap = $('print-wrap'), box = phone.matches ? stripBox(showSeed, 480, 280) : '0 0 400 500', blocks = printBlocks(showSeed, showFill, fresh, 'main'), on = print.id + box, svg = wrap.firstElementChild;
   if (svg && pressed.on === on) { blocks.forEach((b, i) => { if (b !== pressed.blocks[i]) svg.children[i].innerHTML = b; }); svg.setAttribute('aria-label', `${print.title}, ${showFill} of 20 blocks printed`); }
   else wrap.innerHTML = renderPrintSvg(showSeed, showFill, fresh, 'main', box);
   pressed = { on, blocks };
@@ -459,7 +463,7 @@ function openCurrentPrint() {
 }
 $('print-wrap').onclick = openCurrentPrint;
 $('print-wrap').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCurrentPrint(); } };
-phone.addEventListener('change', () => drawPrint());
+phone.addEventListener('change', () => { drawPrint(); if (viewNow === 'tables') tableHub(); else if (viewNow in HUB) refresh(); });
 function drawStrip() {
   const on = !['play', 'patterns', 'city'].includes(viewNow) && !(viewNow === 'blitz' && run);
   $('strip').hidden = !on;
@@ -467,9 +471,11 @@ function drawStrip() {
   if (on) $('strip').style.backgroundImage = openStoryId && viewNow === 'read' ? shot(storyPrint(openStoryId), S.stories[openStoryId]?.done ? 20 : 11, stripBox(storyPrint(openStoryId))) : openBookId && viewNow === 'read' ? shot(bookPrint(openBookId), 14, stripBox(bookPrint(openBookId))) : shot(showSeed, S.set.pinPrint ? 20 : Math.max(S.fill, 12), stripBox(showSeed));
 }
 function openSheet(html, seed = activePrintSeed(), n = S.set.pinPrint ? 20 : Math.max(S.fill, 12)) {
-  $('sheet-in').innerHTML = html; $('sheet-art').hidden = !seed; if (seed) $('sheet-art').style.backgroundImage = shot(seed, n, stripBox(seed, 760, 130));
+  $('sheet-in').onclick = null; $('sheet-in').innerHTML = html; $('sheet-art').hidden = !seed; if (seed) $('sheet-art').style.backgroundImage = shot(seed, n, stripBox(seed, 760, 130));
   cur?.pauseTimer?.(); stopClock();
-  const d = $('sheet'); if (!d.open) d.showModal(); $('sheet-in').focus({ preventScroll: true }); d.scrollTop = $('sheet-in').scrollTop = 0; if ($('s-close')) $('s-close').onclick = () => d.close();
+  // On a phone the buttons at the end stay in place while the pages turn, and the cross closes the sheet
+  const d = $('sheet'), last = $('sheet-in').lastElementChild; $('sheet-foot').replaceChildren(); if (app.matches) { if (!last?.querySelector('.stay')) $('s-close')?.remove(); if (last?.matches('.row')) { if (last.children.length) $('sheet-foot').append(last); else last.remove(); } }
+  if (!d.open) d.showModal(); $('sheet-in').focus({ preventScroll: true }); d.scrollTop = 0; Pager.first($('sheet-in')); if ($('s-close')) $('s-close').onclick = () => d.close();
 }
 function openPrint(seed) {
   const { print } = getPrintMeta(seed);
@@ -904,7 +910,11 @@ function tellWord(back, sw) {
 const justDone = c => performance.now() - (c.doneAt || 0) < 350; // the second tap of a double press answers nothing
 const TOUCH = matchMedia('(pointer:coarse)');
 addEventListener('visibilitychange', () => { if (cur) cur.away = true; }); // a card you left open tells nothing about your speed
+/* A small phone: when a card needs more than one page, the picture gives it its room, and comes back with the next card */
+const freshCard = () => { $('v-play').classList.remove('tight'); Pager.first($('card-shell')); };
+$('card-shell').addEventListener('page', e => { if (e.detail.n > 1 && cur?.card && !cur.done && viewNow === 'play') $('v-play').classList.add('tight'); });
 function show(root, card, done, quick) {
+  if (root.id === 'card') freshCard();
   clearTimeout(cur?.timer);
   stopSpeechRec();
   stopStoryAudio();
@@ -1008,16 +1018,16 @@ function show(root, card, done, quick) {
     const showWhy = (!ok && (why || !fixed && rule)) || (ok && !!why && (hold || (card.note && !quick)));
     const w = me.words, named = l => l.slice(0, 4).map(id => `<b lang="de">${esc(WORD[id].de.replace(/\s*\.\.\./, ''))}</b>`).join(', '); // a sentence that went wrong: which of its words you had, and which come back
     const wordsHtml = !ok && w && !w.blank && (w.full.length || w.missed.length) ? `<p class="note">${w.full.length ? `You remembered ${named(w.full)}. ` : ''}${w.missed.length ? `Coming back soon: ${named(w.missed)}.` : ''}</p>` : '';
-    back.innerHTML = `<div class="back-timer" hidden><i></i></div><div><p class="tag">${card.kind === 'show' ? 'A new word' : ok ? (me.quick ? 'Right, and quick' : 'Right') : me.shown ? 'Here it is' : 'Not quite'}${quick ? `${ok ? '' : '<span>−3 seconds</span>'}<span>The clock waits for you</span>` : ''}${ok && card.kind !== 'show' ? `<span>+${me.gained} XP</span>${me.ink > 0 ? `<span class="ink">${colourText(me.ink)}</span>` : ''}${w?.full.length ? `<span>${w.full.length} word${w.full.length > 1 ? 's' : ''} remembered</span>` : me.side && !quick ? `<span>${me.side} other word${me.side > 1 ? 's' : ''} refreshed</span>` : ''}` : ''}</p><p class="sol">${sol}</p>` +
+    back.innerHTML = `<div class="back-timer" hidden><i></i></div><div class="back-in"><p class="tag">${card.kind === 'show' ? 'A new word' : ok ? (me.quick ? 'Right, and quick' : 'Right') : me.shown ? 'Here it is' : 'Not quite'}${quick ? `${ok ? '' : '<span>−3 seconds</span>'}<span>The clock waits for you</span>` : ''}${ok && card.kind !== 'show' ? `<span>+${me.gained} XP</span>${me.ink > 0 ? `<span class="ink">${colourText(me.ink)}</span>` : ''}${w?.full.length ? `<span>${w.full.length} word${w.full.length > 1 ? 's' : ''} remembered</span>` : me.side && !quick ? `<span>${me.side} other word${me.side > 1 ? 's' : ''} refreshed</span>` : ''}` : ''}</p><p class="sol">${sol}</p>` +
       (fixed ? `<div class="fix">${fix.notes.map(n => `<p>${hl(n)}</p>`).join('')}</div>` : '') +
       (twin ? '<p class="note">Your order is just as right as this one.</p>' : '') +
       (missed && bare(card.full) !== answer && (!card.lit || card.lit.parts) ? `<p class="note">${solved(card)}</p>` : '') + (subNote && (subNote !== answer || first && ok) ? `<p class="note${hold || first && ok ? ' mean' : ''}">${esc(subNote)}</p>` : '') + wordsHtml +
       (card.lit && !(quick && ok) ? `<div class="lit-row">${litHtml(card.lit)}${card.lit.why ? `<p class="why">${esc(card.lit.why)}</p>` : ''}</div>` : '') +
       exHtml +
       (showWhy ? `<p class="why">${hl(why || rule)}</p>` : '') + (ok && !quick && patObj && pst(patObj.id).c ? `<p class="rule-line">${esc(patObj.formula || patObj.title)}</p>` : '') +
-      `</div><div class="back-btns"><button class="plain say" type="button">Hear <kbd>R</kbd></button><button class="plain slow" type="button">Slow <kbd>S</kbd></button>${ex && !['meet', 'show'].includes(card.mode) ? '<button class="plain say-ex" type="button">Sentence</button>' : ''}${!ok && choseText && (card.src.t === 's' || card.sent || card.kind === 'build') && ['type', 'speak', 'build'].includes(card.kind) && (!card.hear || (card.dlg && card.how === 'cue')) && canCloud ? `<button class="plain mine-too" type="button">${fix.sure ? 'Is mine right too?' : 'Explain my mistake'}</button>` : ''}<button class="btn go" type="button">${card.kind === 'show' ? 'Got it' : 'Continue'}</button></div>`;
+      `</div><div class="back-btns"><button class="plain say" type="button" aria-label="Hear"><span class="only-wide">Hear <kbd>R</kbd></span><span class="only-phone">${VOL_ICON_ON}</span></button><button class="plain slow" type="button">Slow <kbd>S</kbd></button>${ex && !['meet', 'show'].includes(card.mode) ? '<button class="plain say-ex" type="button">Sentence</button>' : ''}${!ok && choseText && (card.src.t === 's' || card.sent || card.kind === 'build') && ['type', 'speak', 'build'].includes(card.kind) && (!card.hear || (card.dlg && card.how === 'cue')) && canCloud ? `<button class="plain mine-too" type="button">${fix.sure ? 'Is mine right too?' : 'Explain my mistake'}</button>` : ''}<button class="btn go" type="button">${card.kind === 'show' ? 'Got it' : 'Continue'}</button></div>`;
 
-    const canTap = !quick && tapWords(back, card);
+    const canTap = !quick && tapWords(back, card); if (app.matches) foldBack(back);
     back.onclick = e => {
       if (!e.target.closest('button,a') && me.timer) me.pauseTimer();
       const sw = canTap && e.target.closest('.sw'); if (sw) tellWord(back, sw);
@@ -1283,14 +1293,11 @@ function streakDays() {
   return n;
 }
 
-/* A beginner sees today's plan and Mix, and the mode that is on. The other ways to practise are behind More. */
-let moreModes = false;
-function drawModeBar() {
-  const due = dueCount();
-  const wk = weakPatterns().length + Object.keys(S.misses).length;
-  const savedCnt = S.saved.p.length + S.saved.w.length;
+/* The ways to practise: name, how much waits there, and whether nothing does */
+function playModes() {
+  const due = dueCount(), wk = weakPatterns().length + Object.keys(S.misses).length;
   const dailyDone = S.daily && S.daily.day === dayKey() && S.daily.stage === 'done';
-  const modes = [
+  return [
     ['daily', 'Today', dailyDone ? '✓' : '', false],
     ['mix', 'Mix', '', false],
     ['talk', 'Sentences', '', false],
@@ -1298,8 +1305,19 @@ function drawModeBar() {
     ['review', 'Due', due ? String(due) : '', due === 0],
     ['new', 'New', '', false],
     ['weak', 'Weak', wk ? String(wk) : '', wk === 0],
+    ...(S.mode === 'write' ? [['write', 'Write', '', false]] : []),
   ];
-  if (S.mode === 'write') modes.push(['write', 'Write', '', false]);
+}
+function setMode(m) {
+  const none = playModes().find(x => x[0] === m)?.[3]; picked();
+  if (none) { S.mode = 'mix'; toast(m === 'review' ? 'Nothing is due right now, so here is Mix.' : 'No weak spots yet, so here is Mix.'); } else S.mode = m;
+  S.focus = ''; save(); next();
+}
+/* A beginner sees today's plan and Mix, and the mode that is on. The other ways to practise are behind More.
+   A phone shows only the mode that is on, and a tap on it opens them all, see openModes() in js/phone.js. */
+let moreModes = false;
+function drawModeBar() {
+  const savedCnt = S.saved.p.length + S.saved.w.length, modes = playModes();
   const few = !moreModes && !storyReady(S), shown = few ? modes.filter(([id]) => id === 'daily' || id === 'mix' || id === S.mode) : modes;
   let html = S.focus ? '' : shown.map(([id, label, cnt, empty]) => `<button type="button" class="pill ${S.mode === id && !S.focus ? 'on' : ''} ${empty ? 'empty' : ''}" data-mode="${id}">${label}${cnt ? `<span class="cnt">${cnt}</span>` : ''}</button>`).join('') + (few ? '<button type="button" class="pill" data-more-modes aria-expanded="false">More</button>' : '');
   if (!S.focus && savedCnt > 0) {
@@ -1325,13 +1343,7 @@ function drawModeBar() {
   $('mode-bar').querySelectorAll('[data-open-saved]').forEach(b => b.onclick = () => {
     picked(); S.focus = 'saved'; save(); next();
   });
-  $('mode-bar').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
-    const m = b.dataset.mode; picked();
-    if (m === 'review' && due === 0) { S.mode = 'mix'; toast('Nothing is due right now, so here is Mix.'); }
-    else if (m === 'weak' && wk === 0) { S.mode = 'mix'; toast('No weak spots yet, so here is Mix.'); }
-    else { S.mode = m; }
-    S.focus = ''; save(); next();
-  });
+  $('mode-bar').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => app.matches && b.dataset.mode === S.mode ? openModes() : setMode(b.dataset.mode));
 }
 $('legend').hidden = S.set.onboarded || S.ans > 8;
 $('lg-close').onclick = () => { S.set.onboarded = true; save(); $('legend').hidden = true; };
@@ -1449,8 +1461,8 @@ function showWelcome() {
   $('card').innerHTML = `<div class="welcome">
     <p class="ask">German Speedrun</p>
     <h1>Learn German by spotting patterns</h1>
-    <p class="lead">One small chat a day: hear it, spot the rule in it, then say your side yourself. Every right answer prints colour into a German landscape.</p>
-    <p class="welcome-chips"><span><i class="chip r">der</i> <i class="chip e">die</i> <i class="chip s">das</i></span><span>These colours always mean gender. Green is right, red is wrong.</span></p>
+    <p class="lead x">One small chat a day: hear it, spot the rule in it, then say your side yourself. Every right answer prints colour into a German landscape.</p>
+    <p class="welcome-chips"><span><i class="chip r">der</i> <i class="chip e">die</i> <i class="chip s">das</i></span><span>These colours always mean gender.<span class="x"> Green is right, red is wrong.</span></span></p>
     <h2 class="welcome-q">Are you new to German, or do you know some?</h2>
     <div class="welcome-choices">
       <button type="button" class="choice-card primary" id="w-new"><b>I’m new to German</b><span>Start with your first chat: six words, a few lines of everyday German, and what every word in them means.</span></button>
@@ -1504,7 +1516,7 @@ function showMake(task, draft = '') {
     <div class="row make-acts">${task.de ? '<button class="plain" type="button" id="mk-ex">Show me one</button>' : ''}<button class="plain" type="button" id="mk-other">Something else</button></div>
     <p class="model" id="mk-model" hidden></p><p class="fine">Checked by Google’s free Gemini. Google may read what is sent, so leave out private details.</p>
     <div class="back" aria-live="polite"></div>`;
-  $('card').classList.remove('enter'); void $('card').offsetWidth; $('card').classList.add('enter'); $('card-shell').scrollTop = 0;
+  $('card').classList.remove('enter'); void $('card').offsetWidth; $('card').classList.add('enter'); freshCard();
   const root = $('card'), box = $('mk-in'), go = $('mk-go'), back = root.querySelector('.back'), me = cur = { root, done: false, ok: false, timer: 0, making: true };
   const model = () => { const m = $('mk-model'); m.hidden = false; m.innerHTML = `<b lang="de">${esc(task.de)}</b> ${esc(task.en)}`; };
   const leave = () => { stopSpeechRec(); next(); };
@@ -1531,7 +1543,7 @@ function showMake(task, draft = '') {
     const kept = keep ? keepOwn(S, keep[0], keep[1], NOW()) : '', xp = verdict === 'perfect' ? 40 : 30; // trying is what counts, so a mistake costs next to nothing
     addStrandMinutes(S, devId, 'o', 2);
     step1(); reward(me.ok, xp, 4); if (me.ok) sfx.ok(2);
-    back.className = `back on wide ${me.ok ? 'yes' : 'try'}`; back.innerHTML = `<div class="back-timer" hidden><i></i></div><div><p class="tag">${MADE[verdict]?.[0] || 'Done'}<span>+${xp} XP</span><span>${colourText(4)}</span></p>${html}${kept ? '<p class="note">This sentence comes back tomorrow.</p>' : ''}</div><div class="back-btns">${keep ? '<button class="plain say" type="button">Hear <kbd>R</kbd></button>' : ''}<button class="btn go" type="button">Continue</button></div>`;
+    back.className = `back on wide ${me.ok ? 'yes' : 'try'}`; back.innerHTML = `<div class="back-timer" hidden><i></i></div><div class="back-in"><p class="tag">${MADE[verdict]?.[0] || 'Done'}<span>+${xp} XP</span><span>${colourText(4)}</span></p>${html}${kept ? '<p class="note">This sentence comes back tomorrow.</p>' : ''}</div><div class="back-btns">${keep ? '<button class="plain say" type="button">Hear <kbd>R</kbd></button>' : ''}<button class="btn go" type="button">Continue</button></div>`;
     if (keep) { const say = () => speak(keep[0], true, .92); back.querySelector('.say').onclick = say; cur.card = { src: { t: 's', id: 'o:' }, say: keep[0], hear: true }; speak(keep[0]); }
     me.next = leave; back.querySelector('.go').onclick = me.next; save(); hud(); drawDailyBar();
     if (!TOUCH.matches) back.querySelector('.go').focus({ preventScroll: true });
@@ -1543,7 +1555,7 @@ function showMake(task, draft = '') {
     me.busy = false; if (cur !== me) return; go.disabled = false; go.textContent = 'Check it';
     if (fail) {
       if (task.de) model();
-      back.className = 'back on wide try'; back.innerHTML = `<div class="back-timer" hidden><i></i></div><div><p class="tag">Not checked</p><p class="note">${esc(fail)}${task.de ? ' Compare yours with the example above.' : ''}</p></div><div class="back-btns"><button class="plain" type="button" id="mk-again">Try again</button><button class="btn go" type="button">Move on</button></div>`;
+      back.className = 'back on wide try'; back.innerHTML = `<div class="back-timer" hidden><i></i></div><div class="back-in"><p class="tag">Not checked</p><p class="note">${esc(fail)}${task.de ? ' Compare yours with the example above.' : ''}</p></div><div class="back-btns"><button class="plain" type="button" id="mk-again">Try again</button><button class="btn go" type="button">Move on</button></div>`;
       $('mk-again').onclick = () => root.querySelector('form').requestSubmit(); back.querySelector('.go').onclick = () => { step1(); reward(true, 20, 2); save(); hud(); leave(); };
       return;
     }
@@ -1668,7 +1680,7 @@ function showDailyStory(dr) {
       wrap.innerHTML = '<button type="button" class="btn" id="ds-finish">Done with this story</button>';
       $('card').querySelector('.story-quiz').appendChild(wrap);
       $('ds-finish').onclick = () => finishStory(false);
-      wrap.scrollIntoView({ block: 'nearest' });
+      bring(wrap, { block: 'nearest' });
     }
   };
   const microHtml = microCT.gaps.length ? `<div class="micro-ctest" id="ds-mct">
@@ -1682,15 +1694,15 @@ function showDailyStory(dr) {
     <div class="segs" role="group" aria-label="Parts of the story"><button type="button" data-go="story">Story</button><button type="button" data-go="quiz">Questions</button></div>
     <div class="row tools" data-seg="story">
       <button type="button" class="btn" id="ds-play">Read it to me</button>
-      <button type="button" class="btn alt" id="ds-slow">Slowly</button>
+      <button type="button" class="btn alt extra" id="ds-slow">Slowly</button>
       <button type="button" class="btn alt" id="ds-stop" hidden>Stop</button>
       <button type="button" class="pill" id="ds-en">Show English</button>
-      ${canCloud ? '<button type="button" class="plain" id="ds-mine" style="margin-left:auto">A new one with my words</button>' : ''}
-      <button type="button" class="plain" id="ds-book"${canCloud ? '' : ' style="margin-left:auto"'}>Read ${esc(nextBook(S).who)} instead</button>
-      <button type="button" class="plain" id="ds-skip">Skip story</button>
+      ${canCloud ? '<button type="button" class="plain extra" id="ds-mine" style="margin-left:auto">A new one with my words</button>' : ''}
+      <button type="button" class="plain extra" id="ds-book"${canCloud ? '' : ' style="margin-left:auto"'}>Read ${esc(nextBook(S).who)} instead</button>
+      <button type="button" class="plain extra" id="ds-skip">Skip story</button>${MORE_TOOLS}
     </div>
     ${veil ? '<div class="row veil-row" data-seg="story" id="ds-veil"><button type="button" class="btn" id="ds-listen">Listen first</button><button type="button" class="plain" id="ds-show">Show the text</button></div>' : ''}
-    <div class="story-body box${veil ? ' veiled' : ''}" id="ds-body" data-seg="story">${story.sentences.map((st, i) => `<div class="sent" data-s="${i}"><div class="sent-top">${whoHtml(story, i)}<div class="sent-de" lang="de">${st.de.replace(WORD_RE, m => `<span class="sw" data-sw="${esc(m)}">${m}</span>`)}</div><div class="sent-acts"><button type="button" class="ico-btn" data-say="${i}">Hear</button></div></div><div class="sent-en" data-en="${i}" hidden>${enLine(story, i)}</div></div>`).join('')}<button type="button" class="btn to-quiz" id="ds-to-quiz" data-go="quiz">Answer closed-book questions</button></div>
+    <div class="story-body box${veil ? ' veiled' : ''}" id="ds-body" data-seg="story">${story.sentences.map((st, i) => `<div class="sent" data-s="${i}"><div class="sent-top">${whoHtml(story, i)}<div class="sent-de" lang="de">${st.de.replace(WORD_RE, m => `<span class="sw" data-sw="${esc(m)}">${m}</span>`)}</div><div class="sent-acts"><button type="button" class="ico-btn" data-say="${i}" aria-label="Hear"><span class="only-wide">Hear</span><span class="only-phone">${VOL_ICON_ON}</span></button></div></div><div class="sent-en" data-en="${i}" hidden>${enLine(story, i)}</div></div>`).join('')}<button type="button" class="btn to-quiz" id="ds-to-quiz" data-go="quiz">Answer closed-book questions</button></div>
     <div id="ds-pop" class="word-pop" hidden></div>
     <div class="story-quiz box" data-seg="quiz"><div class="ds-fold"><h3>Quick check</h3><button type="button" class="plain" id="ds-peek">${quizFolded ? 'Peek at the story' : 'Hide story while answering'}</button></div>${story.quiz.map((q, qi) => `<div class="sq" data-qi="${qi}"><b>${qi + 1}. ${esc(q.q)}</b><div class="sq-opts">${dOrder[qi].map(o => `<button type="button" data-qo="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="sq-why" hidden></div></div>`).join('')}${microHtml}</div>
   </div>`;
@@ -1708,7 +1720,7 @@ function showDailyStory(dr) {
       if (i >= story.sentences.length) { readAudio = null; unveil(); if ($('ds-stop')) $('ds-stop').hidden = true; document.querySelectorAll('#ds-body .sent.speaking').forEach(el => el.classList.remove('speaking')); return; }
       document.querySelectorAll('#ds-body .sent.speaking').forEach(el => el.classList.remove('speaking'));
       const row = document.querySelector(`#ds-body .sent[data-s="${i}"]`);
-      if (row) { row.classList.add('speaking'); if (app.matches) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      if (row) { row.classList.add('speaking'); if (app.matches) bring(row); }
       const u = new SpeechSynthesisUtterance(story.sentences[i].de), as = lineVoice(story, i);
       u.voice = as.voice; u.lang = as.voice.lang; u.pitch = as.pitch; u.rate = rate; u.volume = S.set.vol > 0 ? S.set.vol / 100 : 0.4;
       i++;
@@ -1864,13 +1876,14 @@ function showStart(dr) {
       : dr.short ? ['Today', 'Only the reviews', `“${u.title}” is there when you want it.`] : [trackLabel(u), u.title, u.scene];
   drawDailyBar(); drawCheckupBanner(); $('rack').innerHTML = '';
   const days = streakDays(); headLine('Today', days > 1 ? `${days} days in a row.` : 'A little every day is what counts.');
-  $('card').innerHTML = `<div class="win start"><div><p class="kick">${esc(head[0])}</p><h2>${esc(head[1])}</h2>${head[2] ? `<p>${esc(head[2])}</p>` : ''}</div>
+  $('card').innerHTML = `<div class="win start"><div><p class="kick">${esc(head[0])}</p><h2>${esc(head[1])}</h2>${head[2] ? `<p class="x">${esc(head[2])}</p>` : ''}</div>
     <button class="btn go" id="dy-go" type="button">${begun ? `Continue, ${plural(mins, 'minute')} left` : `Start, about ${plural(mins, 'minute')}`}</button>
     <ol class="parts">${dayParts(dr).map((s, i) => { if (!partOf(dr, s).target) return ''; const [what, much] = partText(dr, s); return `<li class="${i < at ? 'done' : i === at && begun ? 'now' : ''}"><b>${PART_NAMES[s]}</b><span>${esc(what)}</span><small>${i < at ? 'done' : much}</small></li>`; }).join('')}</ol>
     <div class="row alts">${only ? `<button class="plain" id="dy-only" type="button">Only the reviews, ${plural(only, 'minute')}</button>` : ''}${u && dr.short ? '<button class="plain" id="dy-anyway" type="button">The chat anyway</button>' : ''}${u ? '<button class="plain" id="dy-kind" data-to="long" type="button">The long run instead</button>' : onRoad() && nextChat(S) ? '<button class="plain" id="dy-kind" data-to="chat" type="button">The chat instead</button>' : ''}${onRoad() ? `<button class="plain" id="dy-track" type="button">Switch level (${S.wordFloor})</button>` : ''}${pastChats().length ? '<button class="plain" id="dy-past" type="button">The story so far</button>' : ''}</div>
+    <button class="btn alt only-phone" id="dy-more" type="button">More</button>
     ${u ? roadHtml(u) : ''}</div>`;
   const go = () => openDay(ensureDailyRun()), on = (id, f) => { if ($(id)) $(id).onclick = f; };
-  on('dy-go', go); on('dy-only', () => anotherRun({ short: true })); on('dy-anyway', () => anotherRun({ force: true })); on('dy-track', openTrackSheet); on('dy-past', openPast);
+  on('dy-go', go); on('dy-more', openModes); on('dy-only', () => anotherRun({ short: true })); on('dy-anyway', () => anotherRun({ force: true })); on('dy-track', openTrackSheet); on('dy-past', openPast);
   on('dy-kind', () => { S.set.day = $('dy-kind').dataset.to; const now = ensureDailyRun(); if (untouched(now)) { makeRun(); save(); next(); } else anotherRun(); });
   cur = { root: $('card'), done: true, ok: false, next: go, start: true, timer: 0 }; hud();
 }
@@ -1881,7 +1894,7 @@ const chatUi = (u, more) => ({ hears: canListenNow, stop: stopStoryAudio, speak:
 function showChat(dr, u) {
   drawDailyBar(); drawCheckupBanner(); $('rack').innerHTML = '';
   headLine(u.title, `${trackLabel(u)}, with ${u.who}`);
-  $('card').innerHTML = ''; $('card').classList.remove('enter'); $('card-shell').scrollTop = 0;
+  $('card').innerHTML = ''; $('card').classList.remove('enter'); freshCard();
   cur = { root: $('card'), done: false, ok: false, timer: 0, reading: true };
   chatPage($('card'), u, chatUi(u, { done: tapped => {
     const now = lastAnswer = NOW(); dr = todays(dr);
@@ -1913,32 +1926,33 @@ function showDailyResults(dr) {
     ${nums(u ? [[trackDone(S, ut), `of ${ut.to - ut.from + 1} ${ut.level} chats`], [trackHeld(S, ut), `of ${trackWords(ut)} ${ut.level} words`], ...(newW.length ? [[`+${newW.length}`, 'new today']] : []), [days, days === 1 ? 'day in a row' : 'days in a row']]
     : [[dr.n, 'cards'], [`${dr.n ? Math.round(dr.ok / dr.n * 100) : 100}%`, 'right'], [days, days === 1 ? 'day in a row' : 'days in a row'], [`${month}${month > dr.base ? `<small> +${month - dr.base} today</small>` : ''}`, 'words you would still know in a month']])}
     ${rest && rest.stage !== 'done' ? `<button class="btn" id="dr-go" type="button">${rest.kind === 'chat' ? 'Now the chat' : 'Now the new part'}, about ${plural(runMinutes(rest), 'minute')}</button>` : ''}
-    ${played ? `<p><b>${esc(u.rule.title)}.</b> ${esc(u.rule.why)}</p>` : ''}
-    ${newW.length ? `<div><p>New today, tap to hear:</p><div class="exs">${newW.map(w => `<button type="button" data-drsay="${esc(withArt(w))}"><b lang="de">${esc(withArt(w))}</b> ${esc(w.en)}</button>`).join('')}</div></div>` : ''}
-    ${spoke.length ? `<p>Conversations: ${spoke.map(x => `<b>${esc(x.x.title)}</b>`).join(', ')}</p>` : ''}
-    ${cracked.length ? `<p>Patterns cracked: ${cracked.map(p => `<b>${esc(p.title)}</b>`).join(', ')}</p>` : ''}
-    ${dr.book ? `<p>You read a page of <b lang="de">${esc(BOOK[dr.book].title)}</b> (${esc(BOOK[dr.book].by)}).</p>` : reads.length ? `<p>Read: ${reads.map(s => `<b>${esc(s.title)}</b> (${s.level})`).join(', ')}</p>` : ''}
-    <p>${coming}</p>
+    ${played ? `<p class="x"><b>${esc(u.rule.title)}.</b> ${esc(u.rule.why)}</p>` : ''}
+    ${newW.length ? `<div class="x"><p class="leads">New today, tap to hear:</p><div class="exs">${newW.map(w => `<button type="button" data-drsay="${esc(withArt(w))}"><b lang="de">${esc(withArt(w))}</b> ${esc(w.en)}</button>`).join('')}</div></div>` : ''}
+    ${spoke.length ? `<p class="x">Conversations: ${spoke.map(x => `<b>${esc(x.x.title)}</b>`).join(', ')}</p>` : ''}
+    ${cracked.length ? `<p class="x">Patterns cracked: ${cracked.map(p => `<b>${esc(p.title)}</b>`).join(', ')}</p>` : ''}
+    ${dr.book ? `<p class="x">You read a page of <b lang="de">${esc(BOOK[dr.book].title)}</b> (${esc(BOOK[dr.book].by)}).</p>` : reads.length ? `<p class="x">Read: ${reads.map(s => `<b>${esc(s.title)}</b> (${s.level})`).join(', ')}</p>` : ''}
+    <p class="x">${coming}</p>
     ${u ? roadHtml(u) : ''}
-    ${fast ? `<div class="finisher-box">
+    ${fast ? `<div class="finisher-box x">
       <div><b>One minute for speed</b><small>Only words you know. The aim is to answer without thinking.</small></div>
       <div class="row"><button class="btn alt" id="dr-known-blitz" type="button">Start the minute</button><button class="btn alt" id="dr-speak" type="button">Another conversation</button></div>
     </div>
-    <div class="finisher-box">
+    <div class="finisher-box x">
       <div><b>Now hear real Germans</b><small><a href="${esc(native.url)}" target="_blank" rel="noopener">${esc(native.name)}</a>. ${esc(native.note)} Most voices here are a computer’s, so this part matters.</small></div>
       <div class="row">${[10, 20].map(n => `<button class="btn alt" data-heard="${n}" type="button">I listened ${n} min</button>`).join('')}</div>
     </div>` : ''}
-    <div><p class="fine">If you want more:</p><div class="row">
-      ${played ? '<button class="btn alt" id="dr-say" type="button">Say it once more</button>' : ''}
+    <div class="fin-more"><p class="fine only-wide">If you want more:</p><div class="row">
+      ${played ? '<button class="btn alt x" id="dr-say" type="button">Say it once more</button>' : ''}
       ${dr.short ? '' : u && more ? '<button class="btn alt" id="dr-more" type="button">One more chat</button>' : '<button class="btn alt" id="dr-again" type="button">One more run</button>'}
-      <button class="btn alt" id="dr-mix" type="button">Free practice</button>
-      ${pastChats().length ? '<button class="btn alt" id="dr-past" type="button">The story so far</button>' : ''}
+      <button class="btn alt x" id="dr-mix" type="button">Free practice</button>
+      ${pastChats().length ? '<button class="btn alt x" id="dr-past" type="button">The story so far</button>' : ''}
+      <button class="btn alt only-phone" id="dr-open" type="button">More</button>
     </div></div>
   </div>`;
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   $('card').querySelectorAll('[data-drsay]').forEach(b => b.onclick = () => speak(b.dataset.drsay, true));
   on('dr-go', () => anotherRun({ force: true, skip: true })); on('dr-more', () => anotherRun({ force: true, skip: true })); on('dr-again', () => anotherRun());
-  on('dr-say', () => sayAgain(chatKey(u))); on('dr-past', openPast);
+  on('dr-open', () => { $('card').querySelector('.finish').classList.add('open'); $('dr-open').remove(); }); on('dr-say', () => sayAgain(chatKey(u))); on('dr-past', openPast);
   on('dr-mix', () => { S.mode = 'mix'; S.focus = ''; picked(); save(); next(); });
   on('dr-known-blitz', () => {
     location.hash = 'blitz';
@@ -1946,7 +1960,7 @@ function showDailyResults(dr) {
   });
   on('dr-speak', () => { picked(); S.mode = 'speak'; S.focus = ''; talk = null; save(); next(); });
   $('card').querySelectorAll('[data-heard]').forEach(b => b.onclick = () => { addStrandMinutes(S, devId, 'i', +b.dataset.heard); save(); b.disabled = true; b.textContent = 'Noted'; });
-  $('card-shell').scrollTop = 0;
+  freshCard();
   cur = { root: $('card'), done: true, ok: true, next: null, ended: runId(dr), timer: 0 }; hud(); // the day ends here: no key leads on
 }
 
@@ -1994,7 +2008,7 @@ function chatNext(dr) {
 }
 function showCard(c) {
   if (scrollY) scrollTo(0, 0);
-  $('card-shell').scrollTop = 0;
+  freshCard();
   step++; recent = [c.key, ...recent].slice(0, 10); c.fresh ||= freshOn(c);
   meta(c); drawDailyBar(); drawCheckupBanner(); drawRack(c);
   const me = show($('card'), c, (ok, me) => answered(c, ok, me)); me.next = next;
@@ -2131,10 +2145,11 @@ function openSync() {
     openSheet(`<h2 id="s-title">Your save is protected</h2><p class="lead">${savePass() ? 'That passphrase does not fit. Try it once more.' : 'Type your passphrase once, and this device remembers it.'}</p>
       <form class="typed long" id="pass-form"><input id="pass-in" type="password" autocomplete="current-password" aria-label="Passphrase"><button class="btn" type="submit">Unlock</button></form>
       <p class="note">Until then your progress is saved on this device only.</p>
-      <div class="row"><button class="btn alt" id="s-close" type="button">Not now</button></div>`);
+      <div class="row"><button class="btn alt stay" id="s-close" type="button">Not now</button></div>`);
     $('pass-in').focus({ preventScroll: true });
     $('pass-form').onsubmit = async e => {
-      e.preventDefault(); const pass = $('pass-in').value.trim(); if (!pass) return;
+      e.preventDefault(); const pass = $('pass-in').value.trim(), go = e.target.querySelector('.btn'); if (!pass || go.disabled) return;
+      go.disabled = true; go.textContent = 'Checking…'; // one check at a time: the answer draws this sheet again
       try { localStorage.setItem(PASS_KEY, pass); } catch { }
       passAsked = true; const ok = await syncPull(true); if (!$('pass-form')) return;
       if (!ok) { openSync(); return; }
@@ -2296,7 +2311,7 @@ function sheet(p, reveal) {
   if ($('s-mark')) $('s-mark').onclick = () => { const st = pst(p.id); st.c = NOW(); st.box = 2; st.due = NOW() + PATTERN_GAPS[2]; save(); d.close(); refresh(); toast('Marked as known'); };
   if ($('s-from')) $('s-from').onclick = () => { d.close(); S.from = i; S.focus = ''; save(); toast('The route now starts here'); playNow(); };
 }
-$('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
+$('sheet').onclick = e => { if (e.target === $('sheet') || e.target.closest('#sheet-x')) $('sheet').close(); };
 $('sheet').addEventListener('close', () => { if (readAudio) stopStoryAudio(); if (cur?.done && cur.ok && !cur.paused && cur.card && viewNow === 'play') next(); });
 function playNow() { picked(); panels = []; queue = []; parked = null; if (viewNow === 'play') next(); else { cur = null; location.hash = 'play'; } }
 
@@ -2393,12 +2408,24 @@ const worldPrint = id => pictureNo(WORLDS.findIndex(x => x[0] === id));
 const worldFill = id => { const l = PATTERNS.filter(p => p.world === id); return Math.round(20 * l.filter(p => S.p[p.id]?.c).length / l.length); };
 let patLv = 'All', patSt = 'All';
 function drawPatterns() {
-  const n = PATTERNS.filter(p => S.p[p.id]?.c).length, fi = frontierInfo(S), f = S.focus[0] === 'p' ? S.focus.slice(2) : fi.id;
+  const n = PATTERNS.filter(p => S.p[p.id]?.c).length, fi = frontierInfo(S), f = S.focus[0] === 'p' ? S.focus.slice(2) : fi.id, now = NOW();
+  const card = p => {
+    const s = S.p[p.id], st = strength(p.id), isDue = s?.c && (s.due || 0) <= now, inProg = !!(s?.n && !s.c);
+    const stLabel = isDue ? 'Due for review' : st ? ['', 'Cracked', 'Strong', 'Mastered'][st] : inProg ? `${ones(s.h.slice(-8))} of ${Math.min(8, s.h.length)} right` : p.id === f ? 'Up next' : 'New';
+    const pct = inProg ? Math.min(100, Math.round(ones(s.h.slice(-8)) / 7 * 100)) : 0;
+    return `<button type="button" class="pat ${p.id === f ? 'now' : ''} ${st ? 'cracked' : ''}" data-p="${p.id}">
+        <b>${ttl(s?.c ? p.title : p.teaser)}</b>${s?.c && p.formula ? `<small>${esc(p.formula)}</small>` : ''}
+        <span class="pat-top"><span>${p.level}</span><span>${stLabel}</span></span>
+        ${inProg ? `<span class="pat-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>` : ''}
+      </button>`;
+  };
+  if (app.matches) return patternHub(card);
+  $('pat-list').classList.remove('hub');
   const gateMsg = fi.blockedBy ? ` The next one opens at ${fi.blockedBy.required} words. You know ${fi.blockedBy.known}.` : '';
   $('pat-sum').textContent = `${n} of ${PATTERNS.length} cracked.${gateMsg || ' Every one you crack puts more colour in its landscape.'}`;
   $('pat-levels').innerHTML = ['All', 'A1', 'A2', 'B1', 'B2', 'C1'].map(l => `<button type="button" class="pill ${patLv === l ? 'on' : ''}" data-plv="${l}">${l}</button>`).join('');
   $('pat-status').innerHTML = ['All', 'Due', 'Cracked', 'In Progress', 'New'].map(l => `<button type="button" class="pill ${patSt === l ? 'on' : ''}" data-pst="${l}">${l === 'In Progress' ? 'In progress' : l}</button>`).join('');
-  const q = fold($('pat-find').value || ''), now = NOW();
+  const q = fold($('pat-find').value || '');
   const match = p => {
     if (patLv !== 'All' && p.level !== patLv) return false;
     const s = S.p[p.id];
@@ -2421,20 +2448,10 @@ function drawPatterns() {
     const items = PATTERNS.filter(p => p.world === id && match(p));
     if (!items.length) return '';
     const allInWorld = PATTERNS.filter(p => p.world === id), crackedInWorld = allInWorld.filter(p => S.p[p.id]?.c).length;
-    return `<div class="world" id="world-${id}"><div class="banner" style='background-image:${shot(worldPrint(id), worldFill(id), stripBox(worldPrint(id), 1200, 150))}'></div><div class="world-head"><h2>${name}</h2><div class="row"><span class="lead">${crackedInWorld} of ${allInWorld.length} cracked</span><button type="button" class="btn alt" data-dw="${id}">Drill them all</button></div></div><p>${note}</p><div class="quilt">${items.map(p => {
-      const s = S.p[p.id], st = strength(p.id), isDue = s?.c && (s.due || 0) <= now;
-      const inProg = !!(s?.n && !s.c);
-      const stLabel = isDue ? 'Due for review' : st ? ['', 'Cracked', 'Strong', 'Mastered'][st] : inProg ? `${ones(s.h.slice(-8))} of ${Math.min(8, s.h.length)} right` : p.id === f ? 'Up next' : 'New';
-      const pct = inProg ? Math.min(100, Math.round(ones(s.h.slice(-8)) / 7 * 100)) : 0;
-      return `<button type="button" class="pat ${p.id === f ? 'now' : ''} ${st ? 'cracked' : ''}" data-p="${p.id}">
-        <b>${ttl(s?.c ? p.title : p.teaser)}</b>${s?.c && p.formula ? `<small>${esc(p.formula)}</small>` : ''}
-        <span class="pat-top"><span>${p.level}</span><span>${stLabel}</span></span>
-        ${inProg ? `<span class="pat-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>` : ''}
-      </button>`;
-    }).join('')}</div></div>`;
+    return `<div class="world" id="world-${id}"><div class="banner" style='background-image:${shot(worldPrint(id), worldFill(id), stripBox(worldPrint(id), 1200, 150))}'></div><div class="world-head"><h2>${name}</h2><div class="row"><span class="lead">${crackedInWorld} of ${allInWorld.length} cracked</span><button type="button" class="btn alt" data-dw="${id}">Drill them all</button></div></div><p>${note}</p><div class="quilt">${items.map(card).join('')}</div></div>`;
   }).join('') || '<p class="lead">No patterns match that filter.</p>';
 }
-$('pat-find').oninput = drawPatterns;
+$('pat-find').oninput = () => { drawPatterns(); Pager.first($('pat-list')); };
 $('pat-levels').onclick = e => { const b = e.target.closest('[data-plv]'); if (b) { patLv = b.dataset.plv; drawPatterns(); } };
 $('pat-status').onclick = e => { const b = e.target.closest('[data-pst]'); if (b) { patSt = b.dataset.pst; drawPatterns(); } };
 if ($('world-jump')) $('world-jump').onclick = e => {
@@ -2443,6 +2460,7 @@ if ($('world-jump')) $('world-jump').onclick = e => {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 $('pat-list').onclick = e => {
+  const world = e.target.closest('[data-world]'); if (world) return hubGo('patterns', world.dataset.world);
   const dw = e.target.closest('[data-dw]'); if (dw) { S.focus = 'w:' + dw.dataset.dw; save(); return playNow(); }
   const b = e.target.closest('[data-p]'); if (b) sheet(PAT[b.dataset.p], false);
 };
@@ -2496,7 +2514,7 @@ function playStory(story, rate, startIdx = 0) {
     document.querySelectorAll('.shadow-bar').forEach(el => el.remove());
     const idx = i++;
     const row = document.querySelector(`.sent[data-s="${idx}"]`);
-    if (row) { row.classList.add('speaking'); row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    if (row) { row.classList.add('speaking'); bring(row, { block: 'nearest', behavior: 'smooth' }); }
     const sentStart = NOW();
     const u = new SpeechSynthesisUtterance(story.sentences[idx].de), as = lineVoice(story, idx);
     u.voice = as.voice; u.lang = as.voice.lang; u.pitch = as.pitch; u.rate = rate;
@@ -2523,17 +2541,16 @@ function playStory(story, rate, startIdx = 0) {
 }
 /* Opening a story or book adds a step to the browser's history, so Back returns to the shelf, where you left it. */
 let shelfTop = 0;
-const shelf = () => app.matches ? $('story-grid') : document.scrollingElement;
 function openToRead(story, book = '') {
-  if ($('read-view').hidden) shelfTop = shelf().scrollTop;
+  if ($('read-view').hidden) shelfTop = app.matches ? Pager.at($('story-grid')) : document.scrollingElement.scrollTop;
   openStoryId = story || null; openBookId = book;
   for (const o of [storyQuizState, storyQuizOrder, storyPeeked, storyUnblurred, storyLooked]) delete o[story];
-  if (!history.state?.reading) history.pushState({ reading: 1 }, '', '#read');
+  if (!history.state?.reading) history.pushState({ reading: 1, deep: history.state?.deep || 0 }, '', '#read');
   drawRead(); scrollTo(0, 0);
 }
 function closeReading() {
   stopStoryAudio(); openStoryId = null; openBookId = ''; $('read-view').classList.remove('book');
-  drawRead(); shelf().scrollTop = shelfTop;
+  drawRead(); if (app.matches) Pager.to($('story-grid'), shelfTop); else document.scrollingElement.scrollTop = shelfTop;
 }
 const leaveReading = () => history.state?.reading ? history.back() : closeReading();
 addEventListener('popstate', () => { if (viewNow === 'read' && location.hash === '#read' && !history.state?.reading && (openStoryId || openBookId)) closeReading(); });
@@ -2542,24 +2559,27 @@ function drawRead() {
   if (openBookId) return drawBook(openBookId);
   if (openStoryId) return drawStoryReader(STORIES.find(x => x.id === openStoryId));
   $('read-shelf').hidden = false; $('read-view').hidden = true; $('read-view').dataset.book = '';
-  $('read-levels').innerHTML = ['All', 'A1', 'A2', 'B1', 'B2', 'C1', 'Grimm', 'Kafka'].map(l => `<button type="button" class="pill ${readLv === l ? 'on' : ''}" data-rlv="${l}">${l}</button>`).join('');
-  const list = STORIES.filter(s => readLv === 'All' || s.level === readLv), chats = readLv === 'All' ? pastChats() : [], land = printById('altstadt');
-  $('read-lead').textContent = storyReady(S) ? 'Stories from A1 to C1, then Grimm and Kafka in the original. Tap any word for its meaning.' : `Start with ${pastChats().length ? 'your past chats, then ' : ''}the short A1 stories. Tap any word for its meaning.`;
-  const books = BOOKS.filter(b => readLv === 'All' || b.who === readLv), top = nextBook(S), going = !!S.books[top.id];
-  $('story-grid').innerHTML = (chats.length ? `<button type="button" class="keep" data-past><span class="art" style='background-image:${shot(land, 20, stripBox(land, 400, 200))}'></span><span class="keep-t"><small>The story so far</small><b>${esc(chats.at(-1).title)}</b><span>${chats.length === 1 ? 'Your first chat' : `Your ${chats.length} chats`}, to hear and read again.</span></span></button>` : '') + (readLv === 'All' && (going || storyReady(S)) ? `<button type="button" class="keep" data-book="${top.id}"><span class="art" style='background-image:${shot(bookPrint(top.id), 14, stripBox(bookPrint(top.id), 400, 200))}'></span><span class="keep-t"><small>${going ? 'Keep reading' : `Straight up ${esc(top.who)}`}</small><b lang="de">${esc(top.title)}</b><span>${going ? `${Math.round(bookShare(S, top.id) * 100)}% read. ${esc(top.blurb)}` : esc(top.blurb)}</span></span></button>` : '') + list.map(s => {
+  const cards = lv => STORIES.filter(s => lv === 'All' || s.level === lv).map(s => {
     const st = S.stories[s.id];
     const ready = !st?.done && s.patterns.length && s.patterns.every(pid => S.p[pid]?.c);
     return `<button type="button" class="story-card" data-story="${s.id}"><span class="art" style='background-image:${shot(storyPrint(s.id), st?.done ? 20 : 11, stripBox(storyPrint(s.id), 400, 200))}'>${st?.done ? `<span class="art-tag">${st.score}/${s.quiz.length} ✓</span>` : ready ? '<span class="art-tag art-ready">Ready</span>' : ''}</span>
       <h3>${esc(s.title)}</h3><p>${esc(s.summary)}</p>
       <span class="badges"><span class="badge">${s.level}</span>${s.topic ? `<span class="badge">${esc(s.topic)}</span>` : ''}<span class="badge">${s.minutes} min</span></span>
     </button>`;
-  }).join('') + books.map(b => {
+  }).join('') + BOOKS.filter(b => lv === 'All' || b.who === lv).map(b => {
     const share = bookShare(S, b.id), n = b.words > 1000 ? `${Math.round(b.words / 1000)},000 words` : `${b.lines} lines`;
     return `<button type="button" class="story-card" data-book="${b.id}"><span class="art" style='background-image:${shot(bookPrint(b.id), share === 1 ? 20 : 11, stripBox(bookPrint(b.id), 400, 200))}'>${share === 1 ? '<span class="art-tag">Read ✓</span>' : S.books[b.id] ? `<span class="art-tag art-ready">${Math.round(share * 100)}%</span>` : ''}</span>
       <h3 lang="de">${esc(b.title)}</h3><p>${esc(b.blurb)}</p>
       <span class="badges"><span class="badge">${esc(b.by)}</span><span class="badge">about ${b.lv}</span><span class="badge">${n}</span></span>
     </button>`;
   }).join('');
+  const chats = readLv === 'All' ? pastChats() : [], town = printById('altstadt');
+  $('read-lead').textContent = storyReady(S) ? 'Stories from A1 to C1, then Grimm and Kafka in the original. Tap any word for its meaning.' : `Start with ${pastChats().length ? 'your past chats, then ' : ''}the short A1 stories. Tap any word for its meaning.`;
+  if (app.matches) return readHub(cards);
+  $('story-grid').classList.remove('hub');
+  $('read-levels').innerHTML = ['All', 'A1', 'A2', 'B1', 'B2', 'C1', 'Grimm', 'Kafka'].map(l => `<button type="button" class="pill ${readLv === l ? 'on' : ''}" data-rlv="${l}">${l}</button>`).join('');
+  const top = nextBook(S), going = !!S.books[top.id];
+  $('story-grid').innerHTML = (chats.length ? `<button type="button" class="keep" data-past><span class="art" style='background-image:${shot(town, 20, stripBox(town, 400, 200))}'></span><span class="keep-t"><small>The story so far</small><b>${esc(chats.at(-1).title)}</b><span>${chats.length === 1 ? 'Your first chat' : `Your ${chats.length} chats`}, to hear and read again.</span></span></button>` : '') + (readLv === 'All' && (going || storyReady(S)) ? `<button type="button" class="keep" data-book="${top.id}"><span class="art" style='background-image:${shot(bookPrint(top.id), 14, stripBox(bookPrint(top.id), 400, 200))}'></span><span class="keep-t"><small>${going ? 'Keep reading' : `Straight up ${esc(top.who)}`}</small><b lang="de">${esc(top.title)}</b><span>${going ? `${Math.round(bookShare(S, top.id) * 100)}% read. ${esc(top.blurb)}` : esc(top.blurb)}</span></span></button>` : '') + cards(readLv);
 }
 const bookPrint = id => { const land = BOOK[id].print, same = BOOKS.filter(b => b.print === land); return printById(land, (same.findIndex(b => b.id === id) + 1) % 3); };
 function drawBook(id) {
@@ -2571,6 +2591,7 @@ function drawBook(id) {
 }
 $('read-levels').onclick = e => { const b = e.target.closest('[data-rlv]'); if (b) { readLv = b.dataset.rlv; drawRead(); } };
 $('story-grid').onclick = e => {
+  const lv = e.target.closest('[data-open]'); if (lv) return hubGo('read', lv.dataset.open);
   if (e.target.closest('[data-past]')) return openPast();
   const book = e.target.closest('[data-book]');
   if (book) return openToRead('', book.dataset.book);
@@ -2648,14 +2669,13 @@ function drawStoryReader(story) {
     if ($('rd-retry')) $('rd-retry').onclick = () => { storyQuizState[story.id] = {}; delete storyQuizOrder[story.id]; drawStoryReader(story); };
   };
   if ($('read-view').dataset.story !== story.id) { $('read-view').dataset.story = story.id; $('read-view').dataset.at = 'story'; }
-  $('read-view').innerHTML = `<button type="button" class="plain" id="rd-back">All stories</button>
-    <h1>${esc(story.title)}</h1>
+  $('read-view').innerHTML = `<div class="rd-top"><button type="button" class="plain" id="rd-back"><span class="only-phone">${BACK_ICON}</span>All stories</button><h1>${esc(story.title)}</h1></div>
     <p class="lead">${story.level}. ${esc(story.summary)} Tap any word to hear it and see what it means.</p>
     <div class="segs" role="group" aria-label="Parts of the story"><button type="button" data-go="story">Story</button><button type="button" data-go="quiz">Questions</button></div>
-    <div class="row tools" data-seg="story"><button type="button" class="btn" id="rd-play">Read it to me</button><button type="button" class="btn alt" id="rd-slow">Slowly</button><button type="button" class="pill ${readShadow ? 'on' : ''}" id="rd-shadow" aria-pressed="${readShadow}">Shadowing</button><button type="button" class="btn alt" id="rd-stop" hidden>Stop</button></div>
+    <div class="row tools" data-seg="story"><button type="button" class="btn" id="rd-play">Read it to me</button><button type="button" class="btn alt extra" id="rd-slow">Slowly</button><button type="button" class="pill extra ${readShadow ? 'on' : ''}" id="rd-shadow" aria-pressed="${readShadow}">Shadowing</button><button type="button" class="btn alt" id="rd-stop" hidden>Stop</button><button type="button" class="pill only-phone ${lens.en ? 'on' : ''}" data-lens="en">English</button>${MORE_TOOLS}</div>
     <div class="lens-bar" data-seg="story"><span class="lbl">Show</span>${lensBtn('g', 'Genders')}${lensBtn('v', 'Verbs')}${lensBtn('c', 'Cases')}${lensBtn('k', 'Connectors')}${lensBtn('en', 'English')}${lensBtn('blur', 'Listen first')}</div>
     <div class="lens-key" id="lens-key" data-seg="story"${keyHtml ? '' : ' hidden'}>${keyHtml}</div>
-    <div class="story-body box" id="story-body" data-seg="story" data-lg="${lens.g ? 1 : 0}" data-lv="${lens.v ? 1 : 0}" data-lc="${lens.c ? 1 : 0}" data-lk="${lens.k ? 1 : 0}" data-len="${lens.en ? 1 : 0}" data-lblur="${lens.blur ? 1 : 0}">${story.sentences.map((st, i) => `<div class="sent${peeked.has(i) ? ' is-peek' : ''}" data-s="${i}"><div class="sent-top">${whoHtml(story, i)}<div class="sent-de${unblurred.has(i) ? ' unblurred' : ''}" data-si="${i}" lang="de">${annotateSentence(st)}</div><div class="sent-acts"><button type="button" class="ico-btn play-from-btn" data-playfrom="${i}" title="Play from here" aria-label="Play from sentence ${i + 1}">▶</button><button type="button" class="ico-btn peek-btn ${peeked.has(i) ? 'on' : ''}" data-peek="${i}" aria-pressed="${peeked.has(i)}" title="Toggle English for this sentence"${lens.en ? ' hidden' : ''}>EN</button><button type="button" class="ico-btn" data-say="${i}">Hear</button></div></div><div class="sent-en" data-en="${i}">${enLine(story, i)}</div></div>`).join('')}</div>
+    <div class="story-body box" id="story-body" data-seg="story" data-lg="${lens.g ? 1 : 0}" data-lv="${lens.v ? 1 : 0}" data-lc="${lens.c ? 1 : 0}" data-lk="${lens.k ? 1 : 0}" data-len="${lens.en ? 1 : 0}" data-lblur="${lens.blur ? 1 : 0}">${story.sentences.map((st, i) => `<div class="sent${peeked.has(i) ? ' is-peek' : ''}" data-s="${i}"><div class="sent-top">${whoHtml(story, i)}<div class="sent-de${unblurred.has(i) ? ' unblurred' : ''}" data-si="${i}" lang="de">${annotateSentence(st)}</div><div class="sent-acts"><button type="button" class="ico-btn play-from-btn" data-playfrom="${i}" title="Play from here" aria-label="Play from sentence ${i + 1}">▶</button><button type="button" class="ico-btn peek-btn ${peeked.has(i) ? 'on' : ''}" data-peek="${i}" aria-pressed="${peeked.has(i)}" title="Toggle English for this sentence"${lens.en ? ' hidden' : ''}>EN</button><button type="button" class="ico-btn" data-say="${i}" aria-label="Hear"><span class="only-wide">Hear</span><span class="only-phone">${VOL_ICON_ON}</span></button></div></div><div class="sent-en" data-en="${i}">${enLine(story, i)}</div></div>`).join('')}</div>
     <div id="word-pop" data-seg="story" hidden></div>
     <div class="box quiz-box" data-seg="quiz"><div class="story-pats"><span>Patterns in this story</span>${story.patterns.map(pid => PAT[pid] ? `<button type="button" class="pill" data-openpat="${pid}">${esc(PAT[pid].title)}</button>` : '').join('')}</div>
     <div class="story-quiz"><h2>Did you get it?</h2>${story.quiz.map((q, qi) => {
@@ -2769,7 +2789,7 @@ function drawStoryReader(story) {
         S.xp += gain; save(); hud(); drawStrip();
         if (gain) toast(`+${gain} XP`);
         $('read-view').querySelector('.story-quiz').insertAdjacentHTML('beforeend', quizEnd()); wireEnd();
-        $('read-view').querySelector('.quiz-end').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        bring($('read-view').querySelector('.quiz-end'), { block: 'nearest', behavior: 'smooth' });
       }
     });
   });
@@ -2789,14 +2809,14 @@ function openWordSheet(w) {
     <div class="pips" aria-label="Word strength ${Math.max(0, b)} of 6">${[...Array(6)].map((_, i) => `<i class="${i < b ? 'on' : 'gap'}"></i>`).join('')}</div>
     <div class="row">
       <button class="btn" id="ws-say" type="button">Hear</button>
-      ${ex ? '<button class="btn alt" id="ws-say-ex" type="button">Hear sentence</button>' : ''}
+      ${ex ? '<button class="btn alt only-wide" id="ws-say-ex" type="button">Hear sentence</button>' : ''}
       <button class="btn alt" id="ws-slow" type="button">Slow</button>
       <button class="btn alt" id="ws-bm" type="button">${saved ? '★ Saved' : '☆ Save'}</button>
       <button class="btn alt" id="ws-know" type="button">${known(w) ? 'Reset progress' : 'I know this'}</button>
       <button class="btn alt" id="s-close" type="button">Close</button>
     </div>`, 0);
   $('ws-say').onclick = () => speak(sayOf(w), true, 0.95);
-  if ($('ws-say-ex') && ex) $('ws-say-ex').onclick = () => speak(ex.de, true, 0.92);
+  if ($('ws-say-ex') && ex) $('ws-say-ex').onclick = $('sheet-in').querySelector('.word-ex').onclick = () => speak(ex.de, true, 0.92);
   $('ws-slow').onclick = () => speak(sayOf(w), true, 0.65);
   $('ws-bm').onclick = () => {
     const on = toggleBookmark({ t: 'w', id: w.id });
@@ -2811,6 +2831,8 @@ function openWordSheet(w) {
   };
 }
 function drawWords() {
+  if (app.matches) return wordHub();
+  $('word-list').classList.remove('hub');
   const q = fold($('find').value || ''), met = Object.keys(S.w).length, k = WORDS.filter(known).length, now = NOW();
   $('word-sum').textContent = `${WORDS.length.toLocaleString('en')} words in ${THEMES.length} themes. You have met ${met} and know ${k} of them well. Tap one for details.`;
   $('word-levels').innerHTML = ['All', 'A1', 'A2', 'B1', 'B2', 'C1'].map(l => `<button type="button" class="pill ${wLv === l ? 'on' : ''}" data-wlv="${l}">${l}</button>`).join('');
@@ -2843,7 +2865,7 @@ function drawWords() {
   }).join('');
   $('word-list').querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { const l = d.querySelector('.wl'); if (d.open && !l.children.length) l.innerHTML = THEMES[d.dataset.t].words.map(wrow).join(''); }));
 }
-$('find').oninput = () => { wLimit = 180; drawWords(); };
+$('find').oninput = () => { wLimit = 180; drawWords(); Pager.first($('word-list')); };
 $('word-levels').onclick = e => { const b = e.target.closest('[data-wlv]'); if (b) { wLv = b.dataset.wlv; wLimit = 180; drawWords(); } };
 $('word-pos').onclick = e => { const b = e.target.closest('[data-wpos]'); if (b) { wPos = b.dataset.wpos; wLimit = 180; drawWords(); } };
 $('word-status').onclick = e => { const b = e.target.closest('[data-wst]'); if (b) { wSt = b.dataset.wst; wLimit = 180; drawWords(); } };
@@ -2851,6 +2873,7 @@ $('drill-due-words').onclick = () => { S.focus = 'due-words'; save(); playNow();
 $('drill-gender-words').onclick = () => { S.focus = 'gender-words'; save(); playNow(); };
 if ($('drill-saved-words')) $('drill-saved-words').onclick = () => { S.focus = 'saved'; save(); playNow(); };
 $('word-list').onclick = e => {
+  const to = e.target.closest('[data-open],[data-theme]'); if (to) return hubGo('words', to.dataset.open || to.dataset.theme); if (e.target.closest('[data-genders]')) return $('drill-gender-words').click();
   if (e.target.closest('#word-more')) { wLimit += 180; return drawWords(); }
   const ws = e.target.closest('[data-wsay]');
   if (ws) { e.stopPropagation(); speak(sayOf(WORD[ws.dataset.wsay]), true); return; }
@@ -2898,7 +2921,7 @@ function drawLabs() {
         <div class="lab-acts"><button type="button" class="btn alt" id="lab-verb-say">Hear it</button><button type="button" class="btn alt" id="lab-drill-verb">Drill family</button></div>
       </div>
       <div class="lab-verb-pick">
-        <input id="lab-verb-find" class="search-in" type="search" value="${esc(labState.verbQuery)}" autocomplete="off" spellcheck="false" placeholder="Filter verbs (DE or EN)" aria-label="Filter verbs">
+        <input id="lab-verb-find" class="search-in" type="search" value="${esc(labState.verbQuery)}" autocomplete="off" spellcheck="false" placeholder="Find a verb" aria-label="Filter verbs">
         <select id="lab-verb" aria-label="Choose verb">${shownVerbs.map(inf => `<option value="${inf}" ${inf === labState.verb ? 'selected' : ''}>${inf}</option>`).join('')}</select>
       </div>
       <p class="lead">${esc(v.inf)}, ${esc(v.en)}. ${esc(v.family)}.</p>
@@ -2968,8 +2991,8 @@ const TABLES = [
 ];
 function drawTables() {
   drawLabs();
-  if ($('table-list').children.length) return;
-  $('table-tabs').innerHTML = TABLES.map(t => `<a href="#tb-${t.id}">${t.t}</a>`).join('') + `<a href="#tb-strong">Strong verbs (${STRONG.length})</a>`;
+  if ($('table-list').children.length) return tableHub();
+  $('table-tabs').innerHTML = TABLES.map(t => `<a href="#tb-${t.id}"><b>${t.t}</b></a>`).join('') + `<a href="#tb-strong"><b>Strong verbs (${STRONG.length})</b></a>`;
   const cell = (x, t) => { if (t.nolit) return hl(x); const m = x.match(/^(.*?)\*(.+?)\*(.*)$/); return m ? `<button type="button" class="cell" data-e="${m[2]}">${esc(m[1])}<u>${m[2]}</u></button>${esc(m[3])}` : esc(x); };
   const fams = { '1a': 'ei, ie, ie', '1b': 'ei, i, i', 2: 'ie, o, o', '3a': 'i, a, u', '3b': 'i, a, o', 4: 'e, a, o', 5: 'e, a, e', 6: 'a, u, a', 7: 'a, ie, a', x: 'Lone wolves & modals' };
   $('table-list').innerHTML = TABLES.map(t => `<div class="tb" id="tb-${t.id}"><h2>${t.t}</h2><p>${t.n}</p><div class="scroll"><table><thead><tr>${t.h.map((h, i) => `<th>${t.gh && i > 0 && i < 4 ? `<i class="chip ${'res'[i - 1]}">${h}</i>` : h}</th>`).join('')}</tr></thead><tbody>${t.r.map(r => `<tr>${r.map((x, i) => i ? `<td>${cell(x, t)}</td>` : `<th scope="row">${x}</th>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('') +
@@ -3003,8 +3026,8 @@ function drawTables() {
     }
     const b = e.target.closest('.cell'); if (!b) return; const was = b.classList.contains('lit'), scope = b.closest('.tb'); scope.querySelectorAll('.cell').forEach(c => c.classList.toggle('lit', !was && c.dataset.e === b.dataset.e));
   };
-  $('table-tabs').onclick = e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); const id = a.getAttribute('href').slice(1); showTable(id); if (app.matches) $('table-list').scrollTop = 0; else $(id)?.scrollIntoView({ behavior: 'smooth' }); };
-  showTable('tb-' + TABLES[0].id);
+  $('table-tabs').onclick = e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); const id = a.getAttribute('href').slice(1); if (app.matches) return hubGo('tables', id); showTable(id); $(id)?.scrollIntoView({ behavior: 'smooth' }); };
+  showTable('tb-' + TABLES[0].id); tableHub();
 }
 /* A phone shows one table at a time */
 function showTable(id) {
@@ -3074,7 +3097,7 @@ function drawProgress() {
       <div class="forecast"><div><b>${dueCount}</b><span>Due now</span></div><div><b>${due24}</b><span>Next 24h</span></div><div><b>${due7d}</b><span>Later this week</span></div></div>
       ${leeches.length ? `<div class="weak">${leeches.map(w => `<button type="button" data-leech="${esc(w.id)}"><span>${w.g ? `<i class="chip ${w.g}">${w.g === 'p' ? 'die' : ART[w.g]}</i> ` : ''}${esc(w.de)} · <small>${esc(w.en)}</small></span><b>${S.w[w.id][3]}× missed</b></button>`).join('')}</div><div class="row"><button type="button" class="btn alt" id="pg-leech-drill">Drill tricky words</button></div>` : '<p class="lead">No tricky words flagged yet. Repeatedly missed words show up here.</p>'}
     </div>
-    <div class="prog-card" data-seg="practice"><h2>What trips you up</h2>
+    <div class="prog-card${hasTraps || topPairs.length ? '' : ' none'}" data-seg="practice"><h2>What trips you up</h2>
       ${hasTraps ? `<div class="row"><button type="button" class="btn alt" id="pg-traps">Practise what trips me up</button></div>` : ''}
       <div>${radar.length ? radar.map(r => `<button type="button" class="radar-row" data-tag="${esc(r.k)}"><b>${esc(TAG_NAME[r.k] || r.k)}</b><span class="bar"><i style="width:${r.rate}%"></i></span><span>${r.rate}% missed →</span></button>`).join('') : '<p class="lead">Play a few cards and your blind spots show up here.</p>'}</div>
       ${topPairs.length ? `<p class="subhead">Top mix-ups</p><div class="pair-chips">${topPairs.map(([pair, cnt]) => `<span class="pair-chip">${esc(pair)}<small>${cnt}×</small></span>`).join('')}</div>` : ''}
@@ -3089,7 +3112,7 @@ function drawProgress() {
       ${mine.length ? `<p class="lead">You wrote these. They come back as cards.</p><div class="miss-list">${mine.map(([id, x]) => `<div class="miss-row"><button type="button" class="miss-go" data-own-say="${id}"><span><span lang="de">${esc(x.de)}</span> <small>${esc(x.en)}</small></span></button><button type="button" class="miss-x" data-own-x="${id}" aria-label="Remove ${esc(x.de)}">×</button></div>`).join('')}</div>` : '<p class="lead">Nothing yet. This is optional: write something when you feel like it, and the corrected sentence comes back as a card.</p>'}
       <div class="row"><button type="button" class="btn alt" id="pg-write">Write something</button></div>
     </div>
-    <div class="prog-card" data-seg="practice"><h2>Weakest patterns</h2><div class="weak">${weak.length ? weak.map(([id, s]) => `<button type="button" data-weak="${id}"><span>${ttl(s.c ? PAT[id].title : PAT[id].teaser)}</span><b>${Math.round(ones(s.h) / s.h.length * 100)}%</b></button>`).join('') : '<p class="lead">Nothing is below 82% yet.</p>'}</div></div>
+    <div class="prog-card${weak.length ? '' : ' none'}" data-seg="practice"><h2>Weakest patterns</h2><div class="weak">${weak.length ? weak.map(([id, s]) => `<button type="button" data-weak="${id}"><span>${ttl(s.c ? PAT[id].title : PAT[id].teaser)}</span><b>${Math.round(ones(s.h) / s.h.length * 100)}%</b></button>`).join('') : '<p class="lead">Nothing is below 82% yet.</p>'}</div></div>
     <div class="prog-card" data-seg="set"><h2>Settings</h2><div>
       <div class="set"><span>Volume<small>Tones and the German voice</small></span><div class="vol-row"><input id="pg-vol" type="range" min="0" max="100" step="5" value="${S.set.sound ? S.set.vol : 0}" aria-label="Volume"><span class="vol-pct" id="pg-vol-pct">${S.set.sound ? S.set.vol : 0}%</span><button type="button" id="pg-vol-test">Test</button></div></div>
       ${tog('sound', 'Sounds', 'Tones for right and wrong')}
@@ -3108,7 +3131,7 @@ function drawProgress() {
     <div class="prog-card" data-seg="set"><h2>Backup</h2>
       <p class="lead">${canCloud ? 'Your progress saves automatically to the cloud across every device you use. You can also copy it here as a backup of your own.' : saveOk ? 'Progress is saved in this browser. Copy it here to move it somewhere else.' : 'This browser blocks saving, so copy your progress before you leave.'}</p>
       <textarea class="io" id="io" aria-label="Progress data" spellcheck="false" placeholder="Copied progress goes here"></textarea>
-      <div class="row"><button class="btn alt" type="button" data-io="copy">Copy progress</button><button class="btn alt" type="button" data-io="load">Load from the box</button><button class="btn alt" type="button" data-io="reset">${resetArmed ? 'Tap again to erase' : 'Erase progress'}</button></div>
+      <div class="row">${canCloud ? '<button class="btn only-phone" type="button" id="pg-sync">Cloud save</button>' : ''}<button class="btn alt" type="button" data-io="copy">Copy progress</button><button class="btn alt" type="button" data-io="load">Load from the box</button><button class="btn alt" type="button" data-io="reset">${resetArmed ? 'Tap again to erase' : 'Erase progress'}</button></div>
     </div>
   </div>`;
   setSeg($('v-progress'));
@@ -3256,17 +3279,17 @@ function drawCheckup() {
     lastCt && [`${lastCt.score}%`, `Last text with gaps, ${lastCt.lv}`],
     wpm && [wpm, 'Words a minute, your fastest'],
   ].filter(Boolean);
-  const card = (name, mins, text, act) => `<div class="ck-card"><h3>${name}<small>${mins}</small></h3><p>${text}</p><div class="row">${act}</div></div>`;
+  const card = (name, mins, short, text, act) => `<div class="ck-card"><h3>${name}<small>${mins}</small></h3><p class="only-phone">${short}</p><p class="only-wide">${text}</p><div class="row">${act}</div></div>`;
 
   host.innerHTML = `<div data-seg="hub">
     ${metrics.length ? `<div class="ck-metrics">${metrics.map(([n, t]) => `<div class="ck-metric"><b>${n}</b><span>${esc(t)}</span></div>`).join('')}</div>` : ''}
     <div class="ck-grid">
-      ${card(CK_NAME.ctest, '3 min', 'A short text you have not seen. Every second word has lost its second half, and you put it back. It shows how much you can read and how well you know the endings.', `<select id="ck-ct-lv" aria-label="Level of the text">${LEVEL_ORDER.map(l => `<option value="${l}"${l === curLv ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="btn" id="ck-start-ct" type="button">Get a text</button>`)}
-      ${card(CK_NAME.eit, '3 min', 'You hear a sentence once, wait two seconds, then say it or type it. You can only repeat word order you really have, so this shows how far you have got. It stops when the sentences get too long.', '<button class="btn" id="ck-start-eit" type="button">Start listening</button>')}
-      ${card(CK_NAME.cold, '3 min', `12 words and patterns you know, in sentences you have not seen, without hints. The result also decides how soon your words come back.${elig.ready ? '' : ` It opens once ${elig.need} of them have stuck, and you have ${elig.count}.`}`, `<button class="btn" id="ck-start-cold" type="button"${elig.ready ? '' : ' disabled'}>${elig.ready ? 'Ask me 12' : 'Not yet'}</button>`)}
-      ${card('Say it three times', '4 min', `One easy topic, for 90 seconds, then 60, then 45. Telling the same thing again is what makes it quick.${early ? ' Three or four simple sentences are enough.' : ''}`, '<button class="btn" id="ck-start-fl" type="button">Give me a topic</button>')}
+      ${card(CK_NAME.ctest, '3 min', 'Put back the missing half of every second word.', 'A short text you have not seen. Every second word has lost its second half, and you put it back. It shows how much you can read and how well you know the endings.', `<select id="ck-ct-lv" aria-label="Level of the text">${LEVEL_ORDER.map(l => `<option value="${l}"${l === curLv ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="btn" id="ck-start-ct" type="button">Get a text</button>`)}
+      ${card(CK_NAME.eit, '3 min', 'Hear a sentence, then say it back.', 'You hear a sentence once, wait two seconds, then say it or type it. You can only repeat word order you really have, so this shows how far you have got. It stops when the sentences get too long.', '<button class="btn" id="ck-start-eit" type="button">Start listening</button>')}
+      ${card(CK_NAME.cold, '3 min', elig.ready ? '12 things you know, in sentences you don’t.' : `Opens once ${elig.need} words and patterns have stuck. You have ${elig.count}.`, `12 words and patterns you know, in sentences you have not seen, without hints. The result also decides how soon your words come back.${elig.ready ? '' : ` It opens once ${elig.need} of them have stuck, and you have ${elig.count}.`}`, `<button class="btn" id="ck-start-cold" type="button"${elig.ready ? '' : ' disabled'}>${elig.ready ? 'Ask me 12' : 'Not yet'}</button>`)}
+      ${card('Say it three times', '4 min', 'One easy topic: 90 seconds, then 60, then 45.', `One easy topic, for 90 seconds, then 60, then 45. Telling the same thing again is what makes it quick.${early ? ' Three or four simple sentences are enough.' : ''}`, '<button class="btn" id="ck-start-fl" type="button">Give me a topic</button>')}
     </div>
-    <div class="ck-boss"><h2>Level exams</h2><p class="lead">A text with gaps, six sentences to repeat, and six questions without hints. 75% in total, and at least 55% in each part, opens the next level.</p><div class="row">${LEVEL_ORDER.map(l => `<button class="btn alt" type="button" data-boss="${l}">${l} exam${list.some(c => c.kind === 'boss' && c.lv === l && c.passed) ? ' ✓' : ''}</button>`).join('')}</div></div>
+    <div class="ck-boss"><h2>Level exams</h2><p class="only-phone">You need 75%, and at least 55% in each part.</p><p class="lead only-wide">A text with gaps, six sentences to repeat, and six questions without hints. 75% in total, and at least 55% in each part, opens the next level.</p><div class="row">${LEVEL_ORDER.map(l => `<button class="btn alt" type="button" data-boss="${l}">${l} exam${list.some(c => c.kind === 'boss' && c.lv === l && c.passed) ? ' ✓' : ''}</button>`).join('')}</div></div>
   </div>
   <div data-seg="history"><h2>Checkup history</h2><div class="ck-hist">${histRows}</div></div>`;
   setSeg(v, seg);
@@ -3541,7 +3564,7 @@ function enterPlay() {
   if (!app.matches) p.root.querySelector('#answer')?.focus({ preventScroll: true });
 }
 const VIEW_NAMES = { play: 'Play', city: 'City', patterns: 'Patterns', read: 'Read', blitz: 'Blitz', words: 'Words', casual: 'Casual', texting: 'Texting', tables: 'Tables', progress: 'Progress', checkup: 'Checkup' };
-const VIEWS = { play: enterPlay, city: enterCity, patterns: drawPatterns, read: drawRead, blitz: drawDecks, words: drawWords, casual: () => drawCasual({ $, speak, known, wrow, toast, getVoice: () => voice, voices: deVoices, volume: () => S.set.vol > 0 ? S.set.vol / 100 : .4, drill: f => { S.focus = f; save(); playNow(); } }), texting: () => drawTexting({ $, speak, toast, getVoice: () => voice, voices: deVoices, ping: () => S.set.sound && tone(880, 0, .09, 'sine', .07) }), tables: drawTables, progress: drawProgress, checkup: drawCheckup };
+const VIEWS = { play: enterPlay, city: enterCity, patterns: drawPatterns, read: drawRead, blitz: drawDecks, words: drawWords, casual: () => drawCasual({ hub: casualHub, $, speak, known, wrow, toast, getVoice: () => voice, voices: deVoices, volume: () => S.set.vol > 0 ? S.set.vol / 100 : .4, drill: f => { S.focus = f; save(); playNow(); } }), texting: () => drawTexting({ $, speak, toast, getVoice: () => voice, voices: deVoices, ping: () => S.set.sound && tone(880, 0, .09, 'sine', .07) }), tables: drawTables, progress: drawProgress, checkup: drawCheckup };
 $('go-texting').onclick = () => { location.hash = '#texting'; };
 if ($('blitz-fluency')) $('blitz-fluency').onclick = () => {
   const curLv = LEVEL_ORDER[Math.min(4, Math.max(LEVEL_IDX[S.wordFloor] || 0, maxUnlockedLevelIdx(S)))];
@@ -3573,7 +3596,7 @@ function route() {
   if (viewNow === 'blitz') stopRun(); if (viewNow === 'read' || readAudio) stopStoryAudio();
   if (viewNow === 'play') { if (cur) cur.terms = cardTerms(); parked = cur; if ($('ds-stop')) $('ds-stop').hidden = true; }
   stopChat();
-  const from = viewNow; cur = null; viewNow = HOST.view = v;
+  const from = viewNow; cur = null; viewNow = HOST.view = v; if (app.matches && v in HUB) hubDepth(hubAt(v).length);
   slideTo(from, v);
   const group = GROUPS.find(g => g.includes(v)), here = (a, on) => on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   $('page-title').innerHTML = group.map(x => `<a href="#${x}">${VIEW_NAMES[x]}</a>`).join('');
@@ -3592,6 +3615,7 @@ function refresh() {
   if (!busy) VIEWS[viewNow]?.();
 }
 addEventListener('hashchange', route);
+const { patternHub, wordHub, readHub, casualHub, tableHub, openModes, foldBack } = phoneScreens({ state: () => S, $, now: NOW, shot, pictureNo, worldPrint, worldFill, known, wrow, pastChats, practise: f => { S.focus = f; save(); playNow(); }, playModes, setMode, openSheet, showTable, pause: () => cur?.pauseTimer?.() });
 Object.assign(CITY_APP, {
   state: () => S, save: () => save(), today: dayKey, level: () => LEVEL_ORDER[Math.min(4, Math.max(LEVEL_IDX[S.wordFloor] || 0, maxUnlockedLevelIdx(S)))], openSheet,
   practise: f => { S.focus = f; save(); playNow(); }, test: startExam, talk: id => sayAgain('d:' + id), read: id => { openBookId = ''; openStoryId = id; drawn.delete('read'); location.hash = 'read'; },

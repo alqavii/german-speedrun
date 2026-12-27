@@ -1,7 +1,7 @@
-/* The phone app shell. On a small screen the page itself never scrolls: each view is a pane the size of the screen,
-   long lists scroll inside their own .box, and you swipe between panes. On a wide screen none of this is active.
-   Loaded before app.js, which fills HOST, calls slideTo() from route() and setSeg() after it redraws a view with sub-tabs. */
-const HOST = { view: '', running: () => false, draw: () => { }, route: () => { } };
+/* The phone app shell. On a small screen nothing scrolls: each view is a pane the size of the screen, long lists have pages
+   (js/pager.js), and you swipe through the pages and on to the next pane. On a wide screen none of this is active.
+   Loaded before pager.js and app.js, which fills HOST, calls slideTo() from route() and setSeg() after it redraws a view with sub-tabs. */
+const HOST = { view: '', running: () => false, draw: () => { }, route: () => { }, home: () => { } };
 const app = matchMedia('(max-width:820px),(max-height:500px) and (max-width:1000px)');
 const still = matchMedia('(prefers-reduced-motion:reduce)');
 // The menu has five places. Most hold two pages, which sit side by side at the top.
@@ -50,17 +50,21 @@ function slideTo(from, v) {
 const sideScroller = el => { for (; el && el !== stage; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
 stage.addEventListener('pointerdown', e => {
   if (drag) return;
-  if (!app.matches || e.pointerType === 'mouse' || !e.isPrimary || HOST.running()) return;
+  if (!app.matches || e.pointerType === 'mouse' || !e.isPrimary) return;
   if (e.clientX < 16 || e.clientX > innerWidth - 16) return; // the phone's own back gesture starts here
   if (e.target.closest('input,select,textarea,.city-map') || sideScroller(e.target)) return; // the city map moves by itself
-  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, x: 0, v: 0, t: e.timeStamp, to: '' };
+  drag = { id: e.pointerId, el: e.target, turn: 0, x0: e.clientX, y0: e.clientY, on: false, x: 0, v: 0, t: e.timeStamp, to: '' };
 });
 stage.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
   if (!drag.on) {
     const dx = Math.abs(e.clientX - drag.x0), dy = Math.abs(e.clientY - drag.y0);
     if (Math.max(dx, dy) < 9) return;
-    if (dy * 1.2 > dx) { drag = null; return; }
+    // A list with pages turns them first, up and down as well as sideways. After its last page a swipe leads on to the next pane.
+    const up = dy * 1.2 > dx, way = (up ? e.clientY - drag.y0 : e.clientX - drag.x0) < 0 ? 1 : -1;
+    if (!drag.turn) { const box = Pager.of(drag.el), at = box ? Pager.at(box) : 0; drag.turn = box && Pager.pages(box)[at + way] ? 1 : -1; drag.box = box; }
+    if (drag.turn > 0) { if (Math.max(dx, dy) >= 30 && !drag.done) { drag.done = true; Pager.turn(drag.box, way); } return; }
+    if (up || HOST.running()) { drag = null; return; }
     slide?.end();
     drag.on = true; drag.x0 = e.clientX; drag.t = e.timeStamp;
     try { stage.setPointerCapture(e.pointerId); } catch { }
@@ -79,8 +83,9 @@ stage.addEventListener('pointermove', e => {
 function endDrag(e) {
   if (!drag || e.pointerId !== drag.id) return;
   const d = drag, W = stage.clientWidth; drag = null;
-  if (!d.on) return;
+  if (!d.on && !d.done) return;
   addEventListener('click', stopClick, true); setTimeout(() => removeEventListener('click', stopClick, true), 60);
+  if (d.done) return;
   const flick = Math.abs(d.v) > .35 && e.timeStamp - d.t < 90, same = Math.sign(d.v) === Math.sign(d.x);
   if (e.type === 'pointerup' && d.to && d.x && (flick ? same : Math.abs(d.x) > W * .34)) {
     dragX = d.x; history.pushState(null, '', '#' + d.to); HOST.route(); return;
@@ -89,7 +94,7 @@ function endDrag(e) {
   glide([[HOST.view, d.x, 0], ...(d.to ? [[d.to, d.x + (d.x < 0 ? W : -W), d.x < 0 ? W : -W]] : [])], 180);
 }
 // Once a swipe is ours, keep the browser from also reading it as a fling: Chrome then drops the next tap.
-stage.addEventListener('touchmove', e => { if (drag?.on && e.cancelable) e.preventDefault(); }, { passive: false });
+stage.addEventListener('touchmove', e => { if ((drag?.on || drag?.done) && e.cancelable) e.preventDefault(); }, { passive: false });
 const stopClick = e => { e.preventDefault(); e.stopPropagation(); };
 stage.addEventListener('pointerup', endDrag);
 stage.addEventListener('pointercancel', endDrag);
@@ -101,7 +106,7 @@ function setSeg(host, id = host.dataset.at) {
   host.querySelectorAll('[data-seg]').forEach(x => x.classList.toggle('seg-off', !x.dataset.seg.split(' ').includes(id)));
   host.querySelectorAll('.segs [data-go]').forEach(b => { const on = b.dataset.go === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 }
-const toTop = root => root.querySelectorAll('.box').forEach(b => { b.scrollTop = 0; });
+const toTop = root => root.querySelectorAll('.box').forEach(Pager.first);
 document.addEventListener('click', e => {
   const b = e.target.closest?.('[data-go]'), host = b?.closest('[data-at]');
   if (host) { setSeg(host, b.dataset.go); toTop(host); }
@@ -114,7 +119,8 @@ document.addEventListener('click', e => { if (app.matches && e.target.closest?.(
 document.getElementById('bnav').addEventListener('click', e => {
   if (e.target.closest('a[aria-current]')?.hash !== '#' + HOST.view) return;
   const back = HOST.view === 'read' && !document.getElementById('read-view').hidden && document.getElementById('rd-back');
-  if (back) back.click(); else pane(HOST.view).querySelectorAll('.box').forEach(b => b.scrollTo({ top: 0, behavior: 'smooth' }));
+  if (back) return back.click();
+  HOST.home(HOST.view); toTop(pane(HOST.view));
 });
 
 /* ---------- On-screen keyboard: fit the app into what is left above it ---------- */

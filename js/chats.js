@@ -10,7 +10,7 @@ const chatBubble = (u, l, i, english) => `<div class="bub${l.me ? ' me' : ''}" d
 /* The bubbles of a chat: tap a word for its meaning, the little speaker for the line, and the line that is being read lights up. Returns { mark, en }. */
 function chatLog(host, u, ui, { onWord = () => { }, onVeil = null } = {}) {
   const log = host.querySelector('.dlg-log'), pop = host.querySelector('.word-pop'), bubs = [...log.querySelectorAll('.bub')];
-  const mark = i => bubs.forEach((b, k) => { const on = k === i; b.classList.toggle('speaking', on); if (on) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  const mark = i => bubs.forEach((b, k) => { const on = k === i; b.classList.toggle('speaking', on); if (on) bring(b, { block: 'nearest', behavior: 'smooth' }); });
   const off = () => { pop.hidden = true; log.querySelectorAll('.sw.on').forEach(x => x.classList.remove('on')); };
   log.onclick = e => {
     const b = e.target.closest('.bub'); if (!b) return;
@@ -36,7 +36,7 @@ function chatLog(host, u, ui, { onWord = () => { }, onVeil = null } = {}) {
 function chatPage(host, u, ui) {
   const veil = ui.hears(), tapped = new Set();
   host.innerHTML = `<div class="daily-story chat-page">
-    <div class="row tools"><button type="button" class="btn" data-do="play">Listen</button><button type="button" class="btn alt" data-do="slow">Slowly</button><button type="button" class="btn alt chat-show" data-do="show"${veil ? '' : ' hidden'}>Show text</button><button type="button" class="btn alt chat-stop" data-do="stop" hidden>Stop</button><button type="button" class="pill" data-do="en" aria-pressed="false"${veil ? ' hidden' : ''}>Show English</button></div>
+    <div class="row tools chat-tools"><button type="button" class="btn" data-do="play">Listen</button><button type="button" class="btn alt" data-do="slow">Slowly</button><button type="button" class="btn alt chat-show" data-do="show"${veil ? '' : ' hidden'}>Show text</button><button type="button" class="btn alt chat-stop" data-do="stop" hidden>Stop</button><button type="button" class="pill" data-do="en" aria-pressed="false"${veil ? ' hidden' : ''}>Show English</button></div>
     <div class="box">
       <p class="scene">${esc(u.scene)}</p>
       ${u.plus.length ? `<p class="fresh"><small>Small words in it</small>${u.plus.map(p => `<span><b lang="de">${esc(p.de)}</b> ${esc(p.en)}</span>`).join('')}</p>` : ''}

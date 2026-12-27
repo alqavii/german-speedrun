@@ -1,4 +1,4 @@
-const CACHE = 'gsr-v25';
+const CACHE = 'gsr-v26';
 const ASSETS = [
   './',
   './index.html',
@@ -53,7 +53,7 @@ const ASSETS = [
   './js/chats.js',
   './js/city.js', './js/city-draw.js', './js/city-map.js', './js/city-ground.js', './js/city-old.js', './js/city-lanes.js', './js/city-wild.js', './js/city-parts.js', './js/city-live.js', './js/city-station.js', './js/city-green.js', './js/city-culture.js', './js/city-craft.js', './js/city-far.js', './js/city-talk.js', './js/city-folk.js', './js/city-rides.js',
   './js/texting.js',
-  './js/shell.js',
+  './js/shell.js', './js/pager.js', './js/phone.js',
   './js/city-paint.js', './js/city-worker.js', './js/city-gl.js', './js/city-life.js', './js/city-view.js',
   './js/app.js',
   './favicon.svg',

@@ -259,6 +259,7 @@ function stopChat() {
 
 /* ui: the handful of app.js helpers this page needs */
 function drawCasual(ui) {
+  if (app.matches) ui.hub(ui); // a phone picks a chat or a theme from tiles first, see js/phone.js
   const { $, speak, getVoice, voices, volume, known, wrow, drill, toast } = ui, v = casualView, chatVoice = me => castVoice(me ? 'm' : 'f', voices(), getVoice());
   stopChat();
   const chat = CHATS.find(c => c.id === v.chat) || CHATS[0], group = CASUAL_GROUPS.find(g => g[0] === v.group) || CASUAL_GROUPS[0];
@@ -295,7 +296,7 @@ function drawCasual(ui) {
       document.querySelectorAll('.bub.speaking').forEach(b => b.classList.remove('speaking'));
       if (i >= chat.lines.length) return stopChat();
       const [me, de, , long] = chat.lines[i], b = $('chat').children[i], u = new SpeechSynthesisUtterance(long || de), as = chatVoice(me);
-      b.classList.add('speaking'); b.scrollIntoView({ block: 'nearest' });
+      b.classList.add('speaking'); bring(b, { block: 'nearest' });
       u.voice = as.voice; u.lang = u.voice.lang; u.rate = .95; u.pitch = as.pitch; u.volume = volume();
       i++; u.onend = step; u.onerror = () => { if (v.play === token) stopChat(); };
       speechSynthesis.speak(u);

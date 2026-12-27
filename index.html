@@ -110,7 +110,7 @@
 
   <section class="view" id="v-patterns" hidden>
     <div class="band">
-      <h1>Patterns</h1>
+      <h1>Patterns</h1><div class="hub-top" id="hub-patterns" hidden></div>
       <p class="lead" id="pat-sum"></p>
       <div class="filters">
         <input id="pat-find" class="search-in" type="search" autocomplete="off" spellcheck="false" placeholder="Search patterns and rules" aria-label="Search patterns">
@@ -126,7 +126,7 @@
 
   <section class="view" id="v-read" hidden>
     <div class="band" id="read-shelf">
-      <h1>Read</h1>
+      <h1>Read</h1><div class="hub-top" id="hub-read" hidden></div>
       <p class="lead" id="read-lead"></p>
       <div class="filters"><div class="pills" id="read-levels"></div></div>
       <div id="story-grid" class="story-grid box"></div>
@@ -146,7 +146,7 @@
 
   <section class="view" id="v-words" hidden>
     <div class="band">
-      <h1>Words</h1>
+      <h1>Words</h1><div class="hub-top" id="hub-words" hidden></div>
       <p class="lead" id="word-sum"></p>
       <div class="filters">
         <input id="find" class="search-in" type="search" autocomplete="off" spellcheck="false" placeholder="German or English" aria-label="Find a word">
@@ -167,7 +167,7 @@
 
   <section class="view" id="v-casual" data-at="chats" hidden>
     <div class="band">
-      <h1>Casual German</h1>
+      <h1>Casual German</h1><div class="hub-top" id="hub-casual" hidden></div><div id="casual-hub" class="box only-phone" data-seg="hub"></div>
       <p class="lead" id="casual-sum"></p>
       <div class="segs" role="group" aria-label="Parts of this page"><button type="button" data-go="chats">Chats</button><button type="button" data-go="phrases">Phrases</button></div>
       <div class="row casual-drill" data-seg="phrases"><button class="btn" id="drill-casual" type="button">Drill casual German</button><button class="btn alt" id="go-texting" type="button">Text someone</button></div>
@@ -193,6 +193,7 @@
       <p class="lead">Build any phrase or verb, or tap an ending in a table to light up everywhere it repeats.</p>
       <div class="segs" role="group" aria-label="Parts of this page"><button type="button" data-go="phrase">Phrase</button><button type="button" data-go="verb">Verb</button><button type="button" data-go="tables">All tables</button></div>
       <div id="lab-area" class="box" data-seg="phrase verb"></div>
+      <div class="hub-top" id="hub-tables" data-seg="tables" hidden></div>
       <div id="table-tabs" class="tabs" data-seg="tables"></div>
       <div id="table-list" class="box" data-seg="tables"></div>
     </div>
@@ -221,7 +222,7 @@
   <a href="#words" data-bv="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18 8 6l5 12M4.800 14h6.400"/><circle cx="17.500" cy="14.500" r="3.500"/><path d="M21 11v7"/></svg><span>Words</span></a>
   <a href="#progress" data-bv="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg><span>Progress</span></a>
 </nav>
-<dialog id="sheet" aria-labelledby="s-title"><div id="sheet-top" aria-hidden="true"><i class="grab"></i><div class="sheet-art" id="sheet-art"></div></div><div id="sheet-in" tabindex="-1"></div></dialog>
+<dialog id="sheet" aria-labelledby="s-title"><div id="sheet-top" aria-hidden="true"><i class="grab"></i><div class="sheet-art" id="sheet-art"></div></div><div id="sheet-in" tabindex="-1"></div><div id="sheet-foot"></div><button type="button" id="sheet-x" class="only-phone" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/patterns-1.js"></script>
@@ -275,6 +276,8 @@
 <script src="js/city-rides.js"></script>
 <script src="js/texting.js"></script>
 <script src="js/shell.js"></script>
+<script src="js/pager.js"></script>
+<script src="js/phone.js"></script>
 <script src="js/city-paint.js"></script>
 <script src="js/city-gl.js"></script>
 <script src="js/city-life.js"></script>

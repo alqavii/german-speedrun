@@ -103,7 +103,7 @@ function bookTape(book, ui) {
 async function showBook(host, id, ui) {
   const book = BOOK[id], q = s => host.querySelector(s);
   host.dataset.book = id; host.classList.add('book');
-  const top = `${ui.done ? '' : '<button type="button" class="plain bk-back">All stories</button>'}<h1 lang="de">${esc(book.title)}</h1>`;
+  const top = `<div class="rd-top">${ui.done ? '' : `<button type="button" class="plain bk-back"><span class="only-phone">${BACK_ICON}</span>All stories</button>`}<h1 lang="de">${esc(book.title)}</h1></div>`;
   const back = () => { ui.stop(); q('audio')?.pause(); ui.back(); };
   host.innerHTML = `${top}<p class="lead">Opening the book…</p>`;
   if (q('.bk-back')) q('.bk-back').onclick = back;
@@ -142,16 +142,16 @@ async function showBook(host, id, ui) {
     const chapters = text.ch || [], ch = chapters.filter(c => c <= a).length - 1, roman = ['I', 'II', 'III', 'IV', 'V'];
     host.innerHTML = `${top}
       ${at === 0 ? `<p class="lead">${esc(book.en)}, ${esc(book.by)}, ${book.year}. ${book.who === 'Kafka' ? 'Printed as it was then, so daß is today’s dass. ' : ''}Tap any word to see what it means.</p>` : ''}
-      <div class="row tools"><button type="button" class="btn bk-play">Read it to me</button><button type="button" class="btn alt bk-slow">Slowly</button>${tape ? `<button type="button" class="pill bk-human${taping ? ' on' : ''}" aria-pressed="${taping}">A real voice</button>` : ''}<button type="button" class="btn alt bk-stop" hidden>Stop</button><button type="button" class="pill bk-en${english ? ' on' : ''}" aria-pressed="${english}">English</button>${chapters.map((c, k) => `<button type="button" class="pill${k === ch ? ' on' : ''}" data-ch="${c}" aria-label="Chapter ${k + 1}">${roman[k]}</button>`).join('')}${ui.other ? '<button type="button" class="plain bk-other">Read a story instead</button>' : ''}</div>
+      <div class="row tools"><button type="button" class="btn bk-play">Read it to me</button><button type="button" class="btn alt extra bk-slow">Slowly</button>${tape ? `<button type="button" class="pill extra bk-human${taping ? ' on' : ''}" aria-pressed="${taping}">A real voice</button>` : ''}<button type="button" class="btn alt bk-stop" hidden>Stop</button><button type="button" class="pill bk-en${english ? ' on' : ''}" aria-pressed="${english}">English</button>${chapters.map((c, k) => `<button type="button" class="pill extra${k === ch ? ' on' : ''}" data-ch="${c}" aria-label="Chapter ${k + 1}">${roman[k]}</button>`).join('')}${ui.other ? '<button type="button" class="plain extra bk-other">Read a story instead</button>' : ''}${MORE_TOOLS}</div>
       ${tape ? `<div class="bk-tape"${taping ? '' : ' hidden'}><span class="bk-tape-at"></span><button type="button" class="pill bk-tape-slow${tape.el.playbackRate < 1 ? ' on' : ''}" aria-pressed="${tape.el.playbackRate < 1}">Slower</button><small>${text.ch?.length > 1 ? 'The whole chapter' : 'The whole text'}, read by a volunteer for <a href="https://librivox.org" target="_blank" rel="noopener">LibriVox</a>. Needs the internet.</small></div>` : ''}
-      <div class="bk-text box" data-len="${english ? 1 : 0}"><div class="bk-prose" lang="de">${body}</p></div>
+      <div class="bk-text box" data-own data-len="${english ? 1 : 0}"><div class="bk-prose" lang="de">${body}</p></div>
         <div class="sq bk-check"><b>Quick check: what does this mean?</b><p lang="de">${esc(text.de[check.i])}</p><div class="sq-opts">${check.opts.map(k => `<button type="button" data-k="${k}">${esc(text.en[k])}</button>`).join('')}</div></div>
         ${words.length ? `<div class="bk-words"><p>You have met ${met} of the ${words.length} dictionary words on this page.</p>${met < words.length ? '<button type="button" class="btn alt bk-learn">Learn 5 more of them</button>' : ''}</div>` : ''}
       </div>
       <div class="word-pop bk-pop" hidden></div>
-      <div class="bk-nav"><button type="button" class="btn alt bk-prev"${at ? '' : ' disabled'} aria-label="Page before">Back</button><div class="bk-at"><span>Page ${at + 1} of ${pages.length}</span><i><i style="width:${Math.round((at + 1) / pages.length * 100)}%"></i></i></div>${ui.done ? `${last ? '' : '<button type="button" class="btn alt bk-next">Next page</button>'}<button type="button" class="btn bk-done">Done for today</button>` : `<button type="button" class="btn bk-next">${last ? 'Finish' : 'Next page'}</button>`}</div>`;
+      <div class="bk-nav"><button type="button" class="btn alt bk-prev"${at ? '' : ' disabled'} aria-label="Page before">Back</button><div class="bk-at"><span class="only-wide">Page ${at + 1} of ${pages.length}</span><i><i style="width:${Math.round((at + 1) / pages.length * 100)}%"></i></i></div>${ui.done ? `${last ? '' : '<button type="button" class="btn alt bk-next">Next page</button>'}<button type="button" class="btn bk-done">Done for today</button>` : `<button type="button" class="btn bk-next">${last ? 'Finish' : 'Next page'}</button>`}</div>`;
     const box = q('.bk-text'), pop = q('.bk-pop');
-    const mark = i => { host.querySelectorAll('.ln.speaking').forEach(x => x.classList.remove('speaking')); const el = i === null ? null : q(`.ln[data-l="${i}"]`); if (el) { el.classList.add('speaking'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } if (q('.bk-stop')) q('.bk-stop').hidden = i === null; };
+    const mark = i => { host.querySelectorAll('.ln.speaking').forEach(x => x.classList.remove('speaking')); const el = i === null ? null : q(`.ln[data-l="${i}"]`); if (el) { el.classList.add('speaking'); bring(el, { block: 'nearest', behavior: 'smooth' }); } if (q('.bk-stop')) q('.bk-stop').hidden = i === null; };
     if (tape) {
       tape.load(Math.min(Math.max(ch, 0), book.voice.length - 1)); q('.bk-tape-at').replaceWith(tape.el);
       tape.el.onerror = () => { q('.bk-tape small').textContent = 'The recording could not be loaded. Are you online?'; };
@@ -164,7 +164,9 @@ async function showBook(host, id, ui) {
       const now = ui.S().books[id] || [a, 0, 0];
       if (now[2] < b) { ui.S().books[id] = [a, Date.now(), b]; ui.gain(10); ui.save(); }
     };
-    const go = to => { ui.stop(); draw(to); q('.bk-text').scrollTop = 0; if (!ui.done) host.scrollIntoView({ block: 'start' }); };
+    const go = to => { ui.stop(); draw(to); if (app.matches) return; q('.bk-text').scrollTop = 0; if (!ui.done) host.scrollIntoView({ block: 'start' }); };
+    // A phone cuts a page of the book into screens. The same two buttons turn those first, and the last screen offers what comes after the page.
+    box.addEventListener('page', ({ detail: d }) => { host.classList.toggle('at-end', d.at === d.n - 1); if (!q('.bk-prev')) return; q('.bk-prev').disabled = !at && !d.at; q('.bk-at i i').style.width = `${Math.round((at + (d.at + 1) / d.n) / pages.length * 100)}%`; });
     if (q('.bk-back')) q('.bk-back').onclick = back;
     if (q('.bk-other')) q('.bk-other').onclick = () => { ui.stop(); ui.other(); };
     q('.bk-play').onclick = () => play(.92);
@@ -172,8 +174,8 @@ async function showBook(host, id, ui) {
     q('.bk-stop').onclick = () => { ui.stop(); mark(null); };
     q('.bk-en').onclick = () => { english = !english; box.dataset.len = english ? 1 : 0; q('.bk-en').classList.toggle('on', english); q('.bk-en').setAttribute('aria-pressed', english); };
     host.querySelectorAll('[data-ch]').forEach(x => x.onclick = () => go(pageAt(pages, +x.dataset.ch)));
-    q('.bk-prev').onclick = () => at && go(at - 1);
-    if (q('.bk-next')) q('.bk-next').onclick = () => { pageRead(); if (last) finished(); else go(at + 1); };
+    q('.bk-prev').onclick = () => { if (Pager.turn(box, -1) || !at) return; go(at - 1); Pager.to(q('.bk-text'), 99); };
+    if (q('.bk-next')) q('.bk-next').onclick = () => { if (Pager.turn(box, 1)) return; pageRead(); if (last) finished(); else go(at + 1); };
     if (q('.bk-done')) q('.bk-done').onclick = () => { pageRead(); ui.done(id); };
 
     host.querySelectorAll('.bk-check [data-k]').forEach(x => x.onclick = () => {
@@ -201,6 +203,7 @@ async function showBook(host, id, ui) {
         <div class="pop-acts"><button type="button" class="plain" data-do="say">Hear</button><button type="button" class="plain" data-do="line" aria-expanded="false">Whole sentence</button><button type="button" class="plain" data-do="why">Explain</button>${w ? `<button type="button" class="plain" data-do="add">${ui.S().w[w.id] ? 'Review soon' : 'Add to review'}</button>` : ''}<button type="button" class="plain" data-do="x">Close</button></div><div class="pop-more" hidden></div>`;
       const more = pop.querySelector('.pop-more');
       const inView = () => { // the panel grows from below: keep the sentence it is about above it
+        if (Pager.show(sw)) return;
         const gap = ln.getBoundingClientRect().bottom + 10 - pop.getBoundingClientRect().top; if (gap <= 0) return;
         (getComputedStyle(box).overflowY === 'auto' ? box : window).scrollBy({ top: gap, behavior: 'smooth' });
       };

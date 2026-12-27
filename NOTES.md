@@ -21,7 +21,7 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 - **You set the pace**: every answer stays until you press Continue, `Space` or `Enter`. "Next card: by itself" in the settings moves on after a right answer, once there was time to read it and the voice has finished.
 - **Fixed colours**: blue = der, pink = die, yellow = das, green = right, red = wrong.
 - **Volume slider** (0–100%) in the header and Settings controlling both chimes and German speech.
-- **Automatic Cloud Save**: Automatically saves your personal progress privately to **Vercel Blob** via `/api/progress` (no accounts or sync keys needed — wherever you open the site, your progress is already there, and concurrent devices merge cleanly).
+- **Automatic Cloud Save**: Automatically saves your personal progress privately to **Vercel Blob** via `/api/progress` (no accounts: each device asks once for the passphrase in `SAVE_PASS`, then your progress is there, and concurrent devices merge cleanly).
 
 ## How it decides what you learn (`js/learn.js`)
 
@@ -89,11 +89,15 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 
 ## Phone app
 
-- Up to 820px wide (and phones on their side) the site is an app shell: `css/site.css` after "Phone app shell", and `js/shell.js`. The page never scrolls. Each view is a pane, and anything long scrolls inside its own `.box`.
-- Swipe left or right to change tab. Leaving Play keeps the card you were on. Swiping is off during a Blitz run.
+- Up to 820px wide (and phones on their side) the site is an app shell: `css/site.css` after "Phone app shell", and `js/shell.js`. **Nothing scrolls**, except the thread in Texting. The city map is dragged.
+- **Pages** (`js/pager.js`): whatever is too long for its `.box` is cut into pages, never through a line, a picture or a button. A strip below the box turns them, and so does a swipe up or left. `bring(el)` opens the page something is on (on a wide screen it scrolls there). `Pager.first(box)` goes back to the start. A box with `data-own` brings its own buttons, like a book. The box sends a `page` event when its page changes.
+- **Tiles** (`js/phone.js`): Patterns, Read, Words, Casual and Tables open with one screen of landscapes. Behind each is a short list, and behind that the thing itself. `HUB` remembers how deep you are, every step is an entry in the browser's history, so the phone's Back button takes one step back. Tapping the place in the bar again leads to its first screen. The line on a tile shows how much of it you know.
+- **Little text**: a phone shows the task and one reason. The rest waits behind **More** (after an answer, on the start page, on the last page of the day) or behind the three dots (a story, a book). Nothing is gone, it is one tap away. `.only-phone` and `.only-wide` are for texts that differ. Before you add a line of help on a phone, take one away.
+- The picture gets all the room the card leaves before and after a run, and is a strip during one. If a card would need a second page, the picture steps aside for that card (`.tight`).
+- Swipe left or right to change tab when there is no page left to turn. Leaving Play keeps the card you were on. Swiping is off during a Blitz run.
 - Long views are split with `.segs` sub-tabs: a host has `data-at`, buttons `data-go`, parts `data-seg`. On a wide screen every part shows at once.
 - The menu has five places, some with two pages: `GROUPS` in `js/shell.js`. `TABS` (the swipe order) is made from it.
-- A new view needs: a `.box` around its long part, a place in `GROUPS`, and `setSeg()` after a redraw if it has sub-tabs.
+- A new view needs: a `.box` around its long part, a place in `GROUPS`, and `setSeg()` after a redraw if it has sub-tabs. Then add it to `pages` in `test/page.mjs`, which looks for anything that scrolls or is cut in two.
 
 ## Look
 
@@ -140,13 +144,13 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 - The buildings: `js/city-old.js` (old town), `city-live.js`, `city-station.js`, `city-green.js`, `city-culture.js`, `city-lanes.js` and `city-craft.js` (workshop lanes and the bridge), `city-far.js` (the three districts out of town), `city-wild.js` (open country)
 - `js/city-map.js`: where everything stands and what is in front of what. `js/city-ground.js`: streets, river, squares, ordinary houses. `js/city-rides.js`: boat, coach, tram and gates. `js/city-folk.js`: people and cars. `js/city-talk.js`: small talk
 - `js/city-paint.js`, `js/city-worker.js`: paint the pictures in a thread of their own. `js/city-gl.js`: shows them with WebGL 2. `js/city-life.js`: what moves. `js/city-view.js`, `css/city.css`: the page
-- `js/shell.js`: the phone app shell (panes, swiping, sub-tabs, keyboard, bottom sheets)
+- `js/shell.js`: the phone app shell (panes, swiping, sub-tabs, keyboard, bottom sheets). `js/pager.js`: pages instead of scrolling. `js/phone.js`: the picture tiles and what is behind them
 - `js/engine.js`: card factory, generators, diagnostics, hints, labs, and placement (DOM-free)
 - `js/fixes.js`: says what is wrong with **this very answer**. `diagnose(card, said)` lines the answer up with the closest right one and gives the reason: gender, case, person, verb position, a missing word. It may only state a reason it can derive. When it can't, it sets `sure: false`, the pattern's own rule is shown and the button offers the tutor ("Explain my mistake"). `isFormSlip` keeps *kein* for *keine* from passing as a typo, and `turned` accepts "Heute hab ich …" next to "Ich hab heute …".
 - `js/app.js`: UI, volume control, Read Studio, Labs, and cloud sync
 - `test/check.js`: run `node test/check.js` after any content or engine change. It also compares the numbers in the link preview (`index.html`) with the real counts
 - `og-image.png`: the picture in the link preview, 1200 × 630. It has no numbers in it, so it can't go out of date
 - `test/sim.js`: run `node test/sim.js` after any change to the pace, the order or the memory
-- `test/page.mjs`: run `node test/page.mjs` after any change to the page. It plays whole daily runs in a hidden Chrome (`test/bot.js`) and opens every view, story and book
+- `test/page.mjs`: run `node test/page.mjs` after any change to the page. It plays whole daily runs in a hidden Chrome (`test/bot.js`) opens every view, story and book, and checks that nothing scrolls on a phone. One part of it: `node test/page.mjs swiping`
 - `test/city.js`: run `node test/city.js` after any change to the city
 - `test/files.js`: the scripts Node can run, in the order of `index.html`. A new script goes there, into `index.html` and into `ASSETS` in `sw.js`; `check.js` compares the three
