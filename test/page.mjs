@@ -169,6 +169,17 @@ const jobs = {
     const r = await p.run('return bot(400, .9, true)');
     return [r, [...bad, ...played(r, p, { end: true, talk: true, chat: true })]];
   },
+  'what a beginner sees': async () => {
+    const p = await open([390, 844], `const S = GAME.state; S.set.onboarded = true; localStorage.setItem('german-speedrun', JSON.stringify(S));`), r = await p.run(`
+      const problems = [], say = (ok, what) => { if (!ok) problems.push(what); }, bar = () => [...document.querySelectorAll('#mode-bar button')].map(b => b.firstChild.textContent).join(), click = id => document.querySelector('#mode-bar [data-mode="' + id + '"]').click();
+      location.hash = 'play'; await until(() => bar()); say(bar() === 'Today,Mix,More', 'the first bar: ' + bar());
+      document.querySelector('[data-more-modes]').click(); say(bar() === 'Today,Mix,Sentences,Speak,Due,New,Weak', 'after More: ' + bar()); say(document.activeElement?.dataset.mode === 'talk', 'More loses the keyboard');
+      click('new'); await wait(30); say(GAME.state.mode === 'new', 'New does not start: ' + GAME.state.mode);
+      for (const [v, id] of [['blitz', 'blitz-lead'], ['read', 'read-lead'], ['checkup', 'ck-lead']]) { location.hash = v; await wait(150); const t = $(id).textContent; say(t && !/until then|for now|later/i.test(t), v + ' sends a beginner away: ' + t); }
+      location.hash = 'blitz'; await wait(100); say([...document.querySelectorAll('#decks [data-d]')].slice(0, 3).map(b => b.dataset.d).join() === 'wrd,art,dec', 'the first races are not the easy ones');
+      return { problems };`); await p.reload(); r.problems.push(...(await p.run(`location.hash = 'play'; await wait(100); const bar = () => [...document.querySelectorAll('#mode-bar button')].map(b => b.firstChild.textContent).join(), next = bar(); GAME.state.mode = 'speak'; drawModeBar(); return [next !== 'Today,Mix,More' && 'the next visit starts with ' + next, bar() !== 'Today,Mix,Speak,More' && 'the mode that is on is not in the short bar: ' + bar()].filter(Boolean);`)));
+    return [null, [...p.problems, ...r.problems]];
+  },
   'a learner in the middle': async () => { const p = await open([1280, 800], middle), r = await p.run('return bot(400, .85, true)'); return [r, played(r, p, { end: true, talk: true, story: true })]; },
   'the city on a desktop': () => city([1280, 800], ''),
   'life in the city on a desktop': () => alive([1280, 800]),

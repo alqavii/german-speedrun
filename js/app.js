@@ -1283,6 +1283,8 @@ function streakDays() {
   return n;
 }
 
+/* A beginner sees today's plan and Mix, and the mode that is on. The other ways to practise are behind More. */
+let moreModes = false;
 function drawModeBar() {
   const due = dueCount();
   const wk = weakPatterns().length + Object.keys(S.misses).length;
@@ -1298,7 +1300,8 @@ function drawModeBar() {
     ['weak', 'Weak', wk ? String(wk) : '', wk === 0],
   ];
   if (S.mode === 'write') modes.push(['write', 'Write', '', false]);
-  let html = S.focus ? '' : modes.map(([id, label, cnt, empty]) => `<button type="button" class="pill ${S.mode === id && !S.focus ? 'on' : ''} ${empty ? 'empty' : ''}" data-mode="${id}">${label}${cnt ? `<span class="cnt">${cnt}</span>` : ''}</button>`).join('');
+  const few = !moreModes && !storyReady(S), shown = few ? modes.filter(([id]) => id === 'daily' || id === 'mix' || id === S.mode) : modes;
+  let html = S.focus ? '' : shown.map(([id, label, cnt, empty]) => `<button type="button" class="pill ${S.mode === id && !S.focus ? 'on' : ''} ${empty ? 'empty' : ''}" data-mode="${id}">${label}${cnt ? `<span class="cnt">${cnt}</span>` : ''}</button>`).join('') + (few ? '<button type="button" class="pill" data-more-modes aria-expanded="false">More</button>' : '');
   if (!S.focus && savedCnt > 0) {
     html += `<button type="button" class="pill" data-open-saved="1">Saved<span class="cnt">${savedCnt}</span></button>`;
   }
@@ -1318,6 +1321,7 @@ function drawModeBar() {
     html += `<span class="pill on">${esc(label)}</span>`;
   }
   $('mode-bar').innerHTML = html;
+  const more = $('mode-bar').querySelector('[data-more-modes]'); if (more) more.onclick = () => { moreModes = true; drawModeBar(); $('mode-bar').querySelector('[data-mode="talk"]')?.focus(); };
   $('mode-bar').querySelectorAll('[data-open-saved]').forEach(b => b.onclick = () => {
     picked(); S.focus = 'saved'; save(); next();
   });
@@ -2327,8 +2331,9 @@ let run = null;
 const OPEN_LANDS = PRINTS.map((p, i) => p.need ? -1 : i).filter(i => i >= 0), pictureNo = i => printNo(OPEN_LANDS[i % OPEN_LANDS.length], Math.floor(i / OPEN_LANDS.length) % 3);
 const WEAK_DECK = { gender: 'art', plural: 'wk', case: 'cas', prep: 'cas', adj: 'cas', verb: 'vrb', past: 'str', order: 'ord', mood: 'adv', vocab: 'wrd' };
 function drawDecks() {
-  $('blitz-lead').textContent = (storyReady(S) ? '' : 'Speed comes once the words sit. For now your chat of the day helps more. ') + 'Race your best run. A miss costs three seconds, but the clock waits while you read the answer.';
-  const weak = weakTag(S), tip = weak && WEAK_DECK[weak.tag], list = [...DECKS].sort((a, b) => (b.id === tip) - (a.id === tip));
+  const first = storyReady(S) ? [] : ['wrd', 'art', 'dec']; // what someone with few words can race
+  $('blitz-lead').textContent = first.length ? 'Start with the first three. A miss costs three seconds, and the clock waits while you read.' : 'Race your best run. A miss costs three seconds, but the clock waits while you read the answer.';
+  const weak = weakTag(S), tip = weak && WEAK_DECK[weak.tag], place = d => first.includes(d.id) ? first.indexOf(d.id) : d.id === tip ? 3 : 4, list = [...DECKS].sort((a, b) => place(a) - place(b));
   $('decks').innerHTML = list.map(d => {
     const no = DECKS.indexOf(d), seed = pictureNo(no), best = S.pb[d.id]?.s || 0;
     return `<button class="deck${d.id === tip ? ' tip' : ''}" type="button" data-d="${d.id}"><span class="deck-art" style='background-image:${shot(seed, 8 + Math.min(12, best >> 1), stripBox(seed, 440, 200))}'></span><span class="deck-t"><b>${d.name}</b><span>${d.id === tip ? `Good for you now: you miss ${Math.round(weak.rate * 100)}% on ${weak.tag}. ` : ''}${d.note}</span></span>${best ? `<em><small>Best</small>${best}</em>` : ''}</button>`;
@@ -2539,9 +2544,9 @@ function drawRead() {
   $('read-shelf').hidden = false; $('read-view').hidden = true; $('read-view').dataset.book = '';
   $('read-levels').innerHTML = ['All', 'A1', 'A2', 'B1', 'B2', 'C1', 'Grimm', 'Kafka'].map(l => `<button type="button" class="pill ${readLv === l ? 'on' : ''}" data-rlv="${l}">${l}</button>`).join('');
   const list = STORIES.filter(s => readLv === 'All' || s.level === readLv), chats = readLv === 'All' ? pastChats() : [], land = printById('altstadt');
-  $('read-lead').textContent = storyReady(S) ? 'Stories from A1 to C1, then Grimm and Kafka in the original. Tap any word for its meaning.' : `Stories get easy at about ${STORY_WORDS} words, and you have ${held(S)}. Until then your chats are the better read.`;
+  $('read-lead').textContent = storyReady(S) ? 'Stories from A1 to C1, then Grimm and Kafka in the original. Tap any word for its meaning.' : `Start with ${pastChats().length ? 'your past chats, then ' : ''}the short A1 stories. Tap any word for its meaning.`;
   const books = BOOKS.filter(b => readLv === 'All' || b.who === readLv), top = nextBook(S), going = !!S.books[top.id];
-  $('story-grid').innerHTML = (chats.length ? `<button type="button" class="keep" data-past><span class="art" style='background-image:${shot(land, 20, stripBox(land, 400, 200))}'></span><span class="keep-t"><small>The story so far</small><b>${esc(chats.at(-1).title)}</b><span>${chats.length === 1 ? 'Your first chat' : `Your ${chats.length} chats`}, to hear and read again.</span></span></button>` : '') + (readLv === 'All' ? `<button type="button" class="keep" data-book="${top.id}"><span class="art" style='background-image:${shot(bookPrint(top.id), 14, stripBox(bookPrint(top.id), 400, 200))}'></span><span class="keep-t"><small>${going ? 'Keep reading' : `Straight up ${esc(top.who)}`}</small><b lang="de">${esc(top.title)}</b><span>${going ? `${Math.round(bookShare(S, top.id) * 100)}% read. ${esc(top.blurb)}` : esc(top.blurb)}</span></span></button>` : '') + list.map(s => {
+  $('story-grid').innerHTML = (chats.length ? `<button type="button" class="keep" data-past><span class="art" style='background-image:${shot(land, 20, stripBox(land, 400, 200))}'></span><span class="keep-t"><small>The story so far</small><b>${esc(chats.at(-1).title)}</b><span>${chats.length === 1 ? 'Your first chat' : `Your ${chats.length} chats`}, to hear and read again.</span></span></button>` : '') + (readLv === 'All' && (going || storyReady(S)) ? `<button type="button" class="keep" data-book="${top.id}"><span class="art" style='background-image:${shot(bookPrint(top.id), 14, stripBox(bookPrint(top.id), 400, 200))}'></span><span class="keep-t"><small>${going ? 'Keep reading' : `Straight up ${esc(top.who)}`}</small><b lang="de">${esc(top.title)}</b><span>${going ? `${Math.round(bookShare(S, top.id) * 100)}% read. ${esc(top.blurb)}` : esc(top.blurb)}</span></span></button>` : '') + list.map(s => {
     const st = S.stories[s.id];
     const ready = !st?.done && s.patterns.length && s.patterns.every(pid => S.p[pid]?.c);
     return `<button type="button" class="story-card" data-story="${s.id}"><span class="art" style='background-image:${shot(storyPrint(s.id), st?.done ? 20 : 11, stripBox(storyPrint(s.id), 400, 200))}'>${st?.done ? `<span class="art-tag">${st.score}/${s.quiz.length} ✓</span>` : ready ? '<span class="art-tag art-ready">Ready</span>' : ''}</span>
@@ -3237,7 +3242,7 @@ function drawCheckup() {
   const list = [...(S.checkups || [])].reverse(), lastCt = list.find(c => c.kind === 'ctest'), tr = S.transfer || {}, asked = (tr.r || '').length, wpm = S.fluency?.bestWpm || 0;
   const elig = coldEligibility(S), early = !storyReady(S);
   const curLv = LEVEL_ORDER[Math.min(4, Math.max(LEVEL_IDX[S.wordFloor] || 0, maxUnlockedLevelIdx(S)))];
-  $('ck-lead').textContent = !(LEVEL_IDX[S.wordFloor] || 0) && held(S) < CHECKUP_WORDS ? `Worth it from about ${CHECKUP_WORDS} words, and you have ${held(S)}. Until then your chats help more.` : 'Short tests with sentences you have never seen, and no hints.';
+  $('ck-lead').textContent = !(LEVEL_IDX[S.wordFloor] || 0) && held(S) < CHECKUP_WORDS ? `New to German? Start with “${CK_NAME.eit}”. It begins with short sentences.` : 'Short tests with sentences you have never seen, and no hints.';
 
   const histRows = list.map(c => {
     const dt = new Date(c.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -3259,7 +3264,7 @@ function drawCheckup() {
       ${card(CK_NAME.ctest, '3 min', 'A short text you have not seen. Every second word has lost its second half, and you put it back. It shows how much you can read and how well you know the endings.', `<select id="ck-ct-lv" aria-label="Level of the text">${LEVEL_ORDER.map(l => `<option value="${l}"${l === curLv ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="btn" id="ck-start-ct" type="button">Get a text</button>`)}
       ${card(CK_NAME.eit, '3 min', 'You hear a sentence once, wait two seconds, then say it or type it. You can only repeat word order you really have, so this shows how far you have got. It stops when the sentences get too long.', '<button class="btn" id="ck-start-eit" type="button">Start listening</button>')}
       ${card(CK_NAME.cold, '3 min', `12 words and patterns you know, in sentences you have not seen, without hints. The result also decides how soon your words come back.${elig.ready ? '' : ` It opens once ${elig.need} of them have stuck, and you have ${elig.count}.`}`, `<button class="btn" id="ck-start-cold" type="button"${elig.ready ? '' : ' disabled'}>${elig.ready ? 'Ask me 12' : 'Not yet'}</button>`)}
-      ${card('Say it three times', '4 min', `One easy topic, for 90 seconds, then 60, then 45. Telling the same thing again is what makes it quick.${early ? ' Best kept for later, when you have more words to be quick with.' : ''}`, '<button class="btn" id="ck-start-fl" type="button">Give me a topic</button>')}
+      ${card('Say it three times', '4 min', `One easy topic, for 90 seconds, then 60, then 45. Telling the same thing again is what makes it quick.${early ? ' Three or four simple sentences are enough.' : ''}`, '<button class="btn" id="ck-start-fl" type="button">Give me a topic</button>')}
     </div>
     <div class="ck-boss"><h2>Level exams</h2><p class="lead">A text with gaps, six sentences to repeat, and six questions without hints. 75% in total, and at least 55% in each part, opens the next level.</p><div class="row">${LEVEL_ORDER.map(l => `<button class="btn alt" type="button" data-boss="${l}">${l} exam${list.some(c => c.kind === 'boss' && c.lv === l && c.passed) ? ' ✓' : ''}</button>`).join('')}</div></div>
   </div>

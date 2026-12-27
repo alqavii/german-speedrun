@@ -49,6 +49,7 @@ window.bot = async (n = 60, skill = .85, stopAtEnd = false) => {
     const active = GAME.card;
     if (!active.done) out.problems.push('not finished: ' + c.key + ' ' + c.kind); else if (good && !active.ok) out.problems.push('right answer refused: ' + c.key + ' | ' + [].concat(c.a)[0]);
     wide(c.key);
+    { const row = active.root.querySelector('.back .back-btns'), hear = row?.querySelector('.say'); if (hear) { const a = hear.getBoundingClientRect(), b = row.getBoundingClientRect(); if (a.top < b.top - 2 || a.bottom > b.bottom + 2 || a.left < b.left - 2) out.problems.push('the Hear button is outside its row, over the answer'); } }
     await wait(12); if (GAME.card === active) active.next?.();
   }
   return out;

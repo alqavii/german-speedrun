@@ -519,7 +519,15 @@ eq('placement all aced', scorePlacement({ A1: 2, A2: 2, B1: 2, B2: 2, C1: 2 }).l
     for (const q of u.qs.filter(q => q.de)) [q.q, ...q.opts].forEach(s => { see(s, 'question'); lineWords(s).forEach((t, k) => { if (!chatMeaning(u, t, s, k)) flag('a word of a chat question has no meaning', u.id + ' ' + t + ' | ' + s); }); });
     if (u.rule.ex.length < 2 || !u.rule.why || u.rule.pat && !PAT[u.rule.pat]) flag('chat without a rule', u.id);
     for (let k = 0; k <= u.qs.length; k++, n++) test(askCard(u, k), null);
+    // The learner sees a clue as it stands, so a ~ may only be the whole clue
+    for (const w of u.words) if (w.clue !== '~' && w.clue.includes('~')) flag('a chat clue shows a bare ~', u.id + ' ' + w.de + ' | ' + w.clue);
+    // Nobody calls out their own name: the one you talk to says Tom, and Tom says theirs. The other way round, two speakers are swapped
+    for (const l of u.lines) { const self = l.me ? 'Tom' : u.who; if (/^[A-ZÄÖÜ]\\p{L}+$/u.test(self) && new RegExp('(^|[,.!?] |(Hey|Hallo|Hi|Danke|Morgen|Tag|Abend),? )' + self + '[,.!?]').test(l.de) && !/nicht Tim/.test(l.de)) flag('a speaker of a chat calls their own name', u.id + ' | ' + l.de); }
+    // The special sense a B1 chat gives die or der (which, who, of the) stays in that chat
+    if (u.n > 81) for (const l of [...u.lines, ...u.say]) lineWords(l.de).forEach((t, k) => { const lc = t.toLowerCase(); if (/^(der|die|das)$/.test(lc) && !chatForms(u).has(lc) && /which|who|of the/.test(chatMeaning(u, t, l.de, k).en)) flag('a word keeps the special sense of another chat', u.id + ' ' + t + ' = ' + chatMeaning(u, t, l.de, k).en); });
   });
+  // The meanings above a card: ja was "yes /" once, because its bracket went first and left the slash behind
+  for (const en of new Set([...WORDS.map(w => w.en), ...Object.values(FUNC_WORDS).map(x => x[2]), ...PATH.flatMap(u => [...chatForms(u).values()])])) { const m = shortMeaning(en); if (!m || /[\\/,;=(]$|^[\\/,;=)]|\\s\\/\\s/.test(m)) flag('the short meaning of a word is broken', JSON.stringify(en) + ' -> ' + JSON.stringify(m)); }
 }
 // The day with a chat across A1, A2, and B1 tracks, plus direct B2 long run fallback
 {
@@ -815,7 +823,7 @@ for (let s = printNo(0); s < printNo(0) + TOTAL_EDITIONS; s++) {
   console.log('Engine v2 checks: ' + CTEST_PASSAGES.length + ' C-Tests, ' + EIT_BANK.length + ' EIT items, ' + Object.keys(BEND_STAGE).length + ' bend stages, ' + FLUENCY_PROMPTS.length + ' fluency prompts');
 }
 
-return { bad: Object.entries(bad).map(([k, v]) => [k, [...v]]), n, about: PATTERNS.length + ' patterns, ' + WORDS.length + ' words, ' + STRONG.length + ' strong verbs, ' + STORIES.length + ' stories, ' + PRINTS.length + ' prints, ' };
+return { bad: Object.entries(bad).map(([k, v]) => [k, [...v]]), n, count: { 'everyday chats': PATH.length, 'grammar patterns': PATTERNS.length, words: WORDS.length, 'graded stories': STORIES.length }, about: PATTERNS.length + ' patterns, ' + WORDS.length + ' words, ' + STRONG.length + ' strong verbs, ' + STORIES.length + ' stories, ' + PRINTS.length + ' prints, ' };
 `)(shard, SHARDS, id => JSON.parse(fs.readFileSync(path.join(__dirname, '../books', id + '.json'), 'utf8')));
 if (!isMainThread) parentPort.postMessage(mine);
 else Promise.all(others).then(l => {
@@ -824,6 +832,11 @@ else Promise.all(others).then(l => {
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), page = [...read('index.html').matchAll(/<script src="js\/([^"]+)"/g)].map(m => m[1]), offline = read('sw.js');
   const order = page.filter(f => files.includes(f)).join(' '), alone = [...page, ...files].filter(f => !page.includes(f) || !offline.includes(`'./js/${f}'`));
   if (order !== files.join(' ')) bad['index.html and test/files.js load scripts in another order'] = new Set([order]); if (alone.length) bad['a script is missing in index.html or sw.js'] = new Set(alone);
+  // What a shared link says about the app: exact numbers, or "10,400+" and then no more than a twentieth behind
+  const said = [...read('index.html').matchAll(/(\d[\d,]*)(\+?) (everyday chats|grammar patterns|words|graded stories)/g)], old = said.filter(([, n, more, what]) => { const is = mine.count[what], x = +n.replace(/,/g, ''); return more ? x > is || x < is * .95 : x !== is; });
+  if (said.length < 12) bad['the link preview in index.html has lost its numbers'] = new Set([said.length + ' found']); if (old.length) bad['the link preview in index.html has old numbers'] = new Set(old.map(([all, , , what]) => all + ', really ' + mine.count[what]));
+  // The bubbles of the city are called .say, and so is the Hear button of an answer: outside the city that style must not apply
+  if (/(^|[,{}])\s*\.say\b/m.test(read('css/city.css').replace(/\/\*[^]*?\*\//g, ''))) bad['css/city.css styles every .say, so the Hear button of an answer turns into a bubble'] = new Set(['.say without .city-live']);
   console.log(mine.about + [mine, ...l].reduce((n, r) => n + r.n, 0) + ' cards checked');
   for (const [k, v] of Object.entries(bad)) console.log('\n' + k + ' (' + v.size + ')\n  ' + [...v].slice(0, 12).join('\n  '));
   if (Object.keys(bad).length) process.exitCode = 1; else console.log('All good.');

@@ -2,7 +2,7 @@
 
 Learn German from A1 to C1 by spotting patterns, then by using whole sentences. The aim is to read German literature, write, speak and follow everyday talk. Guess first, and the rule appears once you crack it. Right answers print a German landscape, colour by colour.
 
-- **Live URL**: https://german-speedrun.vercel.app
+- **Live URL**: https://despeedrun.online
 
 ## What's in it
 
@@ -52,6 +52,8 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 ## The daily run
 
 **A day with a chat** (`js/daily.js`, the 110 chats in `js/path.js`–`js/path-4.js`: 50 A1, 30 A2, 30 B1) is the usual one: **again** (yesterday's chat, your side of it), **review** (due words, several to a sentence), **new** words, today's **chat** (hear it, read it, find the rule or spoken-vs-standard note in it), and **play** (say your side). A1 chats use only words taught so far; A2 and B1 chats blend natural spoken and formal German with tap-to-gloss dictionary lookups. With more than 45 words waiting there is no new chat that day. You can switch straight to A1, A2, or B1 from the daily start screen.
+
+**What a beginner sees**: until the short stories open (`storyReady`), the bar in Play shows only Today, Mix and **More**, which opens the other modes (`drawModeBar()` in `js/app.js`). Blitz puts the three easiest decks first, and Read and Check-up say where to start. A page never tells anyone to come back later.
 
 **The long run** is what you get after the B1 chats, or if you choose it in the settings or start at B2/C1:
 
@@ -129,7 +131,7 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 - `js/words-2.js`: common words that `js/words.js` did not have, each on one line with its sentence and its parts
 - `js/meet.js`, `js/meet-2.js`: a sentence for each new word. `js/sentences.js`, `js/forge.js`: the bends, everyday lines and replies. `js/dialogs.js`: the conversations. `js/drills.js`: the cards made from them
 - `js/course.js`: what comes next and how a long run is shared out (DOM-free)
-- `js/daily.js`: the day with a chat (DOM-free); `js/path.js`, `js/path-2.js` (A1), `js/path-3.js` (A2), `js/path-4.js` (B1 + reader): the chats themselves
+- `js/daily.js`: the day with a chat (DOM-free); `js/path.js`, `js/path-2.js` (A1), `js/path-3.js` (A2), `js/path-4.js` (B1 + reader): the chats themselves. On a `w` line, a lone `~` as the clue means “looks like English”: use it only when that is true. A meaning given on a `+` line in an A2 or B1 chat counts only in that chat if the word has its own entry (`chatMeaning()`)
 - `js/merge.js`: joins the saves of two devices (`node test/save.mjs` checks it). With `SAVE_PASS` set in Vercel, the cloud save only opens with that passphrase
 - `js/stories-2.js`: 41 more stories as plain text (the format is explained at the top). A word the dictionary does not know goes on the `#` line, and `node test/check.js` names any that are missing
 - `js/stories.js`: the first 28 graded stories with Grammar Lens annotations & quizzes. `cast` names each speaker, and `by` on a line says who speaks it; `castVoice()` in `js/engine.js` finds them a man's or woman's voice
@@ -142,7 +144,8 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 - `js/engine.js`: card factory, generators, diagnostics, hints, labs, and placement (DOM-free)
 - `js/fixes.js`: says what is wrong with **this very answer**. `diagnose(card, said)` lines the answer up with the closest right one and gives the reason: gender, case, person, verb position, a missing word. It may only state a reason it can derive. When it can't, it sets `sure: false`, the pattern's own rule is shown and the button offers the tutor ("Explain my mistake"). `isFormSlip` keeps *kein* for *keine* from passing as a typo, and `turned` accepts "Heute hab ich …" next to "Ich hab heute …".
 - `js/app.js`: UI, volume control, Read Studio, Labs, and cloud sync
-- `test/check.js`: run `node test/check.js` after any content or engine change
+- `test/check.js`: run `node test/check.js` after any content or engine change. It also compares the numbers in the link preview (`index.html`) with the real counts
+- `og-image.png`: the picture in the link preview, 1200 × 630. It has no numbers in it, so it can't go out of date
 - `test/sim.js`: run `node test/sim.js` after any change to the pace, the order or the memory
 - `test/page.mjs`: run `node test/page.mjs` after any change to the page. It plays whole daily runs in a hidden Chrome (`test/bot.js`) and opens every view, story and book
 - `test/city.js`: run `node test/city.js` after any change to the city

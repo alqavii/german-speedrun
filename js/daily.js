@@ -41,17 +41,20 @@ const STORY_WORDS = 300;
 const storyReady = state => (LEVEL_IDX[state.wordFloor] || 0) > 0 || !!state.set?.dailyBook || held(state) >= STORY_WORDS;
 
 /* ---------- What you can read already ---------- */
-const CHAT_NAMES = uniq(['Tom', 'Tim', 'Anna', 'Lena', 'Ben', 'Bruno', 'Mia', 'Krause', 'Kafka', 'Nora', 'Lukas', 'Weber', 'Richter', 'Berg', 'Klara', 'Maja', 'Laura', 'Paul', 'Jonas', 'Berlin', 'Hamburg', 'Spree', 'Köln', 'München', 'Wien', 'Leipzig', 'Frankfurt', 'Brandenburg', ...PATH.map(u => u.who).filter(n => /^[A-ZÄÖÜ]\w+$/.test(n) && !WORD['e ' + n] && !WORD['r ' + n] && !WORD['s ' + n])]);
+const CHAT_NAMES = uniq(['Tom', 'Tim', 'Anna', 'Lena', 'Ben', 'Bruno', 'Mia', 'Krause', 'Kafka', 'Nora', 'Lukas', 'Weber', 'Richter', 'Berg', 'Klara', 'Maja', 'Laura', 'Paul', 'Jonas', 'Miller', 'Vogt', 'Berlin', 'Hamburg', 'Spree', 'Köln', 'München', 'Wien', 'Leipzig', 'Frankfurt', 'Brandenburg', ...PATH.map(u => u.who).filter(n => /^[A-ZÄÖÜ]\w+$/.test(n) && !WORD['e ' + n] && !WORD['r ' + n] && !WORD['s ' + n])]);
 for (const n of CHAT_NAMES) STORY_GLOSS[n] ||= [n, '', n === 'Bruno' ? 'a name: Anna’s dog' : /^(Berlin|Hamburg|Spree|Köln|München|Wien|Leipzig|Frankfurt|Brandenburg)$/.test(n) ? (n === 'Spree' ? 'the river Spree' : n) : 'a name'];
 STORY_GLOSS.Hm ||= ['hm', '', 'hm (thinking)'];
 /* The small words and forms a chat explains itself (its + lines), one by one: bin -> am */
 const chatForms = u => u.forms ??= new Map(u.plus.flatMap(p => { const d = p.de.split(', '), e = p.en.split(', '); return d.length === e.length ? d.map((x, i) => [x.toLowerCase(), e[i]]) : []; }));
-/* What a word means in a line of a chat: what the chat says itself, then the dictionary */
+/* What a word means in a line of a chat: what the chat says itself, then the chats before it, then the dictionary.
+   Past A1 a chat often gives a small word one special sense (die: which), and that sense is its own: a later chat asks the dictionary first for a word that has an entry. */
 function chatMeaning(u, raw, line, n) {
-  const hit = meaningIn(raw, line, n), lc = raw.toLowerCase();
-  for (let i = u.n - 1; i >= 0; i--) { const en = chatForms(PATH[i]).get(lc); if (en) return { base: raw, g: '', en, word: hit?.word || null }; }
+  const hit = meaningIn(raw, line, n), lc = raw.toLowerCase(), entry = hit?.base?.toLowerCase() === lc;
+  for (let i = u.n - 1; i >= 0; i--) { if (entry && i >= 50 && i < u.n - 1) continue; const en = chatForms(PATH[i]).get(lc); if (en) return { base: raw, g: '', en, word: hit?.word || null }; }
   return hit;
 }
+/* A meaning in a few words, for the line above a card: no brackets, one sense, two at most. A slash or a comma can be left at the end once its bracket is gone. */
+const shortMeaning = en => en.replace(/\s*\(.*?\)/g, '').split(/\s\/(?:\s|$)/)[0].split(/,(?:\s|$)/).map(x => x.trim()).filter(Boolean).slice(0, 2).join(', ');
 const _TAUGHT = [new Set()];
 /* Every word form that has stood in the first n chats, their sentences and their word lists. test/check.js proves that none comes before it is explained. */
 function taught(n) {
@@ -71,7 +74,7 @@ function newIn(state, line, { skip = '', unit = null } = {}) {
   lineWords(line).forEach((t, i) => {
     const lc = t.toLowerCase(), own = unit && chatForms(unit).get(lc); if (known.has(lc) || no.has(lc) || /^(d(er|ie|as|en|em|es)|ein(e[nmrs]?)?|[a-z])$/.test(lc) || CHAT_NAMES.includes(t)) return;
     const hit = own ? { base: t, en: own } : meaningIn(t, line, i), id = hit?.word?.id; if (!hit || /^a name/.test(hit.en) || id && (state.w?.[id] || LEVEL_IDX[WORD[id].level] < floor) || out.some(x => x.base === hit.base)) return;
-    out.push({ de: t, base: hit.base, en: hit.en.replace(/\s*\(.*?\)/g, '').split(' / ')[0].split(', ').slice(0, 2).join(', ') });
+    out.push({ de: t, base: hit.base, en: shortMeaning(hit.en) });
   });
   return out.slice(0, NEW_IN_MAX);
 }

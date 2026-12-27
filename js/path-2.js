@@ -936,7 +936,7 @@ w schauen | |
 + zum ersten Mal = for the first time
 + lag = lay
 + schau! = look!
-+ gelernt = learned
++ gelernt = learnt
 < Tom! Wo ist der Ring? = Tom! Where is the ring?
 > Er lag auf dem Tisch! = It was lying on the table!
 < Auf dem Tisch? Und wo ist Bruno? = On the table? And where is Bruno?
@@ -944,7 +944,7 @@ w schauen | |
 < Nein! Hat er den Ring gegessen? = No! Has he eaten the ring?
 > Schau, Anna! Er hat ihn im Mund, und er bringt ihn Herrn Krause! = Look, Anna! He has it in his mouth, and he's bringing it to Herr Krause!
 < Zum ersten Mal bringt er etwas zurück! = For the first time he's bringing something back!
-> Er hat etwas gelernt! = He has learned something!
+> Er hat etwas gelernt! = He's learnt something!
 < Und du auch, Tom. Du sprichst Deutsch! = And so have you, Tom. You speak German!
 r c6 | Er sitzt neben Oma. Der Ring lag auf dem Tisch. = He's sitting next to Grandma. The ring was on the table. ; Wir fahren in die Stadt. = We're going into town. | der Stuhl: Sit down next to the chair! It moves. = neben den Stuhl / neben dem Stuhl / neben der Stuhl | Rest is dem, movement is den | in, auf, unter, neben, hinter, vor: the same words do both. Where is it? dem. Where to? den. Bruno liegt auf dem Bett, but he jumps auf das Bett.
 q Wo hat Bruno den Ring? = Im Mund / Unter dem Tisch / Im Topf
