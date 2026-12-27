@@ -650,12 +650,12 @@ for (const id of RIVALS.flat()) if (!PAT[id]) flag('rival does not exist', id);
   if (inkFor({ kind: 'pick' }, { ws: [3, 0, 0, 0, 5, 5] }) !== 0) flag('graduated word still prints ink', 'ws');
   if (!(inkFor({ kind: 'pick' }, { ws: [1, 0, 0, 0, 0, 0] }) > 0)) flag('learning word does not print ink', 'learning');
   if (inkFor({ kind: 'type' }, { review: false, cracked: true }) !== INK_PER_COLOUR + 2) flag('cracking ink mismatch', 'cracked');
-  const s = { seed: 1, posters: [], p: {} }, seen = new Set(); for (let i = 0; i < TOTAL_EDITIONS; i++) { const at = (s.seed - 1) % TOTAL_EDITIONS; if (PRINTS[at % PRINTS.length].need) flag('locked landscape printed', String(at)); seen.add(at); s.posters.push(s.seed); s.seed = nextSeed(s); }
+  const s = { seed: 1, posters: [], p: {} }, seen = new Set(); for (let i = 0; i < PRINTS.filter(p => !p.need).length * 3; i++) { const at = printPlace(s.seed); if (PRINTS[at.land].need) flag('locked landscape printed', String(s.seed)); seen.add(at.land + '/' + at.ed); s.posters.push(s.seed); s.seed = nextSeed(s); }
   if (seen.size !== PRINTS.filter(p => !p.need).length * 3) flag('prints repeat too early', String(seen.size));
   // finishing any print after cracking enough patterns brings up the landscape that just opened, and not one pattern sooner
-  PRINTS.forEach((print, i) => { if (!print.need) return; for (const [seed, posters] of [[3, [1, 2, 3]], [6, [1, 2, 3, 4, 5, 6]], [PRINTS.length + 2, [1, 2, 3, 4, 5, 6, PRINTS.length + 1, PRINTS.length + 2]]]) for (const less of [0, 1]) {
-    const o = { seed, posters: [...posters, ...PRINTS.map((x, k) => x.need && x.need < print.need ? k + 1 : 0).filter(Boolean)], p: Object.fromEntries(PATTERNS.slice(0, print.need - less).map(p => [p.id, { c: 1 }])) }, next = (nextSeed(o) - 1) % PRINTS.length;
-    if (less ? next === i : seed > 3 && next !== i) flag(less ? 'landscape opens too early' : 'unlocked landscape does not come next', print.id + ' after ' + seed + ': ' + nextSeed(o)); } });
+  PRINTS.forEach((print, i) => { if (!print.need) return; for (const [seed, posters] of [[3, [1, 2, 3]], [6, [1, 2, 3, 4, 5, 6]], [10, [1, 2, 3, 4, 5, 6, 9, 10]], [printNo(1, 1), [1, 2, 3, 4, 5, 6, printNo(8), printNo(9), printNo(0, 1), printNo(1, 1)]]]) for (const less of [0, 1]) {
+    const o = { seed, posters: [...posters, ...PRINTS.map((x, k) => x.need && x.need < print.need ? k + 1 : 0).filter(Boolean)], p: Object.fromEntries(PATTERNS.slice(0, print.need - less).map(p => [p.id, { c: 1 }])) }, next = printPlace(nextSeed(o)).land;
+    if (less ? next === i : seed > 1000 && next !== i) flag(less ? 'landscape opens too early' : 'unlocked landscape does not come next', print.id + ' after ' + seed + ': ' + nextSeed(o)); } });
 }
 
 // Casual page checks
@@ -670,20 +670,26 @@ for (const id of RIVALS.flat()) if (!PAT[id]) flag('rival does not exist', id);
   for (const w of WORDS) if (/[~=;]/.test(w.de + w.en + w.note)) flag('stray separator', w.id);
 }
 
-// Prints checks (8 base prints x 3 seasonal editions = 24)
-if (PRINTS.length !== 8) flag('prints count', String(PRINTS.length));
-if (TOTAL_EDITIONS !== 24) flag('editions count', String(TOTAL_EDITIONS));
-for (let s = 1; s <= TOTAL_EDITIONS; s++) {
+// Prints checks (11 landscapes x 3 editions = 33)
+if (PRINTS.length !== 11) flag('prints count', String(PRINTS.length));
+if (TOTAL_EDITIONS !== 33) flag('editions count', String(TOTAL_EDITIONS));
+{ // a number in an old save still means the picture it meant when there were eight landscapes
+  const eight = ['alpen', 'altstadt', 'schwarzwald', 'nordsee', 'viadukt', 'berlin', 'markt', 'schloss'];
+  for (let s = 1; s <= 400; s++) { const m = getPrintMeta(s), k = (s - 1) % 24; if (m.baseId !== eight[k % 8] || m.editionIndex !== Math.floor(k / 8)) flag('old print number changed', String(s)); }
+  PRINTS.forEach((p, i) => [0, 1, 2].forEach(ed => { const m = getPrintMeta(printNo(i, ed)); if (m.baseId !== p.id || m.editionIndex !== ed || printById(p.id, ed) !== printNo(i, ed)) flag('print number leads nowhere', p.id + ' ' + ed); }));
+  if (nextSeed({ seed: 40, posters: [1, 2, 3, 4, 5, 6, 9, 40], p: {} }) !== printNo(8)) flag('the new landscapes do not come first', 'old save');
+}
+for (let s = printNo(0); s < printNo(0) + TOTAL_EDITIONS; s++) {
   const { print } = getPrintMeta(s);
   if (!print.id || !print.title || print.layers.length !== 20) flag('bad print', print.id);
-  if (print.layers.some(fn => /'#[0-9a-f]{6}'/i.test(fn))) flag('fixed colour shows before it is printed', print.id);
+  if (print.layers.some(fn => /['"]#[0-9a-f]{6}/i.test(fn))) flag('fixed colour shows before it is printed', print.id);
   for (const n of [0, 1, 10, 20]) {
     const svg = renderPrintSvg(s, n, n === 10, 't-' + s + '-' + n);
     if (!svg.includes('<svg') || /undefined|NaN/.test(svg)) flag('bad print svg', print.id + ':' + n);
   }
 }
 {
-  const e1 = getPrintMeta(1).print, e2 = getPrintMeta(PRINTS.length + 1).print, e3 = getPrintMeta(PRINTS.length * 2 + 1).print;
+  const e1 = getPrintMeta(1).print, e2 = getPrintMeta(printNo(0, 1)).print, e3 = getPrintMeta(printNo(0, 2)).print;
   if (e1.inks.night === e2.inks.night && e1.accent === e2.accent) flag('edition 2 same as 1', 'alpen');
   if (e1.inks.night === e3.inks.night && e1.accent === e3.accent) flag('edition 3 same as 1', 'alpen');
   if (e2.inks.night === e3.inks.night && e2.accent === e3.accent) flag('edition 3 same as 2', 'alpen');

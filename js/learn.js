@@ -115,11 +115,11 @@ const crackedCount = state => PATTERNS.filter(p => state.p?.[p.id]?.c).length;
 const isOpen = (print, n) => n >= (print.need || 0);
 /* The next print: unlocked, never printed before if there is one, and a landscape you have never had first of all. Numbers only go up, so devices still merge. */
 function nextSeed(state) {
-  const n = crackedCount(state), at = s => (s - 1) % TOTAL_EDITIONS, base = s => at(s) % PRINTS.length, done = [...(state.posters || []), state.seed];
-  let best = state.seed + 1, low = Infinity;
-  for (let s = state.seed + 1; s <= state.seed + TOTAL_EDITIONS; s++) {
+  const n = crackedCount(state), base = s => printPlace(s).land, at = s => printPlace(s).ed * PRINTS.length + base(s), start = Math.max(state.seed, printNo(0) - 1), done = [...(state.posters || []), state.seed];
+  let best = start + 1, low = Infinity;
+  for (let s = start + 1; s <= start + TOTAL_EDITIONS; s++) {
     if (!isOpen(PRINTS[base(s)], n)) continue;
-    const cost = done.filter(x => at(x) === at(s)).length * 1e4 + (done.some(x => base(x) === base(s)) ? 1e3 : 0) + Math.floor(at(s) / PRINTS.length) * 100 + (s - state.seed) / 100;
+    const cost = done.filter(x => at(x) === at(s)).length * 1e4 + (done.some(x => base(x) === base(s)) ? 1e3 : 0) + Math.floor(at(s) / PRINTS.length) * 100 + (s - start) / 100;
     if (cost < low) { low = cost; best = s; }
   }
   return best;

@@ -54,8 +54,8 @@ const validFocus = f => typeof f === 'string' && (
   (f.startsWith('lock:') && cityExam?.id === f.slice(5)) ||
   ['casual', 'due-words', 'gender-words', 'leech-words', 'saved', 'traps', 'blitz-miss'].includes(f)
 );
-/* Older saves counted six landscapes in three editions. Two more came along, so later prints get a new number. */
-const moveSeed = (seed, old) => { if (!old || seed <= 6) return seed; const at = (seed - 1) % 18; return Math.floor((seed - 1) / 18) * TOTAL_EDITIONS + Math.floor(at / 6) * PRINTS.length + at % 6 + 1; };
+/* The oldest saves counted six landscapes in three editions, then it was eight. Since then a number keeps its meaning, see COUNTS in js/prints.js. */
+const moveSeed = (seed, old) => { if (!old || seed <= 6) return seed; const at = (seed - 1) % 18; return Math.floor((seed - 1) / 18) * 24 + Math.floor(at / 6) * 8 + at % 6 + 1; };
 /* The run of today as it was saved. Which numbers it has depends on its kind, see newRun() in js/daily.js. */
 function cleanDaily(od) {
   if (!od || typeof od !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(od.day || '')) return null;
@@ -141,11 +141,11 @@ function clean(o) {
   s.set.vol = Number.isFinite(+o.set?.vol) ? Math.max(0, Math.min(100, Math.round(+o.set.vol))) : 70;
   s.set.dailyBook = o.set?.dailyBook === true; s.set.still = o.set?.still === true; // the city map holds still
   s.set.day = o.set?.day === 'long' ? 'long' : 'chat';
-  s.set.pinPrint = Math.max(0, Math.min(TOTAL_EDITIONS, moveSeed(Math.floor(num(o.set?.pinPrint)), old)));
+  s.set.pinPrint = moveSeed(Math.floor(num(o.set?.pinPrint)), old);
   s.city = cleanCity(o.city);
   s.focus = validFocus(o.focus) && o.focus !== 'blitz-miss' ? o.focus : '';
   s.mode = ['daily', 'mix', 'talk', 'speak', 'write', 'review', 'new', 'weak'].includes(o.mode) ? o.mode : 'daily';
-  if (!isOpen(PRINTS[(s.seed - 1) % TOTAL_EDITIONS % PRINTS.length], crackedCount(s))) s.seed = nextSeed(s); // adding two devices up can land on a locked landscape
+  if (!isOpen(PRINTS[printPlace(s.seed).land], crackedCount(s))) s.seed = nextSeed(s); // adding two devices up can land on a locked landscape
   hydrateBaseDev(s);
   return s;
 }
@@ -433,12 +433,17 @@ const shot = (seed, n, box) => `url("${printShot(seed, n, box)}")`;
 const fitPrint = () => { const w = $('print-wrap'), g = w.firstElementChild; if (g && !phone.matches) g.setAttribute('preserveAspectRatio', w.clientWidth / w.clientHeight > .8 ? 'xMidYMid meet' : 'xMidYMid slice'); };
 const frame = new ResizeObserver(fitPrint); frame.observe($('print-wrap'));
 const activePrintSeed = () => S.set.pinPrint || S.seed;
+let pressed = { on: '', blocks: [] }; // what is on the press now
 function drawPrint(fresh = 0) {
   const showSeed = activePrintSeed(), showFill = S.set.pinPrint ? 20 : S.fill;
   const { print } = getPrintMeta(showSeed), root = document.documentElement.style;
   root.setProperty('--night', print.inks.night); root.setProperty('--sun', print.accent);
   fresh = S.set.pinPrint ? 0 : +fresh;
-  $('print-wrap').innerHTML = renderPrintSvg(showSeed, showFill, fresh, 'main', phone.matches ? stripBox(showSeed, 560, 190) : undefined);
+  // Only the blocks that changed are drawn again: the whole picture after every answer would be slow on a phone
+  const wrap = $('print-wrap'), box = phone.matches ? stripBox(showSeed, 560, 190) : '0 0 400 500', blocks = printBlocks(showSeed, showFill, fresh, 'main'), on = print.id + box, svg = wrap.firstElementChild;
+  if (svg && pressed.on === on) { blocks.forEach((b, i) => { if (b !== pressed.blocks[i]) svg.children[i].innerHTML = b; }); svg.setAttribute('aria-label', `${print.title}, ${showFill} of 20 blocks printed`); }
+  else wrap.innerHTML = renderPrintSvg(showSeed, showFill, fresh, 'main', box);
+  pressed = { on, blocks };
   fitPrint(); $('st-print').textContent = `${formatColours(Math.min(20 * INK_PER_COLOUR, S.fill * INK_PER_COLOUR + S.ink))} of 20 colours`; $('print-name').textContent = print.title;
   if ($('print-sub')) $('print-sub').textContent = print.subtitle;
   $('inks').innerHTML = blockColours(showSeed).map((c, i) => `<i${i < showFill ? ` style="background:${c}"` : ''}${i < showFill && i >= showFill - fresh ? ' class="fresh"' : !S.set.pinPrint && i === showFill && S.ink ? ` class="part" style="--c:${c};--p:${S.ink * 100 / INK_PER_COLOUR}%"` : ''} title="Colour ${i + 1} of 20${i < showFill ? ' (printed)' : ''}"></i>`).join('');
@@ -482,15 +487,15 @@ function openPrint(seed) {
     setTimeout(() => URL.revokeObjectURL(a.href), 500);
   };
   $('dl-png').onclick = () => {
-    const svgText = renderPrintSvg(seed, 20).replace('<svg ', '<svg width="1200" height="1500" ');
+    const svgText = renderPrintSvg(seed, 20).replace('<svg ', '<svg width="2400" height="3000" ');
     const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(svgBlob);
     const img = new Image();
     img.onload = () => {
       try {
         const canvas = document.createElement('canvas');
-        canvas.width = 1200; canvas.height = 1500;
-        canvas.getContext('2d').drawImage(img, 0, 0, 1200, 1500);
+        canvas.width = 2400; canvas.height = 3000;
+        canvas.getContext('2d').drawImage(img, 0, 0, 2400, 3000);
         canvas.toBlob(blob => {
           if (!blob) return toast('Could not export PNG on this browser.');
           const a = document.createElement('a');
@@ -2318,8 +2323,8 @@ addEventListener('keydown', e => {
 
 /* ================= Blitz ================= */
 let run = null;
-/* Picture number i from the six landscapes everyone has, in their first edition, then the second and the third */
-const pictureNo = i => Math.floor(i / 6) * PRINTS.length + i % 6 + 1;
+/* Picture number i from the landscapes everyone has, in their first edition, then the second and the third */
+const OPEN_LANDS = PRINTS.map((p, i) => p.need ? -1 : i).filter(i => i >= 0), pictureNo = i => printNo(OPEN_LANDS[i % OPEN_LANDS.length], Math.floor(i / OPEN_LANDS.length) % 3);
 const WEAK_DECK = { gender: 'art', plural: 'wk', case: 'cas', prep: 'cas', adj: 'cas', verb: 'vrb', past: 'str', order: 'ord', mood: 'adv', vocab: 'wrd' };
 function drawDecks() {
   $('blitz-lead').textContent = (storyReady(S) ? '' : 'Speed comes once the words sit. For now your chat of the day helps more. ') + 'Race your best run. A miss costs three seconds, but the clock waits while you read the answer.';
@@ -2441,10 +2446,10 @@ $('pat-list').onclick = e => {
 let readLv = 'All', openStoryId = null, openBookId = '', readAudio = null, readShadow = false, shadowTimer = 0;
 const storyQuizState = {}, storyQuizOrder = {}, storyPeeked = {}, storyUnblurred = {}, storyLooked = {};
 const STORY_PRINT = { cafe: 'altstadt', wohnung: 'berlin', muenchen: 'alpen', bahnhof: 'viadukt', handy: 'altstadt', 'berlin-wg': 'berlin', arzt: 'schwarzwald', see: 'alpen', verspaetung: 'viadukt', vorstellung: 'berlin', geburtstag: 'nordsee', 'warum-deutsch': 'altstadt', homeoffice: 'schwarzwald', nachrichten: 'nordsee', komposita: 'viadukt', gemuetlichkeit: 'schwarzwald',
-  baeckerei: 'schwarzwald', schirm: 'berlin', momo: 'nordsee', nachbar: 'altstadt', sonntag: 'viadukt', krimi: 'nordsee', flohmarkt: 'berlin', geige: 'altstadt', nebel: 'alpen', schalter: 'schwarzwald', nachtzug: 'viadukt', rezept: 'nordsee',
-  koffer: 'altstadt', umzug: 'berlin', abendessen: 'schwarzwald', paket: 'altstadt', arbeitstag: 'berlin', fahrrad: 'berlin', schreibtisch: 'berlin', hecke: 'schwarzwald', pfand: 'altstadt', radio: 'nordsee', buergermeister: 'schwarzwald', stimme: 'viadukt', wolf: 'alpen', gehalt: 'viadukt', zeitkapsel: 'alpen', bescheinigung: 'altstadt', dolmetscherin: 'nordsee', sprachverfall: 'viadukt' };
+  baeckerei: 'schwarzwald', schirm: 'berlin', momo: 'ruegen', nachbar: 'altstadt', sonntag: 'viadukt', krimi: 'hamburg', flohmarkt: 'berlin', geige: 'altstadt', nebel: 'alpen', schalter: 'schwarzwald', nachtzug: 'viadukt', rezept: 'nordsee',
+  koffer: 'hamburg', umzug: 'berlin', abendessen: 'schwarzwald', paket: 'altstadt', arbeitstag: 'berlin', fahrrad: 'berlin', schreibtisch: 'berlin', hecke: 'heide', pfand: 'altstadt', radio: 'ruegen', buergermeister: 'schwarzwald', stimme: 'heide', wolf: 'heide', gehalt: 'viadukt', zeitkapsel: 'alpen', bescheinigung: 'altstadt', dolmetscherin: 'hamburg', sprachverfall: 'viadukt' };
 /* Stories that share a landscape each get another edition of it */
-const storyPrint = id => { const land = STORY_PRINT[id] || 'alpen', same = STORIES.filter(s => (STORY_PRINT[s.id] || 'alpen') === land); return printById(land) + Math.max(0, same.findIndex(s => s.id === id)) % 3 * PRINTS.length; };
+const storyPrint = id => { const land = STORY_PRINT[id] || 'alpen', same = STORIES.filter(s => (STORY_PRINT[s.id] || 'alpen') === land); return printById(land, Math.max(0, same.findIndex(s => s.id === id)) % 3); };
 const lens = { g: true, v: false, c: false, k: false, en: false, blur: false };
 function stopStoryAudio() {
   readAudio = null;
@@ -2551,7 +2556,7 @@ function drawRead() {
     </button>`;
   }).join('');
 }
-const bookPrint = id => { const land = BOOK[id].print, same = BOOKS.filter(b => b.print === land); return printById(land) + (same.findIndex(b => b.id === id) + 1) % 3 * PRINTS.length; };
+const bookPrint = id => { const land = BOOK[id].print, same = BOOKS.filter(b => b.print === land); return printById(land, (same.findIndex(b => b.id === id) + 1) % 3); };
 function drawBook(id) {
   const view = $('read-view');
   if (view.dataset.book === id && !view.hidden) return; // it is open: a sync in the background must not turn your page
@@ -3047,13 +3052,13 @@ function drawProgress() {
   const collector = PRINTS.map((p, idx) => {
     const matchingSeeds = S.posters.filter(s => getPrintMeta(s).baseId === p.id);
     const cnt = matchingSeeds.length;
-    const latestSeed = cnt ? matchingSeeds.reduce((best, s) => s > best ? s : best, matchingSeeds[0]) : idx + 1;
+    const latestSeed = cnt ? matchingSeeds.reduce((best, s) => s > best ? s : best, matchingSeeds[0]) : printNo(idx);
     const isActive = getPrintMeta(activePrintSeed()).baseId === p.id;
     const edMeta = getPrintMeta(latestSeed);
     const edBadge = edMeta.editionIndex > 0 ? `Ed ${edMeta.editionIndex + 1}` : cnt > 1 ? `×${cnt}` : '✓';
     if (cnt > 0) return `<button type="button" class="col-item" data-print="${latestSeed}" aria-label="Open ${esc(p.title)}"><img alt="" src="${printShot(latestSeed, 20, '0 0 400 500')}"><span class="col-meta"><b>${esc(p.title)}</b><small>${edBadge}</small></span></button>`;
     if (isActive) return `<button type="button" class="col-item active" data-curprint="1" aria-label="Open ${esc(p.title)}"><img alt="" src="${printShot(activePrintSeed(), S.fill, '0 0 400 500')}"><span class="col-meta"><b>${esc(p.title)}</b><small>${S.fill}/20</small></span></button>`;
-    return `<div class="col-item locked"><img alt="" src="${printShot(idx + 1, 0, '0 0 400 500')}"><span class="col-meta"><b>${esc(p.title)}</b><small>${isOpen(p, done) ? 'Coming up' : `Crack ${p.need - done} more pattern${p.need - done > 1 ? 's' : ''}`}</small></span></div>`;
+    return `<div class="col-item locked"><img alt="" loading="lazy" src="${printShot(printNo(idx), 0, '0 0 400 500')}"><span class="col-meta"><b>${esc(p.title)}</b><small>${isOpen(p, done) ? 'Coming up' : `Crack ${p.need - done} more pattern${p.need - done > 1 ? 's' : ''}`}</small></span></div>`;
   }).join('');
   $('stats').innerHTML = `<div class="nums" data-seg="now"><div class="month"><b>${held(S)}</b>words learned${held(S) ? `. In a month you would still know about ${knownInAMonth(S)}` : ''}</div><div><b>${S.ans}</b>answers</div><div><b>${S.ans ? Math.round(S.ok / S.ans * 100) : 0}%</b>accuracy</div><div><b>${done}/${PATTERNS.length}</b>patterns</div><div><b>${Object.values(S.stories).filter(x => x.done).length}/${STORIES.length}</b>stories read</div><div><b>${streakDays()}</b>day streak</div></div>
   <div class="row" data-seg="now"><button class="btn" type="button" id="pg-primary" data-act="${primaryAct[0]}">${primaryAct[1]}</button><button class="btn alt" type="button" id="pg-checkup">Checkup</button><button class="btn alt" type="button" id="pg-place">Find my level</button></div>
