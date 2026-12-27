@@ -63,7 +63,7 @@ const middle = `const S = GAME.state, now = Date.now(), day = 864e5; S.set.onboa
   newWords(S, { n: 600 }).forEach((w, i) => { S.w[w.id] = [3, now + (i % 40 - 6) * day, now - 9 * day, 0, 8, 5]; });
   PATTERNS.filter(p => p.level < 'B1').forEach((p, i) => { S.p[p.id] = { n: 9, ok: 8, h: '01111111', c: 1, t: now - 5 * day, box: 2, due: now + (i % 9 - 1) * day }; });
   localStorage.setItem('german-speedrun', JSON.stringify(S));`;
-const played = (r, page, want) => [...page.problems, ...r.problems, ...(want.end && !r.finished ? ['the daily run never ended: ' + JSON.stringify(r.kinds)] : []), ...(want.talk && !Object.keys(r.kinds).some(k => k.startsWith('conversation')) ? ['no conversation in the daily run'] : []), ...(want.story && !r.stories.length ? ['no story in the daily run'] : []), ...(want.chat && r.chats !== 1 ? [r.chats + ' chats in the day, there should be one'] : []), ...(r.starts !== 1 ? ['the day began ' + r.starts + ' times'] : [])];
+const played = (r, page, want) => [...page.problems, ...r.problems, ...(want.end && !r.finished ? ['the daily run never ended: ' + JSON.stringify(r.kinds)] : []), ...(want.talk && !Object.keys(r.kinds).some(k => k.startsWith('conversation')) ? ['no conversation in the daily run'] : []), ...(want.use ? ['rule ', 'own '].filter(x => !Object.keys(r.kinds).some(k => k.startsWith(x))).map(x => 'no cards of the sort “' + x.trim() + '” in the daily run') : []), ...(want.story && !r.stories.length ? ['no story in the daily run'] : []), ...(want.chat && r.chats !== 1 ? [r.chats + ' chats in the day, there should be one'] : []), ...(r.starts !== 1 ? ['the day began ' + r.starts + ' times'] : [])];
 
 /* The city as a person uses it: look, drag, tap, practise a place, come back, take the test of a lock */
 const city = async (size, more) => {
@@ -172,14 +172,38 @@ const pages = async size => {
     return { screens, turned, problems };`); return [r, [...p.problems, ...r.problems, r.screens > 40 && r.turned > 20 ? '' : 'the test saw only ' + r.screens + ' screens and turned ' + r.turned + ' pages'].filter(Boolean)];
 };
 const jobs = {
-  'a new learner on a phone': async () => { const p = await open([390, 844]), r = await p.run('return bot(400, .85, true)'); return [r, played(r, p, { end: true, talk: true, chat: true })]; },
-  'a new learner on a desktop': async () => { const p = await open([1280, 800]), r = await p.run('return bot(400, .95, true)'); return [r, played(r, p, { end: true, talk: true, chat: true })]; },
+  'a new learner on a phone': async () => { const p = await open([390, 844]), r = await p.run('return bot(400, .85, true)'); return [r, played(r, p, { end: true, use: true, chat: true })]; },
+  'a new learner on a desktop': async () => { const p = await open([1280, 800]), r = await p.run('return bot(400, .95, true)'); return [r, played(r, p, { end: true, use: true, chat: true })]; },
+  'a good day goes on': async () => {
+    const p = await open([360, 640]), r = await p.run('return bot(400, 1, true, 9)'), s = await p.run('const s = GAME.state; return { chats: s.daily.chats, done: Object.keys(s.s).filter(k => k.startsWith("d:")).length, unit: s.daily.unit }'), bad = played({ ...r, chats: 1 }, p, { end: true, use: true });
+    if (r.chats !== 3 || r.offers !== 2 || s.done !== 3) bad.push('a perfect day has ' + r.chats + ' chats, ' + r.offers + ' offers: ' + JSON.stringify(s)); return [r, bad];
+  },
+  'skipping ahead on a phone': async () => {
+    const p = await open([360, 640]), r = await p.run(`
+      const bad = [], say = (ok, what) => { if (!ok) bad.push(what); }, S = () => GAME.state, wide = w => say(document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1, w + ' does not fit the screen');
+      const answer = async good => { let c = GAME.card; if (c.card.kind === 'speak') { $('sp-type').click(); await wait(15); c = GAME.card; } if (c.card.kind === 'build') { bad.push('tiles'); return; } c.root.querySelector('input').value = good ? c.card.a[0] : 'xx'; c.root.querySelector('form').requestSubmit(); await wait(15); say(c.ok === good, 'judged wrong: ' + c.card.a[0]); GAME.card.next(); await wait(15); };
+      $('w-new').click(); await wait(40); say(!!$('dy-leap'), 'no way to skip on the first page'); wide('the start'); $('dy-leap').click(); await wait(20); wide('the explanation'); $('lp-go').click(); await wait(20);
+      wide('a card'); for (let i = 0; i < 10; i++) { say(GAME.card.card?.leap, 'no card ' + i); await answer(true); } wide('the page after ten'); say(Object.keys(S().s).filter(k => k[0] === 'd').length === 10, 'chats skipped: ' + Object.keys(S().s)); say(!/undefined|NaN/.test($('card').textContent), $('card').textContent);
+      $('lp-go').click(); await wait(20); await answer(true); await answer(false); await answer(true); await answer(false); say(!!$('lp-chat') || /12 chats skipped/.test($('card').textContent), $('card').textContent); wide('the end');
+      $('lp-go').click(); await wait(30); say(S().daily.unit === 13 && !GAME.card.start && !GAME.card.card?.leap, 'the next chat does not start: ' + S().daily.unit + ' ' + $('card').textContent.slice(0, 80)); say(!$('daily-bar').hidden, 'no bar'); return bad;`);
+    return [{ kinds: {}, chats: 0, stories: [] }, [...p.problems, ...r]];
+  },
+  'skipping ahead after an easy chat': async () => {
+    const p = await open([360, 640]), r = await p.run(`
+      const bad = [], say = (ok, what) => { if (!ok) bad.push(what); }, S = () => GAME.state; $('w-new').click(); await wait(30); const done = () => Object.keys(S().s).filter(k => k[0] === 'd').length;
+      for (let i = 0; i < 90 && !$('go-leap'); i++) await bot(1, 1, true, 0.5); say(!!$('go-leap'), 'no offer to skip after an easy chat: ' + $('card').textContent.slice(0, 90)); if (bad.length) return bad;
+      say(document.documentElement.scrollHeight <= innerHeight + 1 && $('go-stop').getBoundingClientRect().bottom <= innerHeight, 'the offer does not fit the screen'); const had = done(); $('go-leap').click(); await wait(20); $('lp-go').click(); await wait(20);
+      let c = GAME.card; if (c.card.kind === 'speak') { $('sp-type').click(); await wait(15); c = GAME.card; } c.root.querySelector('input').value = 'xx'; c.root.querySelector('form').requestSubmit(); await wait(15); say(done() === had, 'a wrong answer skips a chat'); c.regrade(); say(done() === had + 1, 'the tutor cannot take a mistake back'); c.next(); await wait(20);
+      location.hash = 'words'; await wait(150); location.hash = 'play'; await wait(150); say(GAME.card.card?.leap, 'the test is lost after a look at another page'); $('dy-pause').click(); await wait(30); say(!!$('dr-mix') && done() === had + 1, 'Stop does not end on the last page: ' + $('card').textContent.slice(0, 80)); return bad;`);
+    return [{ kinds: {}, chats: 0, stories: [] }, [...p.problems, ...r]];
+  },
+  'a hard day does not': async () => { const p = await open([390, 844]), r = await p.run('return bot(400, .55, true, 9)'); return [r, [...played(r, p, { end: true, chat: true }), ...(r.offers ? ['a hard day offers more'] : [])]]; },
   'five days in a row': async () => {
     const p = await open([390, 844]), all = { kinds: {}, chats: 0, stories: [] }, bad = [], units = []; let words = 0;
     for (let d = 0; d < 5; d++) {
       if (d) { await p.run(`localStorage.setItem('test-days', ${d})`); await p.reload(); }
       const r = await p.run('return bot(400, .85, true)'), s = await p.run(`const s = GAME.state; return { unit: s.daily.unit, day: s.daily.day, today: new Date().toLocaleDateString('sv'), stage: s.daily.stage, words: Object.keys(s.w).length, streak: document.getElementById('streak')?.textContent || '' }`);
-      bad.push(...played(r, p, { end: true, talk: true, chat: true }).map(x => `day ${d + 1}: ${x}`)); units.push(s.unit); all.chats += r.chats; for (const k in r.kinds) all.kinds[k] = (all.kinds[k] || 0) + r.kinds[k];
+      bad.push(...played(r, p, { end: true, use: true, chat: true }).map(x => `day ${d + 1}: ${x}`)); units.push(s.unit); all.chats += r.chats; for (const k in r.kinds) all.kinds[k] = (all.kinds[k] || 0) + r.kinds[k];
       if (s.stage !== 'done' || s.day !== s.today) bad.push(`day ${d + 1} ends as ${s.stage} of ${s.day}`); if (s.words <= words) bad.push(`day ${d + 1} brought no new words`); words = s.words; if (r.stories.length) bad.push(`a whole story on day ${d + 1}`);
     }
     if (units.join() !== '1,2,3,4,5') bad.push('the chats came as ' + units.join()); return [all, bad];
@@ -209,7 +233,7 @@ const jobs = {
     if (a2.unit !== 51 || !/^A2 · Chat 1 of 30/.test(a2.kick)) bad.push('A2 jump failed: ' + JSON.stringify(a2));
     if (a2.wide) bad.push('A2 start too wide');
     const r = await p.run('return bot(400, .9, true)');
-    return [r, [...bad, ...played(r, p, { end: true, talk: true, chat: true })]];
+    return [r, [...bad, ...played(r, p, { end: true, use: true, chat: true })]];
   },
   'what a beginner sees': () => beginner([1280, 800]),
   'what a beginner sees on a phone': () => beginner([390, 844]),

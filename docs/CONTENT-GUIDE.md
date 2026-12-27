@@ -145,6 +145,19 @@ This app is written in **natural, plain British English**. Never mix in American
 
 ---
 
+### Sentences for the rule of a chat (`t` lines in `js/path.js` to `js/path-4.js`)
+Every chat has four, right after its `r` line: `t German / also right = English | tip`. The learner sees the English and has to write the German with the rule they've just found.
+- Use the rule with **other words** than the chat and its `s` lines, and in A1 only words taught by then. `test/check.js` proves both. From A2 on a new word shows its meaning on the card. Check that it's the right one: `Bergen` came out as “to recover” until the chat got `+ Bergen = mountains`.
+- Where the rule is about building long words, the card shows no meanings, because they'd give the word away. Put the parts in the tip instead: `cup: die Tasse`.
+- Whatever the English leaves open goes in the tip: `to a friend`, `to a stranger`, `use denn`, `tell it as a story`. A tip that begins with `start with` also makes the word order strict.
+- If a second German sentence is just as right, put it after the ` / `.
+- Animals `fressen`, they don't `essen`. Until that word is taught, let a person do the eating.
+
+### Stories of the A1 chats
+Every chat needs its own little turn at the end. “The dog did it” was the joke in 29 of 50 chats, and it made them all feel the same. Bruno now has the ones he carries (5, 7, 11, 14, 21, 34 to 36, 38, 49). Leave it at about that.
+
+---
+
 ## 6. Workflow for Future Batches & Audits
 
 ### When generating content (including via subagents)

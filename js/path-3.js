@@ -28,6 +28,10 @@ w okay | ~ | Same as English OK, very common in speech.
 > Okay, danke sehr für die Hilfe! = Okay, thank you very much for the help!
 < Gern geschehen! Viel Spaß noch heute! = My pleasure! Enjoy the rest of your day!
 r t2 | Jonas hat mir alles erklärt. = Jonas explained everything to me. ; Ich hab es selbst versucht. = I tried it myself. | What is the past participle of bezahlen? = bezahlt / gebezahlt / begezahlt | No ge- on be-, ver-, er-, ent-, zer-, -ieren | Verbs that start with these unstressed prefixes or end in -ieren drop ge- in the Perfekt: erklärt, versucht, passiert, bezahlt, besucht, verkauft. In casual speech Tom also shortens habe to hab.
+t Was ist im Büro passiert? = What happened in the office?
+t Ich habe die Rechnung schon bezahlt. = I've already paid the bill.
+t Sie hat mir das Wort erklärt. = She explained the word to me.
+t Wir haben gestern Oma besucht. / Wir haben Oma gestern besucht. = We visited Grandma yesterday.
 q Wer hat Tom alles erklärt? = Ein Kollege / Der Chef / Frau Weber
 q Was sagt Frau Weber nach „Danke sehr“? = Gern geschehen! / Auf Wiedersehen! / Es tut mir leid!
 s Die Arbeit im Büro gefällt mir gut. = I like the work in the office.
@@ -69,6 +73,11 @@ w was essen wir heute? | essen = to eat, heute = today | Everyday flatmate quest
 > Ich mach uns Müsli mit Milch und Obst! / Ich mache uns Müsli mit Milch und Obst! = I'll make us muesli with milk and fruit!
 < Mega! Und danach rufe ich Mama kurz zurück. = Brilliant! And then I'll give Mum a quick call back.
 r t3 | Ich bin um halb zehn aufgewacht. = I woke up at half past nine. ; Hast du schon eingekauft? = Have you already been shopping? | What is the past participle of anrufen? = angerufen / geanrufen / anrufen | Separable verbs trap ge- in the middle | With separable prefixes (auf-, ein-, an-, ab-, aus-), ge- slips right between prefix and stem: aufgestanden, eingekauft, angerufen. Notice aufwachen and aufstehen take sein in the past. In spoken German, habe becomes hab and mache becomes mach.
+t Ich bin heute um sechs Uhr aufgestanden. / Ich bin heute um sechs aufgestanden. = I got up at six o'clock today.
+t Hast du Oma schon angerufen? = Have you rung Grandma yet?
+t Er hat das Licht ausgemacht. = He turned off the light.
+t Wir haben noch nicht eingekauft. = We haven't done the shopping yet. | use einkaufen
++ sechs = six
 q Wann ist Tom aufgewacht? = Um halb zehn / Um sieben Uhr / Um acht Uhr
 q Was hat Lukas schon gemacht? = Er hat eingekauft / Er hat Müsli gemacht / Er hat geschlafen
 s Ich bin heute um sieben Uhr aufgewacht. = I woke up at seven o'clock today.
@@ -109,6 +118,10 @@ w egal | equal | From French égal, equal: it's all equal to me, so I don't mind
 > Ach so, und doch? Heißt das „Das weißt du ja“? = Oh I see, and doch? Does that mean “you know that already”?
 < Ja! Und bei dem Regen bleiben wir eh noch hier sitzen. = Yes! And in this rain we're staying put anyway.
 r - | Sag mal, verstehst du die Leute eigentlich? = Tell me, do you actually understand the people? ; Der wird eh kalt. = It's getting cold anyway. | Which particle makes a request sound friendly and casual? = mal / deshalb / obwohl | Modal particles: halt, mal, doch, eh | These tiny unstressed words give everyday German its warmth and tone — textbooks often drop them. mal softens requests ("Sag mal!"), halt shrugs ("Das ist halt so"), doch points to something you both know ("Es ist doch warm"), and eh is spoken sowieso ("anyway"). In formal writing, prefer sowieso or einfach instead of eh and halt.
+t Komm mal her! = Come here a second! | to a friend, use mal
+t Das Leben ist halt so. / So ist das Leben halt. / So ist halt das Leben. = That's just how life is. | use halt
+t Der Bus kommt eh zu spät. / Der Bus ist eh zu spät. = The bus will be late anyway. | use eh
+t Du kennst ihn doch! = But you know him! | to a friend, use doch
 q Warum ist die Sprache im Café anders als im Buch? = Weil man halt, mal, doch und eh sagt / Weil es keinen Kaffee gibt / Weil niemand Deutsch spricht
 q Was machen Tom und Ben, weil es draußen regnet? = Sie bleiben im Café sitzen / Sie gehen nach Hause / Sie kaufen ein Buch
 s Eigentlich wollte ich heute nicht rausgehen. = I didn't actually want to go out today.
@@ -150,6 +163,10 @@ w sowieso | | Standard version of casual eh: anyway.
 > Vielen Dank, Herr Doktor! Das hilft mir wirklich sehr. = Thank you very much, Doctor! That really helps me a lot.
 < Gern! Und gehen Sie jeden Tag kurz spazieren. Das tut dem Rücken gut. = You're welcome! And go for a short walk every day. That's good for your back.
 r c7 | Was fehlt Ihnen denn? = What seems to be the trouble? ; Dieses Medikament hilft Ihnen schnell. = This medicine helps you quickly. | Choose the correct pronoun with helfen: Ich helfe ___ gern. = dir / dich / du | Verbs that take dative | helfen, passen, fehlen, gefallen, gehören, danken and wehtun always take the dative (mir, dir, ihm, ihr, Ihnen, dem Mann, der Frau). English uses a direct object ("help you"), German uses "help to you". Notice the formal Sie becomes Ihnen in dative — never Sie!
+t Die Jacke gefällt mir. = I like the jacket. | use gefallen
+t Das Haus gehört meiner Oma. = The house belongs to my grandma.
+t Kannst du ihm helfen? = Can you help him?
+t Der Hut passt ihr nicht. = The hat doesn't fit her.
 q Wo hat Tom Schmerzen? = Im Rücken / Im Kopf / Im Hals
 q Was gibt Dr. Richter Tom gegen die Schmerzen? = Ein Medikament / Einen Kaffee / Eine Aufgabe
 s Die Praxis von meinem Hausarzt ist sehr modern. = My GP's practice is very modern.
@@ -191,6 +208,10 @@ w na klar | na = well, klar = sure | Warm casual "of course!".
 < Echt? Dann geb ich ihm aber ein Trinkgeld! = Really? Then I'll definitely give him a tip!
 + Hof, sogar, kostenlos, geb, gebe, ihm, Trinkgeld = courtyard, even, for free, give (spoken), give, to him, tip
 r c3 | Direkt an der Ecke bei dem Bahnhof. = Right on the corner by the station. ; Der Mann hilft den Kindern. = The man helps the children. | Choose the dative ending: Ich zeige es ___ Frau. = der / dem / den | Dative endings: m, r, m, n | After dative verbs or prepositions (mit, bei, zu, von, aus, nach), articles change to dem (m), der (f), dem (n), den (pl + -n on the noun): m, r, m, n! Watch the extra -n on plural nouns like Kindern and Freunden. In spoken German, bei dem often fuses to beim, zu dem to zum, and an dem to am.
+t Ich fahre mit dem Zug zur Arbeit. / Ich fahre mit der Bahn zur Arbeit. = I go to work by train.
+t Sie spielt mit den Kindern. = She's playing with the children.
+t Er wohnt bei seiner Schwester. = He lives at his sister's.
+t Nach dem Essen trinken wir Kaffee. / Nach dem Essen trinken wir einen Kaffee. = After the meal we'll have coffee. | use trinken
 q Wo ist die Werkstatt? = An der Ecke beim Bahnhof / Im anderen Stadtteil / Neben dem Café
 q Wie gehen Tom und Anna zur Werkstatt? = Zu Fuß / Mit dem Bus / Mit dem Auto
 s Zeig dem Mechaniker das kaputte Fahrrad! = Show the mechanic the broken bike!
@@ -232,6 +253,10 @@ w e Party | ~ | Always die Party, plural die Partys.
 < Dann los, lass uns ausgehen! = Right then, let's go out!
 + blaue, weißen, weiße, Hemd = blue (f/pl), white (dat/weak), white (n), shirt
 r c11 | Jonas freut sich auch schon total! = Jonas is really excited too! ; Wie fühlst du dich? = How are you feeling? | Choose the right pronoun: Lukas wäscht ___ das Gesicht. = sich / mich / dich | Reflexives: mich, dich, sich, uns | Reflexive verbs bounce back to the person doing the action: ich freue mich, du beeilst dich, er/sie/es zieht sich an, wir freuen uns. Watch out when you add a body part: ich wasche mir die Hände (dative mir, not mich!). In everyday speech ich freue mich often becomes ich freu mich.
+t Ich freue mich auf das Wochenende. / Ich freue mich aufs Wochenende. = I'm looking forward to the weekend.
+t Beeil dich, der Bus kommt! = Hurry up, the bus is coming! | to a friend
+t Wäschst du dir die Hände? = Are you washing your hands?
+t Er fühlt sich heute nicht gut. = He doesn't feel well today.
 q Wohin gehen Tom und Lukas heute Abend? = Auf eine Party / Ins Büro / In die Praxis
 q Was wäscht sich Lukas noch kurz? = Das Gesicht / Die Schuhe / Die Jacke
 s Ich freue mich sehr auf das Wochenende! = I'm really looking forward to the weekend!
@@ -273,6 +298,10 @@ w finde ich super | finden = to find | Natural casual opinion: I think that's gr
 < Echt krass, wie viel größer das Wohnzimmer jetzt aussieht! = Really wild how much bigger the living room looks now!
 + hinstellen, Weg, erst mal, schauen, sieht, größer, aussieht = put down, way, for now, look, looks, bigger, looks
 r c14 | Ich stell die Lampe ans Fenster. = I put the lamp by the window. ; Da steht sie gut! = It looks good there! | Choose the right verb: Das Buch ___ auf dem Tisch. = liegt / legt / stellt | Action vs position: stellen/stehen, legen/liegen, setzen/sitzen | German uses pairs! Action verbs (movement, wohin? + accusative) are regular: stellen (put upright), legen (lay flat), setzen (seat). Position verbs (rest, wo? + dative) stay put: stehen, liegen, sitzen. Think: you put the lamp (stellt -> ans Fenster), and then it stands there (steht -> am Fenster).
+t Ich stelle den Stuhl neben das Bett. = I'm putting the chair next to the bed.
+t Das Buch liegt auf dem Bett. / Das Buch ist auf dem Bett. = The book is on the bed.
+t Leg den Schlüssel auf den Tisch! = Put the key on the table! | to a friend
+t Der Topf steht auf dem Boden. / Der Topf ist auf dem Boden. = The pot is on the floor.
 q Wohin stellen Tom und Anna den Kleiderschrank? = Ins Schlafzimmer / Ins Wohnzimmer / In die Küche
 q Wo liegen die Bücher am Ende? = Auf dem Tisch / Auf dem Boden / Im Schrank
 s Stell die Lampe bitte in die Ecke! = Please put the lamp in the corner!
@@ -313,6 +342,10 @@ w soll ich was mitbringen? | was = etwas, mitbringen = bring along | Classic spo
 < Super, dann treffen wir uns Freitag um acht am Bahnhof! = Great, then we'll meet at the station at eight on Friday!
 + nächstes, wie wär's, spielt mit, packe ein, hab ich, Liste, perfekter, perfekt = next, how about, plays along, pack (I), have I, list, perfect, perfect
 r w6 | Wir fahren am Freitag früh mit der Bahn nach Hamburg. = We're going to Hamburg early on Friday by train. ; Ich buche heute Abend die Tickets. = I'm booking the tickets tonight. | Put the parts in Time, Manner, Place order: Wir fahren ___. = morgen mit der Bahn nach Hamburg / nach Hamburg morgen mit der Bahn / mit der Bahn nach Hamburg morgen | Time, Manner, Place | In a neutral German sentence the extra details usually come in this order: Wann? (Time) -> Wie? (Manner) -> Wo/Wohin? (Place). So: morgen (T) mit der Bahn (M) nach Hamburg (P). You can put Time first for emphasis (Am Freitag fahren wir...), and the rest still keeps Manner before Place!
+t Ich fahre morgen mit dem Bus in die Stadt. = I'm going into town by bus tomorrow. | start with ich
+t Wir fahren heute mit dem Auto nach Berlin. = We're going to Berlin by car today. | start with wir
+t Sie geht jeden Tag allein nach Hause. = She goes home alone every day. | start with sie
+t Er fährt am Montag mit dem Zug nach Köln. = He's going to Cologne by train on Monday. | start with er
 q Wohin wollen Tom und Ben am Wochenende fahren? = Nach Hamburg / Nach München / Nach Wien
 q Was soll Ben für die Fahrt mitbringen? = Snacks / Eine Lampe / Ein Sofa
 s Ich reise am liebsten mit der Bahn. = I like travelling by train best.
@@ -355,6 +388,10 @@ w und dann? | und = and, dann = then | Everyday prompt to keep a story or answer
 < Schon gut, ich hab noch einen! Hier ist Ihre Nummer. Gute Reise! = It's all right, I've still got one! Here's your number. Have a good trip!
 + Oh je, Pech, vorherige, Störung, gültig, schreibe auf, vorhin, seinen, Ihre, gute Reise = oh dear, bad luck, previous, disruption, valid, write down (I), a little while ago, his, your (formal), have a good trip
 r s1 | Mein Zug blieb stehen. = My train stopped. ; Ein Mann lieh mir seinen Stift. = A man lent me his pen. | Which past pair matches bleiben? = blieb, geblieben / blub, geblubben / bleibte, gebleibt | Strong verb family ei-ie-ie | Strong verbs with -ei- often flip to -ie- in both Präteritum and Partizip II: bleiben -> blieb -> geblieben, schreiben -> schrieb -> geschrieben, steigen -> stieg -> gestiegen, leihen -> lieh -> geliehen. Spot the pattern and you learn four verbs at once! (And some short ones go ei-i-i: schneiden -> schnitt.)
+t Ich bin zu Hause geblieben. / Ich blieb zu Hause. = I stayed at home.
+t Hast du den Brief schon geschrieben? = Have you written the letter yet?
+t Sie stieg in den Zug. / Sie stieg in den Zug ein. = She got on the train. | tell it as a story
+t Er hat mir sein Auto geliehen. / Er lieh mir sein Auto. = He lent me his car.
 q Wann fährt der nächste Zug ab? = In einer halben Stunde / In zwei Stunden / Morgen früh
 q Warum blieb Toms Zug stehen? = Wegen einer Störung / Wegen des Regens / Ohne Grund
 s Ich habe gestern meinen Anschluss verpasst. = I missed my connecting train yesterday.
@@ -397,6 +434,10 @@ w krass | | Huge spoken favourite: wild, intense, crazy!
 < Nee, ich mach heute nicht so lange. Morgen muss ich früh raus! = No, I'm not staying out late tonight. I have to be up early tomorrow!
 + passt schon, überhaupt, Netz, besten, suchst, heim, Schluss, raus, nachher = all good, at all, signal, best, look for (you), home, finish, out, later
 r - | Ich hab mein Handy nicht gehört. = I didn't hear my phone. ; Gibt's hier gute Pommes? = Are there good chips here? | What is the full standard version of „Nee, nix!“? = Nein, nichts! / Na klar, nicht! / Nie, noch! | Spoken contractions and shortcuts | Everyday German clips final -e on ich-verbs (hab, mach, geh, hol, schick), fuses es onto verbs (gibt's = gibt es, geht's = geht es, wär's = wäre es), and turns nichts into nix, nein into nee, and gerade into grad. Use these with friends — keep full standard forms (habe, mache, nichts, nein) in emails and formal speech.
+t Ich hab nix gesehen. / Ich hab nichts gesehen. = I didn't see anything. | short, the way friends talk
+t Wie geht's deiner Mutter? = How's your mother? | short, the way friends talk
+t Gibt's noch Kaffee? = Is there any coffee left? | short, the way friends talk
+t Ich komm grad nach Hause. / Ich komm gerade nach Hause. = I'm just coming home. | short, the way friends talk
 q Warum sagt Ben „sorry“? = Er hat sein Handy nicht gehört / Er war noch im Büro / Er hat geschlafen
 q Was holt Ben beim Imbiss? = Zwei Pommes / Zwei Kaffee / Einen Apfelkuchen
 s Ich habe mein neues Handy gestern bekommen. = I received my new phone yesterday.
@@ -440,6 +481,10 @@ w wie wär's mit morgen? | wär's = wäre es | Sweet natural way to ask for a ne
 > Wie wär's mit morgen? Ein Spaziergang an der Spree? = How about tomorrow? A walk along the Spree?
 + meins, sogar, ehrlich gesagt, Spaziergang, noch mal = mine (n), even, to be honest, walk, again
 r g8 | Ich nehme einen Apfelkuchen. = I'm having an apple cake. ; Eine Postkarte aus der Altstadt. = A postcard from the old town. | What gender is das Arbeitszimmer (die Arbeit + das Zimmer)? = das / die / der | Compound nouns take the last word's gender | German glues nouns together like Lego, and the LAST word always decides the gender: der Apfel + der Kuchen = der Apfelkuchen; die Post + die Karte = die Postkarte; die Arbeit + das Zimmer = das Arbeitszimmer. Even long ones follow this single rule — always read from the right!
+t Die Kaffeetasse ist leer. = The coffee cup is empty. | cup: die Tasse
+t Der Apfelsaft ist sehr süß. = The apple juice is very sweet. | juice: der Saft
+t Ich suche eine Küchenlampe. = I'm looking for a kitchen lamp. | lamp: die Lampe
+t Das Kinderzimmer ist zu klein. = The children's room is too small. | room: das Zimmer
 q Welchen Kuchen nimmt Tom im Café? = Den Käsekuchen / Den Apfelkuchen / Keinen Kuchen
 q Was schlägt Tom für morgen vor? = Einen Spaziergang an der Spree / Einen Film im Kino / Einen Kaffee im Büro
 s Der Apfelkuchen hier schmeckt wie bei Oma. = The apple cake here tastes like Grandma's.
@@ -483,6 +528,10 @@ w worauf hast du Lust? | worauf = on what | Natural spoken "what are you in the 
 < Eis in der Sonne! Perfekter Plan! = Ice cream in the sun! Perfect plan!
 + führt, alten, Jahr, seit einem, einfacher, einfach, perfekter, Plan, Spaziergang, oder = leads, old (dat), year, for a, simpler, simply, perfect, plan, walk, or
 r c16 | Ich mag dieses Viertel. = I like this neighbourhood. ; Hier singt jeder Vogel. = Every bird here is singing. | Fill in the right ending: ___ Blume riecht gut. (dies-) = Diese / Dieser / Dieses | der-words copy der, die, das | Words like dieser, jeder, welcher and mancher steal the exact ending of der (-er), die (-e), das (-es), den (-en), dem (-em). So: der Vogel -> dieser Vogel, die Blume -> diese Blume, das Viertel -> dieses Viertel, den Tag -> jeden Tag! No guessing needed once you know the gender.
+t Diese Stadt ist sehr laut. = This city is very loud.
+t Ich kenne diesen Mann nicht. = I don't know this man.
+t Welches Buch liest du? = Which book are you reading?
+t Jedes Kind mag diesen Kuchen. = Every child likes this cake.
 q Was mag Tom an der Spree besonders? = Dieses ruhige Viertel / Die lauten Autos / Den Regen
 q Worauf hat Tom nach dem Spaziergang Lust? = Auf ein Eis / Auf die Arbeit / Auf ein Medikament
 s Im Frühling scheint die Sonne endlich wieder länger. = In spring the sun finally shines for longer again.
@@ -525,6 +574,10 @@ w ich hab Bock auf Pizza | Bock = mood | Very natural spoken "I'm craving pizza!
 < Ich auch! Und dann schließen wir die Küche bis morgen! = Me too! And then we'll close the kitchen until tomorrow!
 + brätst, äh, flog hoch, warte, schließen = frying (you), uh, flew up, wait, close
 r s2 | Der Deckel flog weg. = The lid flew off. ; Ich hab den Überblick verloren. = I've lost track. | What are the past forms of ziehen? = zog, gezogen / ziehte, gezieht / zug, gezugen | Strong verb family ie-o-o | Another strong pattern: -ie- shifts to -o- and stays -o-! fliegen -> flog -> geflogen, ziehen -> zog -> gezogen (and abziehen -> zog ab -> abgezogen), verlieren -> verlor -> verloren, schließen -> schloss -> geschlossen (short o!). Spot ie -> o -> o and you'll nail these fast.
+t Ich habe meinen Schlüssel verloren. = I've lost my key.
+t Sie hat die Tür geschlossen. / Sie schloss die Tür. = She closed the door. | use schließen
+t Der Vogel flog über das Haus. / Der Vogel flog übers Haus. = The bird flew over the house. | tell it as a story
+t Wir sind nach England geflogen. / Wir flogen nach England. = We flew to England.
 q Warum kam Rauch aus der Pfanne? = Weil die Folie noch auf dem Deckel war / Weil kein Öl da war / Weil das Fenster zu war
 q Was machen Tom und Lukas nach dem Chaos in der Küche? = Sie bestellen Pizza / Sie kochen noch mal / Sie gehen ins Büro
 s Ich zog die heiße Pfanne schnell vom Herd. = I quickly pulled the hot pan off the hob.
@@ -567,6 +620,10 @@ w wann sehen wir uns? | sehen = to see | Warm question for making the next plan.
 < Ich werde dir am Dienstag schreiben. Und dann gehen wir wieder spazieren! = I'll text you on Tuesday. And then we'll go for another walk!
 + Großes, buche, vielleicht, hingehen, zuerst, halbwegs, vorher, schreiben, raus = big (n), book (I), maybe, go to, first, sort of, before that, write/text, out
 r v8 | Wohin wirst du fliegen? = Where will you fly to? ; Ich werde meine Großeltern besuchen. = I'll visit my grandparents. | Complete the future sentence: Ich ___ morgen fliegen. = werde / wird / wirst | Future: werden + infinitive | To form the future, conjugate werden in place 2 (ich werde, du wirst, er/sie/es wird, wir werden) and push the main verb as an infinitive to the very end! Everyday spoken German also loves present tense + a time word (Nächste Woche buche ich einen Flug), using werden mostly for promises, plans and guesses.
+t Ich werde dich morgen anrufen. = I'll ring you tomorrow. | use werden
+t Das wird nicht passieren. = That won't happen. | use werden
+t Wirst du mir helfen? = Will you help me? | use werden
+t Wir werden viel Spaß haben. = We'll have a lot of fun. | use werden
 q Was will Nora zuerst machen? = Ihre Großeltern besuchen / Ans Meer fliegen / Im Büro bleiben
 q Wann will Nora Tom schreiben? = Am Dienstag / Am Freitag / Morgen früh
 s Nächste Woche fängt mein neuer Kurs an. = Next week my new course starts.
@@ -609,6 +666,10 @@ w wann passt es dir? | passen = to suit | Super useful scheduling question!
 < Oder lieber: Alles Liebe zum Geburtstag! Haha, danke schon mal, Tom! = Or better: lots of love on your birthday! Haha, thanks in advance, Tom!
 + Lieblingsrestaurant, erst mal, nervös, gewesen, merk mir, schon mal, der = favourite restaurant, for now, nervous, been, remember (I), in advance, of the
 r n4 | Am vierzehnten April! = On the fourteenth of April! ; Am dreiundzwanzigsten Mai! = On the twenty-third of May! | How do you say "on the 20th of June"? = am zwanzigsten Juni / am zwanzigtn Juni / am zwanzig Juni | Dates: -te up to 19, -ste from 20 | Build dates with -te from 1 to 19 (vierzehnte, neunzehnte) and -ste from 20 up (zwanzigste, dreißigste). Remember the irregulars: erste (1st), dritte (3rd), siebte (7th), achte (8th). After am (an + dem, dative!), always add -n: am vierzehnten, am dreiundzwanzigsten! Notice also Alles Gute zum Geburtstag (friendly/general) vs Alles Liebe zum Geburtstag (warm/close, for family, friends, or someone special).
+t Heute ist der dritte Mai. = Today is the third of May. | write the number as a word
+t Mein Geburtstag ist am siebten Juni. / Ich habe am siebten Juni Geburtstag. = My birthday is on the seventh of June. | write the number as a word
+t Der Kurs fängt am ersten März an. / Der Kurs beginnt am ersten März. = The course starts on the first of March. | write the number as a word
+t Wir heiraten am zwanzigsten August. = We're getting married on the twentieth of August. | write the number as a word
 q Wann hat Nora Geburtstag? = Am vierzehnten April / Am dreiundzwanzigsten Mai / Am ersten Juni
 q Wie viele Gäste wollen zuerst ins Restaurant gehen? = Zwei / Vier / Zehn
 s Das kleine Restaurant an der Spree ist wunderschön. = The small restaurant by the Spree is gorgeous.
@@ -654,6 +715,10 @@ w vielen lieben Dank | viel = much, lieb = dear, Dank = thanks | Warmer than dan
 < Sehr gut. Das Museum ist übrigens unser nächstes Projekt. = Very good. Our next project is the museum, by the way.
 > Das wird ein großer Erfolg. Vielen lieben Dank für Ihre Zeit! = That will be a great success. Thank you so much for your time!
 r g3 | Die Präsentation ist fertig, das Dokument auch. = The presentation is ready, and so is the document. ; Der Optimismus ist der Motor. = Optimism is the engine. | Which article fits “Freundschaft”, “Optimismus” and “Instrument”? = die, der, das / der, das, die / das, die, der | Endings fix the gender | Nouns in -schaft and -tion are always die (die Wirtschaft, die Präsentation). -ment and -um are almost always das (das Dokument, das Zentrum). -ismus is always der, and -or nearly always (der Optimismus, der Motor). In speech, notice how Tom casually shortens “ich habe” to “ich hab” and adds “sozusagen” to soften a point even in a polite Sie meeting.
+t Das Museum ist heute zu. / Das Museum ist heute geschlossen. = The museum is closed today.
+t Der Motor ist zu laut. = The engine is too loud.
+t Eine gute Freundschaft braucht Zeit. = A good friendship needs time.
+t Wann fängt die Präsentation an? / Wann beginnt die Präsentation? = When does the presentation start?
 q Was hat Tom gestern im Dokument gefunden? = Einen kleinen Fehler / Einen neuen Plan / Ein Museum
 q Welches Projekt kommt als Nächstes? = Das Museum / Die Wirtschaft / Das Zentrum
 s Unser Plan für das nächste Projekt ist fertig. = Our plan for the next project is ready.
@@ -698,6 +763,10 @@ w eben | | Means “just now” or “exactly”. Very common spoken glue.
 < Ach, nichts zu danken! Brauchen Sie noch Hilfe beim Tragen? = Oh, don't mention it! Do you need help carrying it?
 > Nein, danke, das geht schon. Schönen Abend noch! = No thanks, I can manage. Have a nice evening!
 r s4 | Ich habe das Paket angenommen und mit ihm gesprochen. = I took the parcel in and spoke to him. ; Er hat mir geholfen und mich am Eingang getroffen. = He helped me and met me at the entrance. | Complete the e-a-o chain: treffen, traf, ___. = getroffen / getreffen / getrofft | Strong verbs: e, a, o | Watch the vowel rhythm: nehmen – nahm – genommen, sprechen – sprach – gesprochen, helfen – half – geholfen, treffen – traf – getroffen. In the present tense, er/sie/es flips e to i: er spricht, er hilft, er trifft, er nimmt. Notice “nichts zu danken” is standard polite German; in casual speech with friends you'll often hear “nix zu danken” or “kein Ding”.
+t Ich habe mit deiner Schwester gesprochen. = I've spoken to your sister.
+t Er hat mir sehr geholfen. / Er hat mir viel geholfen. = He's helped me a lot.
+t Wir haben gestern Ben getroffen. / Wir haben Ben gestern getroffen. = We met Ben yesterday.
+t Sie nahm den Schlüssel und ging. = She took the key and left. | tell it as a story
 q Wo hat Herr Krause das Paket angenommen? = Unten am Eingang / Im zweiten Stock / Vor dem Geschäft
 q Was fehlt auf Toms Brief? = Eine Briefmarke / Der Name / Die Adresse
 s Das Paket ist ziemlich schwer. = The parcel is quite heavy.
@@ -740,6 +809,10 @@ w bring gern jemanden mit | bringen = bring, gern = gladly | Friendly invitation
 < Nur eine kleine Maus! Keine Sorge, Nora: Meine Freunde kommen, und sie werden dich lieben! = Just one little mouse! Don't worry, Nora: my friends are coming, and they're going to love you!
 > Das klingt voll nett. Danke, Anna! = That sounds super nice. Thanks, Anna!
 r p3 | Eine Schwägerin, zwei Schwägerinnen. = One sister-in-law, two sisters-in-law. ; Ein Stadion, viele Stadien. Ein Raum, zwei Räume. = One stadium, many stadiums. One room, two rooms. | What is the plural of “die Enkelin” and “die Maus”? = die Enkelinnen, die Mäuse / die Enkelins, die Mausen / die Enkelen, die Maus | Three neat plural shifts | Female nouns in -in double to -innen (die Schwägerin → die Schwägerinnen, die Freundin → die Freundinnen). Some nouns simply add an umlaut (der Raum → die Räume, die Maus → die Mäuse, der Schwager → die Schwäger). Words in -um or -on swap the ending for -en (das Stadion → die Stadien, das Museum → die Museen). In warm casual speech Anna drops the e in “mach ich” and adds “aber” and “voll” for warmth.
+t Meine Freundinnen kommen heute. = My friends are coming today. | they're all women
+t Das Haus hat vier Räume. = The house has four rooms. | use Raum
+t Die Katze hat zwei Mäuse gefangen. / Die Katze fing zwei Mäuse. = The cat has caught two mice.
+t In Berlin gibt es viele Museen. = There are a lot of museums in Berlin.
 q Was gibt es in Noras Familie? = Zwei Schwägerinnen und drei Schwäger / Eine Maus / Drei Enkelinnen
 q Wo hören Tom und Nora gern Konzerte? = In großen Stadien / Im Keller / Im Park
 s Meine Schwägerin wohnt in Hamburg. = My sister-in-law lives in Hamburg.
@@ -781,6 +854,11 @@ w ich bin satt | satt = full | Full after eating. Never say “ich bin voll” (
 < Schön! Auf den Balkonen nebenan sitzen die Nachbarn auch schon mit den Kindern. = Nice! On the balconies next door the neighbours are already sitting with the kids too.
 > Und ich steh heute mal nicht in der Küche. Echt perfekt! = And for once I'm not standing in the kitchen today. Really perfect!
 r p5 | Ich esse mit den Freunden auf den Balkonen. = I eat with my friends on the balconies. ; Das Essen ist in den Schüsseln. = The food is in the bowls. | How do you say “with the children” (die Kinder)? = mit den Kindern / mit den Kinder / mit dem Kindern | Dative plural adds -n | After mit, bei, von, aus, zu, in (location), a plural noun takes den AND adds -n at the end: mit den Freunden, in den Schüsseln, bei den Hühnern. Skip the extra -n only if the plural already ends in -n (den Frauen, den Eltern) or -s (den Autos). Also watch out for the classic trap: say “ich bin satt” for full after food, never “ich bin voll” (which means drunk!).
+t Ich wohne mit zwei Freunden zusammen. / Ich wohne mit zwei Freunden. = I live with two friends.
+t Das Geschenk ist von den Kindern. = The present is from the children.
+t Sie kommt mit ihren Brüdern. = She's coming with her brothers.
+t In den Bergen liegt schon Schnee. / In den Bergen gibt es schon Schnee. / Es liegt schon Schnee in den Bergen. = There's already snow in the mountains.
++ Bergen = mountains
 q Was gibt es als Hauptgericht bei Ben? = Huhn aus dem Ofen / Suppe mit Schinken / Nur Salat
 q Was fehlt in der Vorspeise noch? = Salz / Schinken / Eine Schüssel
 s Der Salat steht in den großen Schüsseln auf dem Tisch. = The salad is in the big bowls on the table.
@@ -822,6 +900,10 @@ w ich bin dabei | dabei = along, there | I'm in!
 < Ja, ich bin dabei! Und merk dir: Bei der Anrede im Büro bietet meist der Chef das Du an. = Yes, I'm in! And remember: at the office it's usually the boss who offers the “du”.
 > Das merk ich mir. Danke, Klara — fühlt sich richtig gut an! = I'll remember that. Thanks, Klara — that feels really good!
 r - | Wollen wir uns duzen? Ich bin Klara! = Shall we say “du” to each other? I'm Klara! ; Anfangs war ich nervös, inzwischen ist es locker. = At first I was nervous, by now it's relaxed. | In a German office, who normally offers to switch from “Sie” to “du”? = The older or more senior colleague / Always the youngest person / Nobody ever uses du at work | Switching from Sie to du | Using Sie keeps distance and respect; offering the “du” (duzen) marks real warmth. Wait for the older or more senior person to offer it, then use first names immediately. Once you switch, spoken German loosens up fast: “Ich bin dabei!”, “Wir schaffen das!”, “Endlich Freitag!” and clipped endings like “merk ich” replace stiffer phrases.
+t Haben Sie kurz Zeit, Frau Vogt? = Do you have a minute, Frau Vogt?
+t Hast du kurz Zeit, Klara? = Do you have a minute, Klara?
+t Ist das Ihr Kaffee, Herr Krause? = Is that your coffee, Herr Krause?
+t Ist das dein Kaffee, Ben? = Is that your coffee, Ben?
 q Warum war Tom anfangs nervös? = Wegen der Anrede im Büro / Wegen des Kaffees / Wegen eines Fehlers
 q Wer bietet im Büro meistens das Du an? = Der Chef oder die ältere Person / Immer der neue Kollege / Die Gäste
 s Die Anrede „Sie“ ist in Deutschland sehr höflich. = The form of address “Sie” is very polite in Germany.
@@ -864,6 +946,10 @@ w spitze | | Top-notch, brilliant!
 < Ja, wenn Sie die kleine Prüfung bestehen, bekommen Sie ein offizielles Zeugnis. = Yes, if you pass the short exam, you'll get an official certificate.
 > Wunderbar! Und für die Fotos haben wir eine Erlaubnis, oder? = Wonderful! And we have permission to take the photos, right?
 r g4 | Die Universität liegt mitten in der Natur. = The university is right out in nature. ; Der Student bekommt das Zeugnis. = The student gets the certificate. | Which noun breaks the “-nis is das” rule? = die Erlaubnis / das Zeugnis / das Ergebnis | More gender endings | -tät, -ik and -ur are always die (die Universität, die Grammatik, die Natur). People in -ent, -ant, -ist and nouns in -ig are der (der Student, der Tourist, der Honig). -nis is usually das (das Zeugnis, das Ergebnis) — watch out for the famous exception die Erlaubnis! In spoken German, “ähm” buys thinking time and “tja” softens mild bad news.
+t Die Natur ist hier sehr schön. = Nature is very beautiful here.
+t Der Tourist sucht das Museum. = The tourist is looking for the museum.
+t Das Ergebnis ist richtig. = The result is right.
+t Wir brauchen eine Erlaubnis. = We need permission.
 q Welcher Kurs hat noch einen freien Platz? = Fotografie in der Natur / Grammatik und Kultur / Musik an der Universität
 q Wann bekommt Tom ein offizielles Zeugnis? = Nach der Prüfung / Sofort heute / Nie
 s Meine Schwester studiert an der Universität in Köln. = My sister studies at the university in Cologne.
@@ -907,6 +993,10 @@ w was hat er gesagt? | sagen = say | Natural gossip/catch-up opener.
 < Ja, klar — fünf Euro! Wir aßen wie Könige. = Yes, of course — five euros! We ate like royalty.
 > Na dann sehen wir uns jetzt den Film an und vergessen die Rechnung einfach! = Well then, let's watch the film now and just forget about the bill!
 r s5 | Er gab uns die Rechnung, wir aßen zusammen. = He gave us the bill, we ate together. ; Ich sah den Film und las die Zeitung. = I saw the film and read the newspaper. | Complete the e-a-e family: geben, gab, ___. = gegeben / gegaben / gegibt | Strong verbs: e, a, e | These everyday verbs keep the exact same vowel at start and finish, with an “a” in the middle: sehen – sah – gesehen, lesen – las – gelesen, geben – gab – gegeben, essen – aß – gegessen, vergessen – vergaß – vergessen. Note the spoken style here: “ich koch” drops the -e, “ich hab” clips habe, and “grad” shortens gerade.
+t Ich habe meinen Hut vergessen. = I've forgotten my hat.
+t Hast du den Film schon gesehen? = Have you seen the film yet?
+t Er las die Zeitung und aß ein Brötchen. = He read the paper and ate a roll. | tell it as a story
+t Sie gab mir ihre Nummer. / Sie hat mir ihre Nummer gegeben. = She gave me her number.
 q Was hat Tom für den Kurs vergessen? = Seine Hausaufgaben / Die Rechnung / Die Zeitung
 q Wie viel Trinkgeld hat Nora gegeben? = Fünf Euro / Zehn Euro / Nichts
 s Wollen wir uns heute Abend den neuen Film ansehen? = Shall we watch the new film tonight?
@@ -949,6 +1039,10 @@ w wohin sollen wir fahren? | wohin = where to, fahren = go | Weekend trip opener
 < Oh schau! Die Rose am Weg ist noch da — und ein Regenbogen über dem See! = Oh look! The rose by the path is still there — and a rainbow over the lake!
 > Perfekt. Nach dem Sturm gibt's immer einen Regenbogen! = Perfect. There's always a rainbow after the storm!
 r g5 | Der Herbst, der Sturm, der Donner, der Hagel und der Regenbogen. = Autumn, the storm, thunder, hail and the rainbow. ; Das Rot, das Schwimmen, die Eiche und die Rose. = Red, swimming, the oak and the rose. | Which group takes “das”? = Colours and verb-nouns / Weather and seasons / Trees and flowers | Meaning decides the gender | Days, months, seasons and weather take der (der Oktober, der Herbst, der Sturm, der Donner, der Hagel, der Regenbogen). Colours and verbs used as nouns take das (das Rot, das Grün, das Schwimmen). Most trees and flowers take die (die Eiche, die Birke, die Rose, die Blume). Notice Nora's relaxed spoken style: “grad”, “eh” (anyway), and “du bist echt lustig”.
+t Der Sommer war sehr warm. = The summer was very warm.
+t Das Blau ist sehr schön. = The blue is very beautiful.
+t Das Kochen macht mir Spaß. / Kochen macht mir Spaß. = I enjoy cooking. | use Spaß
+t Die Rose ist noch klein. = The rose is still small.
 q Welche Jahreszeit mag Tom am liebsten? = Den Herbst / Den Winter / Den Sommer
 q Was sehen Tom und Nora nach dem Sturm? = Einen Regenbogen / Schnee / Eine Maus
 s Der Sturm wird heute Abend noch stärker. = The storm will get even stronger tonight.
@@ -991,6 +1085,10 @@ w hatte kein Netz | Netz = network | Had no signal. Short for “ich hatte kein 
 < Super! Ihr Freund hat die Koffer schon nach draußen getragen. Der Wagen steht auf Platz vier. = Great! Your friend has already carried the suitcases outside. The car is in space four.
 > Klasse! Vielen Dank — wir bringen ihn morgen früh zurück! = Great! Thank you very much — we'll bring it back tomorrow morning!
 r s6 | Er trug den Koffer und fuhr ab. = He carried the suitcase and set off. ; Sie hielt an der Garage an und behielt den Vertrag. = She stopped at the garage and kept the contract. | Which verb belongs to the a-ie-a group? = schlafen / fahren / tragen | Strong verbs: a-u-a and a-ie-a | Two clean families keep their “a” at start and end. a-u-a: fahren – fuhr – gefahren, tragen – trug – getragen. a-ie-a: schlafen – schlief – geschlafen, lassen – ließ – gelassen, halten – hielt – gehalten (and anhalten, behalten). Notice the formal clerk uses polite Sie, while Tom reacts naturally with “ist mir zu teuer”, “klasse”, and subject-dropped “hatte kein Netz”.
+t Sie ist nach Hamburg gefahren. / Sie fuhr nach Hamburg. = She drove to Hamburg.
+t Ich habe sehr gut geschlafen. / Ich schlief sehr gut. = I slept very well.
+t Der Bus hielt vor dem Haus. / Der Bus hielt vor dem Haus an. = The bus stopped in front of the house. | tell it as a story
+t Sie trug den Koffer ins Haus. / Sie trug den Koffer in das Haus. = She carried the suitcase into the house. | tell it as a story
 q Was ist Tom zu teuer? = Die große Versicherung / Die Garage / Der Vertrag
 q Was darf Tom behalten? = Eine Kopie vom Vertrag / Den Wagen / Den Koffer
 s Der Zug wird um neun Uhr pünktlich abfahren. = The train will leave on time at nine o'clock.
@@ -1032,6 +1130,10 @@ w was soll ich anziehen? | anziehen = wear | Everyday mirror question.
 < Danke, dass du so ehrlich bist! Komm, ab zur Kasse! = Thanks for being so honest! Come on, off to the till!
 > Und häng den Kleiderbügel noch zurück, sonst wird die Verkäuferin unfreundlich! = And hang the hanger back up, or the sales assistant will get unfriendly!
 r b2 | Das ist bezahlbar, wunderbar und tragbar. = That's affordable, wonderful and wearable. ; Arbeitslos? Das ist ja unglaublich! = Unemployed? That's unbelievable! | Build the German word for “unbelievable”: = unglaublich / glaublos / glaubbar | Building words with -bar, -los, un- | -bar works like -able (bezahlbar = affordable, tragbar = wearable). -los works like -less (arbeitslos = jobless, kostenlos = free, lautlos = silent). un- flips meaning like un- (unglaublich = unbelievable, unmöglich = impossible). Notice Nora's relaxed spoken cadence: “ich zieh sie mal kurz an” and “ehrlich gesagt”.
+t Das Wasser ist nicht trinkbar. = The water isn't drinkable.
+t Der Kaffee ist heute kostenlos. / Der Kaffee ist heute gratis. / Der Kaffee ist heute umsonst. = The coffee is free today.
+t Warum bist du so unfreundlich? = Why are you so unfriendly?
+t Ich war sprachlos. = I was speechless.
 q Welche Jacke kostet hundertzwanzig Euro? = Die gelbe Jacke / Die blaue Jacke / Die graue Jacke
 q Warum will Nora nicht zu viel ausgeben? = Sie war vor zwei Monaten arbeitslos / Die Kasse ist kaputt / Die Jacke ist zu groß
 s Mein Onkel war letztes Jahr drei Monate arbeitslos. = My uncle was unemployed for three months last year.
@@ -1073,6 +1175,10 @@ w das wird schon | werden = become | Reassuring spoken line: it'll work out.
 < Sehr gut! Können Sie den Computer normal benutzen, oder müssen wir ihn reparieren? = Very good! Can you use the computer normally, or do we have to repair it?
 > Er läuft wieder! Das wird schon, vielen Dank für Ihre Geduld! = It's running again! It'll be fine, thank you so much for your patience!
 r b4 | Den Computer ausmachen und wieder anmachen. = Turn the computer off and back on again. ; Das Fenster zumachen und die Datei aufmachen. = Close the window and open the file. | Which verb means “to turn a device off”? = ausmachen / aufmachen / mitmachen | One verb, many prefixes | A tiny separable prefix flips the whole meaning of machen: aufmachen (open), zumachen (close), anmachen (turn on), ausmachen (turn off), mitmachen (join in). Watch the prefix fly to the end of the clause: Ich mache den Computer aus. In quick excuses Germans often drop “mein”: “Handy war aus”, “Handy war auf lautlos”.
+t Mach bitte das Licht aus! / Bitte mach das Licht aus! / Mach das Licht bitte aus! = Please turn off the light! | to a friend
+t Kannst du den Computer anmachen? = Can you turn on the computer?
+t Wann macht der Laden zu? = When does the shop shut? | use machen
+t Willst du mitmachen? / Möchtest du mitmachen? = Do you want to join in?
 q Was war das Problem mit Toms Computer? = Der Bildschirm blieb schwarz / Die Taste fehlte / Der Akku war voll
 q Warum hat Tom den Anruf zuerst verpasst? = Sein Handy war auf lautlos und dann aus / Er war im Urlaub / Er hatte keinen Computer
 s Ich frage kurz an der Auskunft nach dem richtigen Raum. = I'll quickly ask at the information desk for the right room.
@@ -1114,6 +1220,10 @@ w wir grillen am Samstag | grillen = barbecue | Classic summer-friend plan.
 < Klar, ich bring Quark und Öl aus meiner Küche mit! = Sure, I'll bring quark and oil from my kitchen!
 > Mega! Probier mal am Samstag dann auch meine Soße — die wird der Hammer! = Brilliant! Then on Saturday you have to try my sauce too — it's going to be amazing!
 r shift2 | Die Brücke, die Küche, der Wunsch und fühlen. = The bridge, the kitchen, the wish and to feel. ; Das Öl, hören und die Tür am Marktplatz. = The oil, to hear and the door at the market square. | Which English word matches “die Brücke” and “der Wunsch”? = bridge, wish / brook, wing / brick, wind | Umlaut & vowel-shift cognates | English i, ee, ea or o often turn into German ü or ö, especially next to r, l or n: Brücke ↔ bridge, Küche ↔ kitchen, grün ↔ green, fühlen ↔ feel, Wunsch ↔ wish, hören ↔ hear, Öl ↔ oil, Tür ↔ door. Spot the consonants first, then relax the vowel! Also remember: in Berlin, “ein Pfannkuchen” is a jam doughnut — in southern Germany it's called “Krapfen”.
+t Die Brücke ist sehr alt. = The bridge is very old.
+t Ich habe einen Wunsch. = I have a wish.
+t Das Gras ist grün. = The grass is green.
+t Fühlst du das auch? = Can you feel that too?
 q Was ist ein Berliner Pfannkuchen? = Ein Gebäck mit Marmelade / Ein Stück Speck / Eine Schüssel Quark
 q Was machen Tom und Ben am Samstag? = Sie grillen zusammen / Sie fahren zur Brücke / Sie gehen zur Schule
 s Samstags treffen wir uns oft auf dem Marktplatz. = On Saturdays we often meet on the market square.
@@ -1156,6 +1266,10 @@ w mir ist heiß | heiß = hot | Literal: to me it is hot. NEVER “ich bin heiß
 < Ich lach mich tot! Immerhin fand dich der Mann von der Bank sehr sympathisch! = I'm crying with laughter! At least the man at the bank thought you were very nice!
 > Haha, aktuell lerne ich endlich die richtigen Wörter. Danke für den guten Rat! = Haha, I'm finally learning the right words at the moment. Thanks for the good advice!
 r false | Ich bekomme ein Konto. = I get/receive an account (NOT become). ; Mein Chef ist aktuell sehr sympathisch. = My boss is currently very likeable (NOT chef / actual / sympathetic). | You feel warm in summer. What do you say? = Mir ist heiß! / Ich bin heiß! / Ich bin aktuell! | Classic false friends | Words that look English can trick you: bekommen = get (not become), aktuell = current (not actual), sympathisch = likeable (not sympathetic), Chef = boss (not cook), Gymnasium = grammar school (not gym), Gift = poison (not present), Rat = advice (not rat). Also remember temperature uses the dative: “Mir ist heiß!” — “Ich bin heiß” means you're attractive!
+t Ich bekomme viele Briefe. / Ich kriege viele Briefe. = I get a lot of letters.
+t Dein Bruder ist sehr sympathisch. = Your brother is very likeable.
+t Mein Chef hat heute keine Zeit. = My boss has no time today. | a man
+t Kannst du mir einen Rat geben? = Can you give me some advice?
 q Was bedeutet das deutsche Wort „bekommen“? = Erhalten / Werden / Geben
 q Was wollte Tom im Sommer im Park sagen? = Mir ist heiß! / Ich bin sympathisch! / Ich bekomme ein Konto!
 s Kann ich dir einen guten Rat geben? = Can I give you a good piece of advice?
@@ -1197,6 +1311,10 @@ w genial | ~ | Brilliant, ingenious! Fun quiz-night reaction.
 < Und die Titanic, die Eins und das Hotel? = And the Titanic, the number one and the hotel?
 > Schiffe und Zahlen sind die, Hotels und Cafés sind das — wir gewinnen heute! = Ships and numbers are “die”, hotels and cafés are “das” — we're winning today!
 r g10 | Der Wein, der Sekt, der BMW und der Brocken. = Wine, sparkling wine, BMW and the Brocken mountain. ; Die Titanic, die Eins, das Café und das Lamm. = The Titanic, the number one, the café and the lamb. | Which drink breaks the “alcoholic drinks are der” rule? = das Bier / der Wein / der Sekt | Semantic gender II | Alcoholic drinks (der Wein, der Sekt — exception: das Bier), cars (der BMW) and most mountains are der. Ships (die Titanic) and numbers as nouns (die Eins) are die. Hotels, cafés (das Hotel, das Café) and baby animals (das Lamm, das Küken) are das. Note the spoken style: “wo treffen wir uns?”, “ich komm mit”, and “genial!” to cheer a right answer.
+t Der Wein ist sehr gut. = The wine is very good.
+t Das Bier ist zu warm. = The beer is too warm.
+t Das Hotel liegt am Meer. / Das Hotel ist am Meer. = The hotel is by the sea.
+t Das Küken ist noch sehr klein. = The chick is still very small.
 q Welches Tier ist das größte im Quiz? = Der Wal / Der Delfin / Der Pinguin
 q Welches Getränk ist eine Ausnahme bei den Artikeln? = Das Bier / Der Wein / Der Sekt
 s Der Pinguin lebt dort, wo es sehr kalt ist. = The penguin lives where it is very cold.
@@ -1238,6 +1356,10 @@ w ich zähl die Tage | zählen = count, Tage = days | Counting down the days! Dr
 < Ich zähl die Tage bis zu unserer nächsten Reise. Du sprichst dann ja fließend! = I'm counting the days until our next trip. You'll be speaking fluently by then!
 > Auf jeden Fall! Und ich zähl die Tage bis zum ersten B1-Gespräch! = Definitely! And I'm counting the days until the first B1 conversation!
 r - | Na ja, ach so — irgendwie ging alles schnell! = Well, oh I see — somehow everything went fast! ; Kein Ding, krass, auf jeden Fall! = No worries, wild, definitely! | You suddenly understand what someone meant. What do you say? = Ach so! / Na ja! / Mir egal! | Natural spoken flow & bridge to B1 | Real German runs on tiny reaction words: na ja (well/hmm), ach so (oh, I see!), irgendwie (somehow), egal (doesn't matter), kein Ding (no worries), krass (wild, wow), auf jeden Fall (definitely). They turn textbook sentences into living conversation — just like dropping the -e in “ich zähl” or “ich hab”. You've moved from survival A1 straight through everyday A2: now you're ready for B1!
+t Ach so, jetzt verstehe ich! / Ach so, jetzt verstehe ich es! = Oh, I see, now I understand!
+t Kein Ding, ich helfe dir gern. / Kein Problem, ich helfe dir gern. = No worries, I'm happy to help you.
+t Ich komme auf jeden Fall! = I'm definitely coming!
+t Irgendwie ist heute alles falsch. / Heute ist irgendwie alles falsch. = Somehow everything is wrong today.
 q Wie viele Gespräche hat Tom bisher geschafft? = Achtzig Gespräche / Fünfzig Gespräche / Zehn Gespräche
 q Was hat Tom für die B1-Prüfung? = Die Hoffnung, sie zu bestehen / Keine Zeit / Nur Angst
 s Ich habe bisher erst zwei Kurse besucht. = So far I've only attended two courses.

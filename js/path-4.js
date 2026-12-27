@@ -27,6 +27,10 @@ w klappen | | Casual verb for “to work out” or “go as planned”.
 < Klar! Ich schreib denen eh gleich. Das klappt schon. = Sure! I'll message them right away anyway. It'll work out.
 > Gut, dann treffen wir die Entscheidung nach der Besichtigung. = Good, then we'll make the decision after the viewing.
 r w9 | Die Wohnung, die einen Balkon hat. = The flat that has a balcony. ; Die Sache, die ich dir geschickt hab. = The thing that I sent you. | The flat that lies near the park. = Die Wohnung, die nah am Park liegt. / Die Wohnung, die liegt nah am Park. / Die Wohnung, das nah am Park liegt. | Relative clauses send the verb last | Match der, die, or das to the noun before the comma, then kick the verb to the very end. In casual talk, Nora drops -e on ich schreib and uses kriegen instead of bekommen, and eh / halt soften the tone.
+t Der Mann, der da steht, ist mein Vater. / Der Mann, der dort steht, ist mein Vater. = The man who's standing there is my father.
+t Das ist das Buch, das ich suche. = That's the book I'm looking for.
+t Die Frau, die oben wohnt, ist sehr nett. = The woman who lives upstairs is very nice.
+t Wo ist der Kaffee, den ich gekauft habe? = Where's the coffee I bought?
 q Welche Wohnung hat einen Balkon? = Die Wohnung mit hoher Kaltmiete / Die Wohnung im Neubau / Die Wohnung ohne Küche
 q Wann treffen Tom und Nora die Entscheidung? = Nach der Besichtigung / Sofort heute Abend / Vor der Nachricht
 s Das ist der Balkon, der morgens viel Sonne hat. = That's the balcony that gets lots of sun in the morning.
@@ -67,6 +71,10 @@ w ist alles okay? | ~ | Friendly check-in phrase you hear everywhere.
 < Kleine Tiere erlauben wir, aber laute Hunde müssen wir leider verbieten. = We allow small pets, but I'm afraid we can't allow noisy dogs.
 > Kein Problem, wir können uns sowieso kaum einen Hund leisten. = No problem, we can hardly afford a dog anyway.
 r w8 | Es freut mich, Ihnen die Wohnung zu zeigen. = It's a pleasure to show you the flat. ; um in Ruhe umzuziehen = to move in your own time | She has no time to move house today. = Sie hat heute keine Zeit, umzuziehen. / Sie hat heute keine Zeit, zu umziehen. / Sie hat heute keine Zeit, umziehen zu. | zu + infinitive, and um … zu | Put zu right before the infinitive at the end. For separable verbs like umziehen, zu slips inside the verb: umzuziehen! Add um to mean “in order to”. With Frau Berg you use the formal Sie: Ihnen, Haben Sie. With friends it would be dir and hast du.
+t Ich habe keine Zeit zu kochen. = I have no time to cook.
+t Er versucht, früh aufzustehen. = He's trying to get up early.
+t Ich lerne Deutsch, um in Berlin zu arbeiten. = I'm learning German in order to work in Berlin.
+t Es ist schön, dich zu sehen. = It's nice to see you.
 q Was wurde letzten Monat renoviert? = Die Küche / Das Bad / Der Balkon
 q Was verbietet Frau Berg? = Laute Hunde / Kleine Katzen / Fahrräder im Hof
 s Es macht Spaß, die neue Wohnung zu renovieren. = It's fun to do up the new flat.
@@ -107,6 +115,10 @@ w darum geht's nicht | darum = about that, geht's = goes it | Handy pushback phr
 < Gut, aber die Kohle wird knapp, wenn wir neue Möbel kaufen. = Good, but money will be tight if we buy new furniture.
 > Ach, darum geht's nicht! Komm, beeilen wir uns, sonst fährt die Bahn ohne uns. = Oh, that's not the point! Come on, let's hurry, or the train will leave without us.
 r c12 | Alle warten auf eine Mail. = Everyone's waiting for an email. ; Ich kümmere mich um die Kartons. = I'll take care of the boxes. | Which preposition goes with sich kümmern? = um / auf / an | Verbs married to a preposition | Many German verbs lock onto one exact preposition and case: warten auf (+acc), denken an (+acc), sich kümmern um (+acc), sich beschweren über (+acc), sich gewöhnen an (+acc). Don't translate literally from English (“wait FOR” is auf, not für!). Casual Kohle and Ding keep Nora and Tom's chat relaxed compared to Geld and Sache.
+t Ich warte auf den Bus. = I'm waiting for the bus.
+t Denkst du oft an deine Oma? = Do you often think of your grandma?
+t Er kümmert sich um die Kinder. = He looks after the children.
+t Sie beschwert sich über das Essen. / Sie beschwert sich übers Essen. = She's complaining about the food.
 q Worauf warten Tom und Nora? = Auf eine Zusage / Auf einen neuen Hund / Auf die Polizei
 q Worum kümmert sich Tom? = Um die Hausverwaltung und die Kartons / Um den Lärm / Um die alte Küche
 s Ich bin der Meinung, dass wir nicht lange streiten sollten. = In my opinion we shouldn't argue for long.
@@ -146,6 +158,10 @@ w so ein Mist | r Mist = manure/rubbish | A very common mild groan: “what a pa
 < Siehst du! Bist du jetzt davon überzeugt? = See! Are you convinced now?
 > Ja, fast. Danke, dass du dir die Zeit dafür nimmst. = Yes, almost. Thanks for taking the time.
 r c13 | Der kurze Weg ist der Grund dafür. = The short commute is the reason for it. ; Worüber ärgerst du dich? = What are you annoyed about? | What are you waiting for? = Worauf wartest du? / Wofür wartest du? / Woran wartest du? | da- and wo- replace “it” and “what” | Instead of auf es or über was, glue da- or wo- to the preposition (insert -r- before a vowel: darauf, darüber, worüber). That works for things, not people! In casual speech you hear Auf was wartest du?, haste (hast du), Knete (money) and kapieren (understand). In formal writing it's worauf, hast du, Geld and verstehen.
+t Worüber lachst du? / Über was lachst du? = What are you laughing about?
+t Denkst du noch daran? = Do you still think about it?
+t Wofür brauchst du das Geld? / Für was brauchst du das Geld? = What do you need the money for?
+t Sie spricht nie darüber. / Sie redet nie darüber. = She never talks about it.
 q Warum zögert Tom noch? = Wegen der hohen Miete / Weil die Wohnung zu klein ist / Weil er nicht nach Berlin will
 q Was spart Tom in Friedrichshain? = Eine Stunde am Tag / Eine halbe Miete / Einen Umzug
 s Was ist der Grund dafür, dass du so früh gehst? = What's the reason you're leaving so early?
@@ -185,6 +201,10 @@ w e Benachrichtigung | e Nachricht = message, -ung = -ing | An app or email noti
 > Gern! Ich würde mir außerdem wünschen, am Montag für den Umzug frei zu haben. / Gern! Ich hätte außerdem am Montag gern frei. = Of course! I'd also like to have Monday off for the move.
 < Wenn der Plan steht, wäre das für mich in Ordnung. = Once the plan is set, that would be fine by me.
 r x1 | Hätten Sie kurz Zeit? = Would you have a moment? ; Ich würde gern von zu Hause arbeiten. = I'd like to work from home. | Which is the polite “could you help me”? = Könnten Sie mir helfen? / Können Sie mir helfen? / Konnten Sie mir helfen? | Soften requests with Konjunktiv II | Past tense + umlaut gives you polite “would” forms: hätte (would have), wäre (would be), könnte (could), dürfte (might). For other verbs use würde + infinitive. In a German office, Sie + hätte/könnte shows respect; with friends like Ben you'd just say Kannst du mir mal helfen?
+t Könnten Sie das Fenster aufmachen? / Könnten Sie das Fenster öffnen? = Could you open the window? | to a stranger
+t Ich hätte gern einen Kaffee. / Ich hätte gerne einen Kaffee. = I'd like a coffee. | use haben
+t Das wäre sehr schön! = That would be very nice!
+t Würdest du mir helfen? = Would you help me? | to a friend
 q Worum bittet Tom Frau Weber? = Um Homeoffice am Freitag und einen freien Montag / Um mehr Geld / Um ein neues Team
 q Was schickt Tom Frau Weber per Mail? = Den Plan / Einen Mietvertrag / Ein Foto
 s Ich würde mir wünschen, am Freitag früher gehen zu können. = I'd really like to be able to leave early on Friday.
@@ -224,6 +244,10 @@ w was ist los? | los = loose/going on | Classic phrase: “what's going on? / wh
 < Ja, zum Schutz werden Folien geklebt. Ach, und das bleibt unter uns: Die Handwerker kommen gern zu spät. = Yes, plastic sheets will be taped up to protect them. Oh, and this stays between us: the workers like to turn up late.
 > Danke für den Tipp! Gut zu wissen. / Danke, Frau Berg. = Thanks for the tip! Good to know.
 r x2 | Das Treppenhaus wird renoviert. = The stairwell is being renovated. ; Die Heizung wurde repariert. = The heating was repaired. | The pipes are being checked tomorrow. = Die Rohre werden morgen kontrolliert. / Die Rohre haben morgen kontrolliert. / Die Rohre sind morgen kontrollieren. | Passive: werden + Partizip II | Use werden + past participle when the action matters more than who does it (das Licht wird ausgeschaltet, wurde repariert). Official notices love the passive, while friends say Die stellen das Wasser ab or Die machen das Treppenhaus neu.
+t Das Haus wird verkauft. = The house is being sold.
+t Hier wird Deutsch gesprochen. = German is spoken here.
+t Der Brief wurde gestern geschrieben. = The letter was written yesterday.
+t Das Brot wird hier gebacken. = The bread is baked here.
 q Wann wird das Wasser abgestellt? = Morgens von acht bis elf / Abends nach acht / Am ganzen Wochenende
 q Was soll unter Frau Berg und Tom bleiben? = Dass die Handwerker gern zu spät kommen / Dass die Heizung kaputt ist / Dass die Miete steigt
 s Die Reparatur wird leider erst am Montag beendet. = Unfortunately the repair won't be finished until Monday.
@@ -262,6 +286,10 @@ w quasseln | | Chatty, funny word: to natter, blabber on.
 > Und wenn du an die Zukunft denkst — was wünschst du dir? = And when you think about the future, what do you wish for?
 < Ein ruhiges Wochenende! Und dass wir nicht so viel quasseln, sondern endlich packen! = A quiet weekend! And for us to stop nattering and finally pack!
 r x3 | Als ich zehn war. = When I was ten. ; Immer wenn es warm war. = Whenever it was warm. ; Wann war das denn? = When was that? | When I arrived in Berlin yesterday, it was raining. = Als ich gestern in Berlin ankam, regnete es. / Wenn ich gestern in Berlin ankam, regnete es. / Wann ich gestern in Berlin ankam, regnete es. | als, wenn, and wann | All three translate as “when”, but never swap them! als = one finished event in the past; wenn = repeated (“every time”) or “if”; wann = direct or indirect questions. With friends Nora uses Mama, Papa and gequasselt; in formal talk you'd say Mutter, Vater and lange gesprochen.
+t Als ich klein war, hatten wir eine Katze. / Wir hatten eine Katze, als ich klein war. = When I was little, we had a cat.
+t Wenn es regnet, fahre ich mit dem Bus. / Ich fahre mit dem Bus, wenn es regnet. = When it rains, I go by bus.
+t Wann kommst du nach Hause? = When are you coming home?
+t Als er nach Hause kam, war niemand da. / Niemand war da, als er nach Hause kam. = When he came home, nobody was there.
 q Wann hat Nora im Garten gegessen? = Immer wenn es warm war / Nur als sie zehn war / Immer am Montag
 q Wann merkt man eine Entwicklung laut Nora? = Immer erst später / Sofort beim Umzug / Nie
 s Als er von seiner Vergangenheit erzählte, musste ich lachen. = When he talked about his past, I had to laugh.
@@ -301,6 +329,10 @@ w mitkommen | mit = along, kommen = come | Separable verb: to come along (or kee
 < Wunderbar. Nächste Woche feiern wir das Projektende. Wollen Sie nach der Arbeit mitkommen? = Wonderful. Next week we're celebrating the end of the project. Do you want to come along after work?
 > Sehr gern! Ich freue mich darauf. / Klar, ich komme gern mit! = I'd love to! I'm looking forward to it.
 r x9 | Vor einem Jahr hatten wir unser letztes Gespräch. = We had our last talk a year ago. ; Seit zwölf Monaten arbeite ich hier. = I've been working here for twelve months. ; Für die nächsten zwei Jahre. = For the next two years. | I have been living in Berlin for three years. = Ich wohne seit drei Jahren in Berlin. / Ich wohne für drei Jahren in Berlin. / Ich wohne vor drei Jahren in Berlin. | seit, vor, and für | English uses “for” twice, German never mixes them up! seit (+dative) = started in the past and still going; vor (+dative) = finished in the past (“ago”); für (+accusative) = planned length. Frau Weber keeps the polite Sie throughout, even when she invites Tom to celebrate.
+t Ich warte seit einer Stunde. / Ich warte schon seit einer Stunde. = I've been waiting for an hour.
+t Vor zwei Jahren war ich in Wien. = Two years ago I was in Vienna.
+t Wir fahren für eine Woche ans Meer. = We're going to the seaside for a week.
+t Er ist vor einer Stunde gegangen. = He left an hour ago.
 q Wie lange arbeitet Tom schon im Team? = Seit zwölf Monaten / Vor drei Jahren / Für zwei Wochen
 q Wann feiern sie das Projektende? = Nächste Woche / Gestern / In zwei Jahren
 s Ich habe meine Ausbildung vor zwei Jahren erfolgreich beendet. = I successfully finished my training two years ago.
@@ -342,6 +374,10 @@ w schmeißen | | Casual verb for werfen (to chuck, toss, throw out).
 < Perfekt! Aber der graue Teppich kommt sicher mit. = Perfect! But the grey rug is definitely coming with us.
 > Deal! Du suchst den großen Teppich aus, ich nehme die kleine Lampe. = Deal! You pick out the big rug, I'll take the small lamp.
 r a1 | das große Sofa = the big sofa ; der dicke Teppich = the thick rug ; dem alten Sofa = the old sofa (dative) | The new shelf is thin. = Das neue Regal ist dünn. / Das neuen Regal ist dünn. / Das neuer Regal ist dünn. | After der/die/das: only -e and -en | Once a definite article (der, die, das, den, dem) already shows gender and case, the adjective stays super simple: -e in nominative singular (and feminine/neuter accusative), and -en everywhere else — including all plurals! Casual Nora and Tom toss around hammermäßig, fett and schmeißen; in a shop ad you'd see beeindruckend, großzügig and entsorgen.
+t Der alte Hut gefällt mir. / Ich mag den alten Hut. = I like the old hat.
+t Ich nehme den roten Apfel. = I'll take the red apple.
+t Die kleine Katze schläft. = The little cat is asleep.
+t Wo sind die neuen Schuhe? = Where are the new shoes?
 q Was mag Nora nicht? = Das dünne Regal / Das große Sofa / Den dicken Teppich
 q Was wollen Tom und Nora mit dem alten Sofa machen? = Es rausschmeißen / Es in die Küche stellen / Es neu streichen
 s Die blaue Farbe an der neuen Wand gefällt mir sehr. = I really like the blue on the new wall.
@@ -381,6 +417,10 @@ w futtern | s Futter = fodder/feed | Fun casual verb: to munch / gobble up.
 < Gute Wahl! Kalter Wein passt übrigens super dazu. = Good choice! Cold wine goes really well with that, by the way.
 > Stimmt, aber den Käse futtern wir eh schon auf dem Weg nach Hause! = True, but we'll munch the cheese on the way home anyway!
 r a3 | frisches Brot = fresh bread ; dunkles Brot = dark bread ; kalter Wein = cold wine ; grüne Oliven = green olives | Which means “warm coffee” (no article)? = warmer Kaffee / warmes Kaffee / warme Kaffee | No article? The adjective wears its ending! | With no der/die/das in front, the adjective steals the article's ending so you can still hear gender and case: der -> -er (kalter Wein), die -> -e (gute Wahl), das -> -es (frisches Brot), plural -> -e (grüne Oliven). Note how Tom uses polite Sie with the Verkäuferin, then drops casual mega lecker and futtern at the end!
+t Ich trinke gern kalte Milch. / Ich trinke gerne kalte Milch. = I like drinking cold milk.
+t Das ist guter Kaffee! = That's good coffee!
+t Haben Sie frische Brötchen? = Do you have fresh rolls? | to a stranger
+t Kaltes Wasser, bitte! = Cold water, please!
 q Wie viele Gramm Käse will Tom höchstens? = Dreihundert Gramm / Zweihundert Gramm / Ein Kilo
 q Was enthält der Käse nicht? = Nüsse / Milch / Salz
 s Wir stellen in diesem Laden jeden Morgen frisches Brot her. = We make fresh bread in this shop every morning.
@@ -421,6 +461,10 @@ w Bro | ~ | Friendly casual address among mates (also Digga).
 < Na dann, weder pennen noch weiter jammern — Kaffee holen! = Right then, no kipping and no more moaning — let's get coffee!
 > Deal! Aber du zahlst heute. / Danke, du bist der Beste! = Deal! You're paying today, though.
 r w11 | Entweder ich arbeite im Büro oder ich mache halbe Tage. = Either I work in the office or I do half days. ; Sowohl ein besseres Netzwerk als auch bessere Technik. = Both a better network and better tech. | Which means “neither coffee nor tea”? = weder Kaffee noch Tee / entweder Kaffee oder Tee / sowohl Kaffee als auch Tee | Two-part connectors link balanced ideas | Pair them up as fixed twins: entweder … oder (either … or), sowohl … als auch (both … and), weder … noch (neither … nor), zwar … aber (admittedly … but). In speech Lukas throws in Bro, so was von müde, pennen, and wegen dem Umzug (standard: wegen des Umzugs).
+t Er spricht weder Deutsch noch Englisch. = He speaks neither German nor English.
+t Wir fahren entweder heute oder morgen. = We're going either today or tomorrow.
+t Sie mag sowohl Tee als auch Kaffee. = She likes both tea and coffee. | use sowohl
+t Das Auto ist zwar alt, aber schnell. / Das Auto ist zwar alt, aber es ist schnell. = The car may be old, but it's fast. | use zwar
 q Warum ist Tom heute so müde? = Wegen des Umzugs hat er kaum geschlafen / Er war die ganze Nacht im Büro / Die Technik war kaputt
 q Was gefällt Tom am Büro besser? = Netzwerk, Technik und Bewegung / Dass man dort pennen kann / Dass es weniger Disziplin braucht
 s Ein gutes Netzwerk ist sowohl für Arbeit als auch für Ideen wichtig. = A good network is important both for work and for ideas.
@@ -459,6 +503,10 @@ w r Haken | | Hook — and metaphorically “the catch” in a deal or contract!
 < Sehr gern. Dann können wir wegen Ihres Umzugs schon bald die Schlüssel übergeben. = My pleasure. Then we can hand over the keys very soon for your move.
 > Perfekt! Ich unterschreibe gleich hier. / Wo darf ich unterschreiben? = Perfect! I'll sign right here.
 r c8 | die Prüfung des Inhalts = checking the contents ; während des ersten Jahres = during the first year ; trotz der Hausordnung = despite the house rules | “Because of the contract” in Genitive = wegen des Vertrags / wegen den Vertrag / wegen der Vertrag | Genitive: des + -(e)s, and der | To say “of” or after wegen, trotz, während, masculine and neuter take des + -(e)s (des Gesetzes, des Inhalts), while feminine and plural take der (der Regel). Formal writing and contracts use Genitive strictly; in casual street talk Germans often slip into dative (wegen dem Vertrag).
+t Das ist das Auto meines Vaters. = That's my father's car. | without von
+t Wegen des Regens bleiben wir hier. = We're staying here because of the rain.
+t Trotz des Wetters gehen wir raus. = We're going out in spite of the weather.
+t Am Ende des Tages bin ich müde. = At the end of the day I'm tired.
 q Was bleibt trotz der Hausordnung gültig? = Jedes Recht des Mieters / Nur die hohe Miete / Die Reparatur im Keller
 q Worauf bezieht sich der letzte Absatz? = Nur auf das Treppenhaus / Auf den Urlaub / Auf das Internet
 s Die neue Regel gilt ab dem Ersten des nächsten Monats. = The new rule applies from the first of next month.
@@ -498,6 +546,10 @@ w r Typ | ~ | Colloquial for guy, bloke, type (der Typ).
 < Oder du holst dir ein Rad mit Motor — kein Stress mehr! = Or get yourself a bike with a motor — no more stress!
 > Haha, lass gut sein! Mein altes Rad reicht mir noch. = Haha, forget it! My old bike's still good enough for me.
 r v9 | Ich hab den Reifen wechseln lassen. = I had the tyre changed. ; Man kann nichts draußen stehen lassen. = You can't leave anything outside. | Which means “I'm having my bike repaired”? = Ich lasse mein Fahrrad reparieren. / Ich lasse mein Fahrrad repariert. / Ich mache mein Fahrrad lassen. | lassen: let, leave, or have done | Pair lassen with a plain infinitive at the end (no zu!): to allow (lass mich mal), to leave behind (stehen lassen), or to have someone do it (den Reifen wechseln lassen). Notice how Tom says geklaut and Typ; a police report would say gestohlen and der Mitarbeiter.
+t Ich lasse mein Auto waschen. = I'm having my car washed.
+t Lass mich schlafen! = Let me sleep! | to a friend
+t Er hat seinen Hut hier liegen lassen. / Er hat seinen Hut hier liegen gelassen. = He left his hat lying here.
+t Sie lässt sich die Haare schneiden. = She's having her hair cut.
 q Was ließ Tom in der Werkstatt machen? = Den Reifen wechseln / Einen Motor einbauen / Den Schraubenzieher kaufen
 q Was wurde gestern geklaut? = Toms Licht / Toms Reifen / Die Zange
 s Ich muss morgen endlich den alten Reifen wechseln lassen. = I really must get the old tyre changed tomorrow.
@@ -538,6 +590,10 @@ w wer ist dabei? | dabei = along/there | Friendly invite: “who's in?”
 > Du bist echt eine Ehrenfrau! Ach, und sag's keinem weiter: Wir haben schon einen Mietvertrag! = You're a real legend! Oh, and don't tell anyone: we've already got a rental contract!
 < Wie cool! Ich verrat es keinem. Und am Samstag feiern wir das! = How cool! I won't tell a soul. And on Saturday we'll celebrate!
 r c15 | Ich gebe dir den Roman zurück. = I'll give you the novel back. ; Wann du ihn mir gibst. = When you give it to me. ; Ich geb's dir. = I'll give it to you. | Put both pronouns in the right order: “I give it to you” = Ich gebe es dir. / Ich gebe dir es. / Ich es gebe dir. | Two objects: which comes first? | Two nouns? Dative (person) goes first: Ich gebe dem Nachbarn den Roman. Both pronouns? Flip it — accusative (thing) goes first: Ich gebe ihn dir / Ich gebe es dir! Spoken German also shortens ich vertraue to ich vertrau and ich gebe es to ich geb's; in writing keep ich gebe es dir.
+t Ich gebe meinem Bruder das Buch. = I'm giving my brother the book.
+t Kannst du es mir zeigen? = Can you show it to me?
+t Ich bringe ihn dir morgen. / Ich bringe ihn dir morgen vorbei. = I'll bring it to you tomorrow. | it is the key
+t Er schenkt sie seiner Mutter. = He's giving them to his mother. | they are flowers
 q Warum muss sich Tom entschuldigen? = Weil er das Kartenspiel spät zurückbringt / Weil der Roman kaputt ist / Weil er nicht kommen kann
 q Was soll Anna keinem weitersagen? = Dass Tom und Nora einen Mietvertrag haben / Dass es Kuchen gibt / Dass ein Brettspiel fehlt
 s Ich gebe meiner Schwester morgen den neuen Roman zurück. = I'll give my sister the new novel back tomorrow.
@@ -577,6 +633,10 @@ w echt nett | echt = really, nett = nice | Warm, everyday thanks (“really kind
 < Natürlich. Meine Kollegin nannte vorhin schon Ihren Namen. Ich schaue mir das sofort an. = Of course. My colleague mentioned your name earlier. I'll take a look right away.
 > Vielen Dank für Ihr Verständnis — das ist echt nett! / Danke, das ist sehr nett von Ihnen. = Thank you for being so understanding — that's really kind!
 r t5 | Ich dachte, der Termin wäre am Mittwoch. = I thought the appointment was on Wednesday. ; Das kannte ich noch nicht. = I didn't know that before. ; Mein Hals brannte. = My throat was burning. ; Ich wusste es nicht. = I didn't know it. | Past tense of “bring” (mixed verb) = brachte / bringte / brengte | Mixed verbs: vowel change + -te | A small VIP group mixes strong and weak rules: the vowel shifts AND you still add -te! Remember: kennen/kannte, denken/dachte, bringen/brachte, wissen/wusste, nennen/nannte, brennen/brannte. With Dr. Richter you use Sie and wäre nötig. Even so, total verrückt and echt nett sound warm, not rude.
+t Das wusste ich nicht. / Das habe ich nicht gewusst. = I didn't know that.
+t Sie brachte uns einen Kuchen. / Sie hat uns einen Kuchen gebracht. = She brought us a cake.
+t Ich dachte, du bist krank. / Ich dachte, du wärst krank. / Ich dachte, dass du krank bist. = I thought you were ill.
+t Kannten Sie meinen Vater? / Haben Sie meinen Vater gekannt? = Did you know my father? | to a stranger
 q Warum hat Tom den Termin verpasst? = Er dachte, der Termin wäre am Mittwoch, und die Woche war hektisch / Er hatte keine Lust / Er wusste nicht, wo die Praxis ist
 q Was war bei Tom außerdem los? = Sein Hals brannte / Sein Arm tat weh / Sein Fahrrad war weg
 s Die Ursache des Problems haben wir gestern endlich gefunden. = Yesterday we finally found the cause of the problem.
@@ -622,6 +682,11 @@ w das nervt | nerven = get on nerves | Everyday moan: that's annoying!
 < Ruf ihn sofort an, bevor ich hier festfriere! = Call him right now, before I freeze to the spot!
 > Mach ich schon. Danach trinken wir erst mal heißen Tee. = On it. And after that we're having hot tea.
 r t7 | Nachdem wir die Tür zugemacht hatten, merkte ich es. = After we'd shut the door, I noticed it. ; Als wir ankamen, war Ben schon eingeschlafen. = When we arrived, Ben had already fallen asleep. | Which form marks the earlier past event after nachdem? = hatte/war + Partizip II / habe/bin + Partizip II / wird + Infinitiv | Pluperfect: the past before the past | Use hatte or war plus the past participle for the action that happened earlier: ich hatte den Schlüssel vergessen. In casual spoken German people often shorten this to Perfekt and add schon, while standard German and writing keep the pluperfect sharp, especially after nachdem.
+t Ich hatte meinen Schlüssel vergessen. = I had forgotten my key.
+t Der Zug war schon abgefahren. / Der Zug war schon weggefahren. = The train had already left.
+t Nachdem er gegessen hatte, schlief er ein. / Nachdem er gegessen hatte, ist er eingeschlafen. = After he had eaten, he fell asleep.
+t Sie war noch nie in Berlin gewesen. / Sie war nie in Berlin gewesen. = She had never been to Berlin.
++ abgefahren = departed
 q Warum ist Nora zuerst gestresst? = Sie haben sich ausgesperrt und es ist saukalt / Der Tee ist leer / Ben ist im Urlaub
 q Wer hatte den Ersatzschlüssel? = Ben / Der Schlüsseldienst / Nora
 s Nach der langen Fahrt war ich todmüde. = After the long drive I was dead tired.
@@ -666,6 +731,10 @@ w r Tippfehler | tippen = type, Fehler = mistake | Typo: a slip while typing.
 < Perfekt. Falls noch Fragen offen sind, könnten Sie mich zurückrufen? = Perfect. If there are any questions left, could you call me back?
 > Natürlich, ich melde mich dann sofort bei Ihnen. = Of course, I'll get back to you right away.
 r v7 | Ich übersetze den Bericht. = I'm translating the report. ; Die Fähre setzt die Gäste über. = The ferry carries the guests across. | Which verb splits into two pieces? = Die Fähre setzt über (literal) / Ich übersetze (figurative) / Ich wiederhole (repeat) | Dual prefixes: literal splits, figurative stays glued | Four prefixes (über-, unter-, um-, durch-) plus wieder- can work both ways. Literal physical motion splits and stresses the prefix: über·setzen (ferry over), um·fahren (knock over). Figurative meaning stays glued with no ge- in the past: übersetzen (translate), umfahren (bypass), wiederholen (repeat). In spoken German listen to the stress: UM-fahren is bad news for a street sign!
+t Ich wiederhole die Frage. = I'll repeat the question.
+t Er hat den Brief übersetzt. = He translated the letter.
+t Die Sonne geht unter. = The sun is going down.
+t Er hat das Schild umgefahren. = He knocked the sign down with his car.
 q Was will Frau Weber um vier Uhr besprechen? = Die endgültige Fassung / Den Urlaub / Ein neues Büro
 q Was hat Frau Weber im Protokoll gefunden? = Einen Tippfehler / Einen alten Schlüssel / Den Vorgesetzten
 s Vielen Dank für Ihre Nachricht, ich antworte Ihnen bis Freitag. = Thank you for your message. I'll reply by Friday.
@@ -709,6 +778,10 @@ w e Karre | ~ | Casual: old car, banger, cart (like English car/cart).
 < Danke, ich weiß, ich motze halt gern. Hast du Socken für mich? = Thanks, I know, I just like to grumble. Have you got some socks for me?
 > Klar, bedien dich einfach im Flur. = Sure, just help yourself in the hallway.
 r b3 | Meine Bremse hat den Unfall verhindert. = My brake prevented the accident. ; Die Pfütze war nicht zu vermeiden. = The puddle could not be avoided. | Which prefix usually means broken into pieces? = zer- (zerbrechen) / ent- (entdecken) / be- (besuchen) | Inseparable prefixes: ver-, zer-, ent-, be- | These four prefixes never split off and never take ge- in the past participle (verhindert, never geverhindert). ver- shows something going wrong or away (verlieren), zer- means to pieces (zerreißen), ent- removes or uncovers (entdecken), and be- aims the verb directly at an object (besuchen). Casual ausrasten is different: aus- does split off, so it takes ge- (ausgerastet).
+t Wir haben ein neues Café entdeckt. = We've discovered a new café.
+t Das Glas ist zerbrochen. = The glass has broken.
+t Hast du Lena besucht? = Did you visit Lena?
+t Ich habe das Spiel verloren. = I lost the game.
 q Warum ist Ben fast ausgerastet? = Ein Autofahrer hat ihn knapp überholt und gehupt / Er hat seinen Zug verpasst / Seine Jacke ist weg
 q Was konnte Ben leider nicht vermeiden? = Eine riesige Pfütze / Einen Unfall / Eine Baustelle
 s Der Lärm auf der Straße hat mich heute früh geweckt. = The noise on the street woke me up early today.
@@ -752,6 +825,10 @@ w s Zeug | | Casual: stuff, things (always singular das).
 < Alles klar! Ich hol noch schnell die letzte Kiste hoch. = All right! I'll just bring the last box up.
 > Danke, Lukas! Danach gibt's Pizza für uns alle. = Thanks, Lukas! After that there's pizza for all of us.
 r b9 | Komm rein! = Come in! (towards me) ; Trag den Kasten rüber! = Carry the crate over! | Which way does her- (herein, herunter) point? = towards the speaker / away from the speaker / straight up | hin- goes away, her- comes towards you | Directional hin- points away from the speaker (hineingehen, hinübertragen), while her- points towards the speaker (hereinkommen, herunterkommen). In standard writing you keep the full prefix, whereas everyday spoken German shortens both to rein, raus, rüber, runter, rauf — one quick shortcut that works in both directions!
+t Komm bitte runter! / Bitte komm runter! / Komm bitte herunter! = Come down, please! | to a friend
+t Wir gehen jetzt rein. / Wir gehen jetzt hinein. = We're going in now.
+t Bring den Stuhl raus! / Bring den Stuhl hinaus! / Bring den Stuhl nach draußen! = Take the chair outside! | to a friend
+t Sie kommt die Treppe rauf. / Sie kommt die Treppe herauf. / Sie kommt die Treppe hoch. = She's coming up the stairs.
 q Was macht Tom mit den Gläsern? = Er wickelt sie in Papier ein / Er faltet sie / Er stellt sie in den Keller
 q Wohin kommen die leeren Kartons? = Rüber in den Keller / Zurück in den Kofferraum / Auf den Balkon
 s Der Kofferraum ist bis oben hin voll mit Taschen. = The boot is full to the top with bags.
@@ -794,6 +871,10 @@ w ich bin so glücklich mit dir | glücklich = happy | Warm affection: I'm so ha
 < Danke, ich vertrau dir auch! Komm, der Bus kommt gleich. = Thanks, I trust you too! Come on, the bus is coming soon.
 > Gut, dann gehen wir los. Das war ein perfekter Abend. = Good, then let's head off. That was a perfect evening.
 r c10 | Wir haben über den Nachbarn gesprochen. = We talked about the neighbour. ; Ich habe einen netten Kollegen getroffen. = I met a nice colleague. | Which form is right after mit (dative)? = mit dem Kunden / mit dem Kunde / mit den Kunde | N-declension: some der-nouns add -(e)n | A small group of masculine nouns (males in -e like Kollege/Junge, words in -ent/-ant/-ist like Student/Polizist, plus Nachbar, Mensch, Herr) take -(e)n in every case except nominative singular: den Kollegen, dem Nachbarn, Herrn Schmidt. Dropping the -n (dem Kunde) is common in casual speech, but many people hear it as a mistake.
+t Kennst du den Studenten? = Do you know the student? | a man
+t Ich helfe meinem Nachbarn. = I'm helping my neighbour. | a man
+t Sie spricht mit Herrn Krause. / Sie redet mit Herrn Krause. = She's talking to Herr Krause.
+t Ich habe einen Jungen gesehen. = I saw a boy.
 q Was gefällt Noras Vater an Tom? = Seine Ehrlichkeit und bescheidene Art / Sein schnelles Auto / Sein teurer Anzug
 q Über wen haben Tom und Noras Vater gesprochen? = Über den Nachbarn und einen Kollegen / Über den Urlaub / Über einen Film
 s Mein Großvater hat einen sehr trockenen Humor. = My grandfather has a very dry sense of humour.
@@ -837,6 +918,10 @@ w hat sie das echt gesagt? | | Casual disbelief: did she really say that?
 < Keine Sorge, wir testen es am Samstag einfach selbst. = No worries, we'll just test it ourselves on Saturday.
 > Abgemacht! Ich bringe schon mal Hunger mit. = Deal! I'll bring my appetite.
 r c18 | Hier gibt es heute viel Neues. = There's lots of new stuff here today. ; Ein Bekannter von mir macht ein Café auf. = An acquaintance of mine is opening a café. | Which phrase has the right adjectival noun? = etwas Gutes / etwas gute / etwas Guten | Adjectival nouns stay adjectives in disguise | After etwas, nichts, viel, wenig, and alles, adjectives turn into capitalised neuter nouns ending in -es: etwas Neues, nichts Gutes, viel Schönes (note: alles Gute takes -e). People-nouns like der Bekannte, der Angestellte, or der Deutsche keep full adjective endings: ein Bekannter, einen Bekannten. You hear ist was? and etwas Neues all the time in spoken German.
+t Ich habe etwas Schönes gefunden. = I've found something beautiful.
+t Er sagt nichts Gutes über uns. = He says nothing good about us.
+t Ich brauche etwas Warmes. = I need something warm.
+t Eine Bekannte von mir wohnt hier. = A woman I know lives here. | use bekannt
 q Was passiert unten in der Straße? = Ein bekannter Koch eröffnet ein Café / Die Straße wird gesperrt / Anna zieht um
 q Warum weiß Tom noch nichts? = Er war zwei Tage weg / Er hat kein Telefon / Er schläft noch
 s Diese Bäckerei ist für ihr frisches Brot weit bekannt. = This bakery is widely known for its fresh bread.
@@ -879,6 +964,10 @@ w r Empfang | empfangen = receive | Casual/everyday: phone reception, signal.
 < Morgen bin ich in dem Büro, wo wir die Akten haben. Ich melde mich bei Ihnen. = Tomorrow I'm at the office where we keep the files. I'll get back to you.
 > Vielen Dank für Ihre Hilfe! Auf Wiedersehen. = Thank you very much for your help! Goodbye.
 r x13 | Hier ist alles, was Sie brauchen. = Here's everything you need. ; Das ist die Stadt, wo ich wohne. = That's the city where I live. | Which word follows alles, nichts, or das Beste? = was / das / der | Relative pronouns was and wo | Use was (never das) after vague pronouns like alles, etwas, nichts, viel, or superlatives like das Beste: alles, was fehlt. Use wo for places, cities, and buildings instead of bulky in dem / in der: die Stadt, wo ich arbeite. In formal office emails and forms you will often read in der / in dem, while spoken German strongly prefers the smooth wo.
+t Das ist alles, was ich weiß. = That's all I know.
+t Ist das etwas, was du brauchst? / Ist das etwas, das du brauchst? = Is that something you need?
+t Das ist das Dorf, wo meine Oma wohnt. / Das ist das Dorf, in dem meine Oma wohnt. = That's the village where my grandma lives.
+t Es gibt nichts, was er nicht isst. = There's nothing he doesn't eat.
 q Was fehlt noch für den Antrag? = Die Bescheinigung und die Unterschrift / Der Ausweis / Das Formular
 q Warum kann Tom das Dokument nicht sofort öffnen? = Es gibt kaum Empfang im Raum / Sein Handy ist kaputt / Das Formular ist leer
 s Der Antrag auf eine neue Karte liegt schon auf dem Tisch. = The application for a new card is already on the table.
@@ -920,6 +1009,10 @@ w ich brauch mehr Zeit für mich | | Spoken shortening of ich brauche mehr Zeit 
 < Der Plan wurde gestern besprochen. Ende der Woche wird er endgültig feststehen. = The plan was discussed yesterday. By the end of the week it will be final.
 > Danke für Ihre Offenheit. Ich überlege es mir bis Freitag. = Thank you for being so open. I'll think it over by Friday.
 r x14 | Sie werden Projektleiter. = You're becoming project lead. ; Der Vertrag wird heute geprüft. = The contract is being checked today. | What job does werden do in „Es wird morgen regnen“? = future (will) / passive (is done) / become | The four faces of werden | Look at the very end of the sentence to decode werden: alone or with a noun/adjective it means become (es wird kalt); with an infinitive it is future (es wird starten); with a past participle it is passive (der Plan wird geprüft); as würde + infinitive it means would (ich würde bleiben). Standard German uses future and passive heavily at work, while casual speech often swaps them for the present tense.
+t Er wird bald Vater. = He's going to be a father soon.
+t Es wird langsam dunkel. = It's slowly getting dark.
+t Die Tür wird gerade repariert. = The door is being repaired right now.
+t Ich würde gern mitkommen. / Ich würde gerne mitkommen. = I'd like to come along. | use werden
 q Warum zögert Tom bei dem Angebot? = Er braucht mehr Zeit für sich und will sich nicht stressen / Er findet die Arbeit langweilig / Er kündigt sofort
 q Wann wurde der Plan besprochen? = Gestern / Nächsten Frühling / Vor zwei Jahren
 s Eine solche Gelegenheit kommt nicht jeden Tag. = An opportunity like that doesn't come along every day.
@@ -963,6 +1056,10 @@ w saugut | Sau = sow, gut = good | Casual booster: damn good.
 < Spannend! Man kann kaum unterscheiden, was wahr ist und was erfunden. = Exciting! You can hardly tell what's true and what's made up.
 > Genau! Und am Ende muss sie eine schwere Entscheidung treffen. = Exactly! And at the end she has to make a hard decision.
 r b5 | Der Leser liest gern. = The reader likes to read. ; Der Besitzer besitzt ein altes Buch. = The owner owns an old book. | Which word belongs to the same family as entscheiden? = die Entscheidung / die Erfahrung / die Erfindung | Word families from one root | German loves building whole families from one stem: sitzen → besitzen → der Besitzer; lesen → der Leser → die Lesung; entscheiden → die Entscheidung; verändern → die Veränderung. Learn the stem and the suffixes (-er = person, -ung = noun) and every single word unlocks three or four more for free!
+t Der Fahrer fährt zu schnell. = The driver is driving too fast.
+t Die Wohnung ist sehr teuer. = The flat is very expensive.
+t Das war eine gute Erklärung. = That was a good explanation.
+t Die Verkäuferin war sehr nett. / Die Verkäuferin war sehr freundlich. = The shop assistant was very nice. | a woman
 q Wie fand Tom den Anfang der Geschichte? = Stinklangweilig / Saugut / Zu kurz
 q Was merkt nur ein aufmerksamer Leser? = Dass der frühere Besitzer das Buch versteckt hat / Dass der Autor fehlt / Dass es kein Ende gibt
 s Der Autor hat dieses Buch in nur sechs Monaten geschrieben. = The author wrote this book in only six months.
@@ -1005,6 +1102,10 @@ w s Datenvolumen | Daten = data, Volumen = volume | Mobile data allowance.
 < Stimmt, Punkt eins: kein Handy mehr beim Kaffee. = True. Point one: no more phones over coffee.
 > Abgemacht! Dann legen wir beide die Handys jetzt weg. = Deal! Then let's both put our phones away now.
 r b6 | die Tagesordnung (Tag + -es- + Ordnung) = the agenda ; der Sicherheitsgurt (Sicherheit + -s- + Gurt) = the seat belt | Which glue letter always follows -heit, -keit, -ung, or -schaft? = -s- (Sicherheitsgurt) / -es- (Tagesordnung) / -n- (Straßenbahn) | The glue inside long words | German sticks nouns together like Lego, often using a tiny bridge letter so the seam glides smoothly: Tag + es + Ordnung, Sicherheit + s + Gurt, Straße + n + Bahn. After -heit, -keit, -ung, and -schaft the glue is always -s-. You can make up new ones like Wanderkeks on the spot. Read them from the back: the last word sets the gender!
+t Das ist mein Lieblingsbuch. = That's my favourite book.
+t Mein Arbeitstag ist sehr lang. = My working day is very long.
+t Die Wohnungstür ist offen. / Die Wohnungstür ist auf. = The door to the flat is open.
+t Hast du ein Geburtstagsgeschenk? = Do you have a birthday present?
 q Was hat Bens Autokorrektur falsch geschrieben? = Wanderkeks statt Wanderweg / Tageskeks statt Tagesordnung / Autokeks statt Autobahn
 q Warum ist Bens Datenvolumen fast weg? = Er hat im Bus eine ganze Sendung geschaut / Er hat zehn Memes gedruckt / Sein Handy ist aus
 s Der erste Punkt auf der Tagesordnung ist unser nächster Urlaub. = The first point on the agenda is our next holiday.
@@ -1046,6 +1147,10 @@ w safe | ~ | Slang/casual: for sure, definitely!
 < Ach was, kein Faulpelz! Du hast super mitgehalten. Noch eine langsame Runde? = Nonsense, you're no lazybones! You kept up brilliantly. One more slow lap?
 > Okay, überredet. Danach sind wir aber wirklich fertig! = Okay, you've talked me into it. But then we're really done!
 r g7 | laufen → der Lauf = the run ; siegen → der Sieg = the victory | Which noun takes die because it ends in -t? = die Fahrt (fahren) / der Sprung (springen) / der Schlaf (schlafen) | Bare stem der, stem + -t die | Strip -en off a verb to build a noun: the bare stem is almost always masculine (der Lauf, der Sieg, der Schlag, der Schlaf, der Besuch). Add a -t to the stem and the gender flips to feminine (die Fahrt, die Sicht, die Pflicht). With this trick you can guess lots of genders on sight! Note: safe is youth slang. In formal German say auf jeden Fall or sicher.
+t Die Fahrt war sehr lang. = The journey was very long. | use fahren
+t Der Anfang war schwer. / Der Anfang war schwierig. = The beginning was hard. | use anfangen
+t Danke für den Besuch! / Danke für deinen Besuch! / Danke für Ihren Besuch! / Danke für euren Besuch! = Thanks for the visit!
+t Der Flug war zu kurz. = The flight was too short.
 q Was will Lukas im Sommer erreichen? = Seinen ersten Sieg in einem Wettkampf / Eine lange Reise / Weniger Sport
 q Was macht Lukas neben dem Laufen? = Muskelaufbau im Studio / Fußball mit Ben / Kochen
 s Für einen Marathon braucht man viel Ausdauer. = For a marathon you need a lot of stamina.
@@ -1089,6 +1194,10 @@ w wild | ~ | Casual/standard: wild, intense.
 < Keine Ahnung! Aber für den Raum: Daumen hoch! = No idea! But thumbs up for the room!
 > Auf jeden Fall! Bei dem Regen hätte ich auch keine Lust auf den Park gehabt. = Definitely! In this rain I wouldn't have fancied the park anyway.
 r p4 | das Thema → die Themen = the topic → topics ; das Museum → die Museen = the museum → museums | What is the plural of das Risiko? = die Risiken / die Risiki / die Risike | Irregular Latin & Greek plurals | Borrowed academic words often keep special plural endings: -a → -en (das Thema → die Themen), -um → -en or -a (das Museum → die Museen, das Visum → die Visa), -o → -en (das Risiko → die Risiken), -is → -en (die Praxis → die Praxen). Words like weird and wild slide smoothly into casual German — in a formal review you would say seltsam or ungewöhnlich instead!
+t Die Museen sind heute zu. / Die Museen sind heute geschlossen. = The museums are closed today.
+t Wir haben zwei Themen. = We have two topics.
+t Die Risiken sind groß. / Die Risiken sind hoch. = The risks are big.
+t Die Firmen suchen neue Leute. = The companies are looking for new people.
 q Was steht unter dem berühmten Bild? = Es ist eine Kopie / Es ist das Original / Es ist ein Planet
 q Wie findet Nora den Raum? = Sehr gut, Daumen hoch / Langweilig / Zu dunkel
 s Gold ist ein Element, das sehr selten ist. = Gold is an element that's very rare.
@@ -1131,6 +1240,10 @@ w schlürfen | ~ | Sounds like what it is: to slurp.
 < Ja, größtenteils stimmt das sicher. Geben wir noch zwei Euro fünfzig Trinkgeld? = Yes, that's probably mostly true. Shall we leave a two-euro-fifty tip?
 > Klar, genau so machen wir das! = Sure, that's exactly how we'll do it!
 r n6 | ein Glas Wasser = a glass of water ; zwei Drittel der Leute = two thirds of the people | How do Germans write three euros fifty? = 3,50 € / 3.50 € / 3/50 € | No "of" in quantities, comma for decimals | German skips "of" completely after quantities: ein Glas Wasser, eine Tasse Kaffee, ein Stück Kuchen. Fractions end in -tel (ein Viertel, zwei Drittel), and years in the 1900s are read as hundreds: neunzehnhundertneunzig (1990), never eintausendneunhundert... Watch punctuation too: German swaps comma and dot (3,50 € and 1.000)!
+t Ein Glas Milch, bitte. = A glass of milk, please.
+t Ich hätte gern zwei Stück Kuchen. / Ich hätte gerne zwei Stück Kuchen. / Ich möchte zwei Stück Kuchen. = I'd like two pieces of cake.
+t Ein Drittel ist schon weg. = A third is already gone.
+t Sie trinkt drei Tassen Tee am Tag. / Sie trinkt am Tag drei Tassen Tee. / Sie trinkt jeden Tag drei Tassen Tee. = She drinks three cups of tea a day.
 q Warum sagt Tom „Das ist nicht fair“? = Weil er zwei Drittel vom Kuchen gegessen hat / Weil er gar keinen Kaffee hatte / Weil Ben kein Geld hat
 q Wie viel Trinkgeld geben sie zusammen? = Zwei Euro fünfzig / Fünf Euro / Gar nichts
 s Wir bezahlen die Miete und den Strom immer gemeinsam. = We always pay the rent and electricity together.
@@ -1173,6 +1286,10 @@ w r Klugscheißer | klug = clever, scheißen = shit | Cheeky teasing noun: smart
 < Und ich freue mich auf unseren nächsten Urlaub ganz ohne Fehler! = And I'm looking forward to our next holiday without any mistakes!
 > Oh, ein paar kleine Fehler passieren sicher trotzdem! = Oh, I'm sure a few little mistakes will still happen!
 r x17 | Ich lerne seit zwei Jahren Deutsch. = I've been learning German for two years. ; Ich werde Arzt (nicht: ich bekomme). = I'm becoming a doctor (not: I receive). | Which sentence avoids the English-speaker trap? = Es gibt hier viele Bücher. / Hier ist viele Bücher. / Ich bin kalt heute. | Top English-speaker traps fixed | Watch four classic direct translations: (1) ongoing time takes seit + present (ich wohne seit einem Jahr hier), (2) become is werden, never bekommen (= receive), (3) "there is/are" is es gibt (+ acc), (4) ask a question is fragen, ask a favour is bitten. Also pair verbs carefully: sich freuen über (now/past) vs auf (future), sprechen über, sich interessieren für! In casual teasing friends add war nur Spaß so it stays warm.
+t Ich lerne seit einem Jahr Deutsch. / Ich lerne schon seit einem Jahr Deutsch. = I've been learning German for a year.
+t Sie wird Lehrerin. = She's becoming a teacher.
+t Mir ist kalt, und ich habe Hunger. = I'm cold and I'm hungry.
+t Kann ich dich etwas fragen? / Darf ich dich etwas fragen? = Can I ask you something? | to a friend
 q Was dachte Tom früher über das Wort „bekommen“? = Dass es „become“ bedeutet / Dass es „bring“ bedeutet / Dass es „begin“ bedeutet
 q Worauf freut sich Nora am Ende? = Auf den nächsten Urlaub / Auf das Gelächter / Auf eine Prüfung
 s Entschuldigung, ich habe mich bei dem Datum geirrt. = Sorry, I got the date wrong.
@@ -1214,6 +1331,10 @@ w immer das Gleiche mit dir | | Playful teasing: it's always the same with you!
 < Danke, Tom. Ich seh eine Zukunft mit dir — auf Deutsch und im Leben! = Thank you, Tom. I see a future with you — in German and in life!
 > Auf uns beide und auf das nächste Kapitel! = To us both, and to the next chapter!
 r - | Sehr geehrte Frau Weber, ich melde mich bei Ihnen. = Dear Frau Weber, I'll get back to you. ; Hey, ich ruf dich gleich zurück, okay? = Hey, I'll call you right back, okay? | Which line fits a warm chat with a close friend? = Hey, ich ruf dich gleich zurück! / Sehr geehrte Dame, ich melde mich. / Könnten Sie das Protokoll prüfen? | Two registers, one voice | Real German lives in two gears: polished standard German (Sie, full verb endings, clear connectors, exact tenses) for work and offices, and relaxed spoken German (du, modal particles like mal/doch/halt/eh, shortcuts like rein/raus/ich seh) for friends and love. If you can switch between the two, you're ready for real stories and whole German books. Congratulations on all 110 chats!
+t Haben Sie morgen Zeit, Frau Weber? = Do you have time tomorrow, Frau Weber?
+t Hast du morgen Zeit, Ben? = Do you have time tomorrow, Ben?
+t Ich danke Ihnen für Ihre Hilfe. / Vielen Dank für Ihre Hilfe. / Danke für Ihre Hilfe. = Thank you for your help. | in an email to Frau Weber
+t Danke für deine Hilfe, Lukas! = Thanks for your help, Lukas!
 q Was für ein Buch hat Tom ausgewählt? = Einen Krimi / Ein Kochbuch / Eine Tagesordnung
 q Was hat Nora Tom gesagt? = Ich seh eine Zukunft mit dir / Ich gehe ins Büro / Ich brauche mehr Geduld
 s Das erste Kapitel hat mich sofort in die Geschichte gezogen. = The first chapter pulled me straight into the story.
@@ -1238,11 +1359,12 @@ const PATH = (() => {
   for (const raw of (PATH_TEXT_1 + PATH_TEXT_2 + PATH_TEXT_3 + PATH_TEXT_4).split('\n')) {
     const l = raw.trim(); if (!l) continue;
     const kind = l[0], rest = l.slice(1).trim();
-    if (kind === '#') { const [n, title, who, sex, scene] = cut(rest, '|'); out.push(u = { n: +n, id: 'c' + n.padStart(2, '0'), level: +n <= 50 ? 'A1' : +n <= 80 ? 'A2' : 'B1', title, who, sex, scene, words: [], plus: [], lines: [], rule: null, qs: [], say: [] }); }
+    if (kind === '#') { const [n, title, who, sex, scene] = cut(rest, '|'); out.push(u = { n: +n, id: 'c' + n.padStart(2, '0'), level: +n <= 50 ? 'A1' : +n <= 80 ? 'A2' : 'B1', title, who, sex, scene, words: [], plus: [], lines: [], rule: null, drills: [], qs: [], say: [] }); }
     else if (kind === 'w') { const [de, clue = '', why = ''] = cut(rest, '|'); u.words.push({ de, clue, why }); }
     else if (kind === '+') { const [de, en] = eq(rest); u.plus.push({ de, en }); }
     else if (kind === '<' || kind === '>') { const [de, en] = eq(rest), [main, ...also] = cut(de, ' / '); u.lines.push({ me: kind === '>', de: main, also, en }); }
     else if (kind === 'r') { const [pat, ex, q, title, why] = cut(rest, '|'); u.rule = { pat: pat === '-' ? '' : pat, ex: cut(ex, ' ; ').map(x => { const [de, en] = eq(x); return { de, en }; }), ...ask(q), title, why }; }
+    else if (kind === 't') { const [line, tip = ''] = cut(rest, '|'), [de, en] = eq(line), [main, ...also] = cut(de, ' / '); u.drills.push({ de: main, also, en, tip }); }
     else if (kind === 'q' || kind === 'Q') u.qs.push({ ...ask(rest), de: kind === 'q' });
     else if (kind === 's') { const [de, en] = eq(rest), [main, ...also] = cut(de, ' / '); u.say.push({ de: main, also, en }); }
   }

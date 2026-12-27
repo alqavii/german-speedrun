@@ -64,7 +64,7 @@ function cleanDaily(od) {
   const d = { day: od.day, run: int('run'), kind, short: !!od.short, stage: DAY_STAGES[kind].includes(at) ? at : DAY_STAGES[kind][0] };
   for (const p of kind === 'chat' ? ['again', 'review', 'new', 'chat', 'play'] : ['review', 'new', 'talk', 'speak', 'read']) for (const x of ['Done', 'Target']) d[p + x] = int(p + x);
   for (const k of ['n', 'ok', 'xp', 'base']) d[k] = int(k);
-  if (kind === 'chat') Object.assign(d, { unit: int('unit'), late: !!od.late, again: some(od.again, k => SENT[k]?.path, 4), pats: int('pats'), olds: int('olds') });
+  if (kind === 'chat') Object.assign(d, { unit: int('unit'), late: !!od.late, rested: !!od.rested, again: some(od.again, k => SENT[k]?.path, 4), pats: int('pats'), olds: int('olds'), chats: int('chats'), playOk: int('playOk'), enough: !!od.enough });
   else Object.assign(d, { coldDone: int('coldDone'), read: some(od.read, x => typeof x === 'string', 20), storyId: typeof od.storyId === 'string' && (od.storyId.startsWith('ai-') || STORIES.some(x => x.id === od.storyId)) ? od.storyId : '', storyDone: !!od.storyDone, book: BOOK[od.book] ? od.book : '', storyScore: int('storyScore') });
   Object.assign(d, { dialogs: some(od.dialogs, k => SENT[k], 12), newWordIds: some(od.newWordIds, id => WORD[id], 60), crackedIds: some(od.crackedIds, id => PAT[id], 40), talk: talk ? talkNote(talk) : null });
   return !('run' in od) && d.stage !== 'done' && !d.readTarget ? null : d; // a run from before speaking and reading had their own size: plan it again
@@ -1023,7 +1023,7 @@ function show(root, card, done, quick) {
       (twin ? '<p class="note">Your order is just as right as this one.</p>' : '') +
       (missed && bare(card.full) !== answer && (!card.lit || card.lit.parts) ? `<p class="note">${solved(card)}</p>` : '') + (subNote && (subNote !== answer || first && ok) ? `<p class="note${hold || first && ok ? ' mean' : ''}">${esc(subNote)}</p>` : '') + wordsHtml +
       (card.lit && !(quick && ok) ? `<div class="lit-row">${litHtml(card.lit)}${card.lit.why ? `<p class="why">${esc(card.lit.why)}</p>` : ''}</div>` : '') +
-      exHtml +
+      exHtml + (card.examples ? `<div class="exs">${card.examples.map(x => `<span>${hl(x)}</span>`).join('')}</div>` : '') +
       (showWhy ? `<p class="why">${hl(why || rule)}</p>` : '') + (ok && !quick && patObj && pst(patObj.id).c ? `<p class="rule-line">${esc(patObj.formula || patObj.title)}</p>` : '') +
       `</div><div class="back-btns"><button class="plain say" type="button" aria-label="Hear"><span class="only-wide">Hear <kbd>R</kbd></span><span class="only-phone">${VOL_ICON_ON}</span></button><button class="plain slow" type="button">Slow <kbd>S</kbd></button>${ex && !['meet', 'show'].includes(card.mode) ? '<button class="plain say-ex" type="button">Sentence</button>' : ''}${!ok && choseText && (card.src.t === 's' || card.sent || card.kind === 'build') && ['type', 'speak', 'build'].includes(card.kind) && (!card.hear || (card.dlg && card.how === 'cue')) && canCloud ? `<button class="plain mine-too" type="button">${fix.sure ? 'Is mine right too?' : 'Explain my mistake'}</button>` : ''}<button class="btn go" type="button">${card.kind === 'show' ? 'Got it' : 'Continue'}</button></div>`;
 
@@ -1369,9 +1369,14 @@ function meta(c, answered) {
     return headLine(s.c ? p.title : p.teaser, `${p.level}. ` + (s.c ? `${['', 'Cracked', 'Strong', 'Mastered'][strength(p.id)]}, back for review.` : s.n < 2 ? 'New pattern. Misses are free.' : isShift(p) ? '3 right in a row cracks it.' : '7 of 8 right cracks it, or 5 quick ones in a row.'),
       [...Array(8)].map((_, i) => `<i class="${h[i] === '1' ? 'on' : h[i] ? 'no' : 'gap'}${answered === 'right' && i === h.length - 1 ? ' just' : ''}"></i>`).join(''), `${ones(h.join(''))} of the last ${h.length} right.`, { hint: true, rule: true, mark: c });
   }
+  if (c.leap) return headLine(`Chat ${SENT[c.src.id].unit}`, answered === 'right' ? 'That chat is behind you.' : answered ? leap?.miss >= LEAP_MISSES ? 'That was the second mistake.' : 'One more from this chat.' : 'Right, and you skip this chat.', pipRow(LEAP_CHATS, leap?.n || 0, just(leap?.n || 0)), `${leap?.n || 0} of ${LEAP_CHATS} chats skipped`);
   if (c.quiz) { // the questions about a chat
-    const u = chatNo(SENT[c.src.id].path), n = 1 + u.qs.length, on = Math.max(0, (S.daily?.chatDone || 1) - 1);
-    return headLine(c.title, `Chat ${u.n}. ${c.key.endsWith(':q0') ? 'First the rule in it.' : 'Did you follow it?'}`, pipRow(n, on, just(on)), `${on} of ${n} questions`);
+    const u = chatNo(SENT[c.src.id].path), n = chatSteps(u).length, on = Math.max(0, (S.daily?.chatDone || 1) - 1), rule = c.key.endsWith(':q0');
+    return headLine(c.title, `Chat ${u.n}. ${rule ? 'What is the rule?' : 'Did you follow it?'}`, pipRow(n, on, just(on)), `${on} of ${n} questions`, { hint: rule });
+  }
+  if (c.own || c.drill && c.src.t === 's') { // new sentences: with the rule of the chat, or with its words
+    const dr = todaysRun(), u = chatNo(SENT[c.src.id].unit), n = c.own ? dr?.playTarget || 1 : chatSteps(u).length, on = c.own ? dr?.playDone || 0 : Math.max(0, (dr?.chatDone || 1) - 1);
+    return headLine(c.own ? 'Your turn' : u.title, c.own ? 'New sentences with today’s words.' : 'New sentences, same rule.', pipRow(n, on, just(on)), `${on} of ${n}`, { hint: true });
   }
   if (c.dlg) {
     const n = Math.min(talk?.steps.length || 1, 12), i = talk ? talk.i : n, part = todaysRun()?.stage, own = SENT[c.src.id].path;
@@ -1412,7 +1417,7 @@ const rackKey = c => c.src.t === 'w' ? 'words' : c.src.t === 's' && c.src.id[0] 
 const rackLine = c => c.src.t === 'w' || isArt(c) ? chipped(c.src.t === 'w' ? c.ev : c.full + ' = ' + c.en) : hl(c.ev);
 /* The list of solved examples on a wide screen. While a card is open, its own answer is left out. */
 const drawRack = c => {
-  if (c.blind || c.dlg || c.quiz || c.kind === 'show') { $('rack').innerHTML = ''; return; }
+  if (c.blind || c.dlg || c.quiz || c.drill || c.own || c.leap || c.kind === 'show') { $('rack').innerHTML = ''; return; }
   const w = c.src.t === 'w' ? WORD[c.src.id] : null, own = cur?.card === c ? [] : [rackLine(c), ...(w ? [chipped(`${withArt(w)} = ${w.en}`)] : [])];
   $('rack').innerHTML = (racks[rackKey(c)] || []).filter(x => !own.includes(x)).map(x => `<div>${x}</div>`).join('');
 };
@@ -1420,6 +1425,10 @@ const drawRack = c => {
 const PART_NAMES = { again: 'Warm-up', review: 'Review', new: 'New', chat: 'Chat', play: 'Your turn', talk: 'Sentences', speak: 'Speak', story: 'Read' };
 function drawDailyBar() {
   const bar = $('daily-bar'); if (!bar) return;
+  if (leap?.begun && !leap.over) {
+    bar.hidden = false; bar.innerHTML = `<div class="daily-steps" role="status"><span class="dstep now" style="--p:${leap.n / LEAP_CHATS * 100}%" aria-label="${leap.n} of ${LEAP_CHATS} chats skipped"><i></i>Skip ahead <b>${leap.n}/${LEAP_CHATS}</b></span></div><button type="button" class="plain" id="dy-pause">Stop</button>`;
+    $('dy-pause').onclick = () => endLeap(false); return;
+  }
   const dr = todaysRun(), on = !!dr && isOpenRun(dr) && dr.stage !== 'done';
   bar.hidden = !on; if (!on) return;
   const l = dayParts(dr), at = l.indexOf(dr.stage), blocked = dr.kind === 'chat' ? null : frontierInfo(S).blockedBy, u = dr.kind === 'chat' && chatNo(dr.unit);
@@ -1600,7 +1609,7 @@ function dialogAnswered(c, ok) {
   addStrandMinutes(S, devId, known ? 'f' : 'o', Math.max(1, t.steps.length * .3));
   if (t.once) { S.mode = 'daily'; return; } // once more for fun: when it comes back stays as it is
   const share = finishChat(S, t.key, t.right, t.all, { now: NOW(), recall: t.cues });
-  if (chat) { if (dr.stage === 'play') { dr.playDone = dr.playTarget; dr.stage = 'done'; } return; }
+  if (chat) return;
   if (dr && dr.speakDone >= dr.speakTarget) dr.stage = 'story';
   panels.push(() => dialogPanel(t, share));
 }
@@ -1839,11 +1848,11 @@ const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 function partText(dr, s) {
   const u = chatNo(dr.unit), n = partOf(dr, s).target, waiting = dueIds(S, NOW()).length;
   return {
-    again: ['An earlier chat again', plural(n, 'line')],
+    again: ['An earlier chat, from memory', plural(n, 'line')],
     review: [dr.kind === 'chat' && waiting ? `${plural(waiting, 'word')} waiting` : 'What is waiting', plural(n, 'card')],
-    new: [u ? 'Meet, then remember' : 'New words and patterns', u ? plural(u.words.filter(w => !(strengthOf(S.w[w.de]) > 0)).length, 'word') : plural(n, 'card')],
-    chat: ['Hear it, read it, find the rule', ''],
-    play: ['Say your side', plural(n, 'line')],
+    new: [u ? 'Guess, then use' : 'New words and patterns', u ? plural(u.words.filter(w => !(strengthOf(S.w[w.de]) > 0)).length, 'word') : plural(n, 'card')],
+    chat: ['Find the rule, then use it', ''],
+    play: ['New sentences, no help', plural(n, 'sentence')],
     talk: ['Whole sentences', plural(n, 'card')],
     speak: ['Your side of a conversation', plural(n, 'line')],
     story: ['A story', plural(n, 'word')],
@@ -1872,18 +1881,18 @@ function showStart(dr) {
   const u = dr.kind === 'chat' ? chatNo(dr.unit) : null, begun = !!dr.talk || dayParts(dr).some(s => partOf(dr, s).done), mins = runMinutes(dr), at = dayParts(dr).indexOf(dr.stage), waiting = dueIds(S, NOW()).length;
   const rest = u ? { ...dr, newTarget: 0, chatTarget: 0, playTarget: 0 } : { ...dr, newTarget: 0, talkTarget: 0, speakTarget: 0, readTarget: 0 }, only = !dr.short && ['again', 'review'].includes(dr.stage) && dayParts(rest).some(s => partLeft(rest, s)) ? runMinutes(rest) : 0;
   const head = !u ? ['The long run', dr.short ? 'Only what is waiting' : 'Your daily run', dr.short ? '' : 'Reviews first, then new words, then whole sentences.']
-    : dr.late ? ['Today', 'The words that are waiting', `${plural(waiting, 'word')} waiting: a new chat would only add to the pile. “${u.title}” comes when it is smaller.`]
+    : dr.late ? ['Today', 'The words that are waiting', `${plural(waiting, 'word')} waiting, so today is for them. “${u.title}” comes tomorrow.`]
       : dr.short ? ['Today', 'Only the reviews', `“${u.title}” is there when you want it.`] : [trackLabel(u), u.title, u.scene];
   drawDailyBar(); drawCheckupBanner(); $('rack').innerHTML = '';
   const days = streakDays(); headLine('Today', days > 1 ? `${days} days in a row.` : 'A little every day is what counts.');
   $('card').innerHTML = `<div class="win start"><div><p class="kick">${esc(head[0])}</p><h2>${esc(head[1])}</h2>${head[2] ? `<p class="x">${esc(head[2])}</p>` : ''}</div>
-    <button class="btn go" id="dy-go" type="button">${begun ? `Continue, ${plural(mins, 'minute')} left` : `Start, about ${plural(mins, 'minute')}`}</button>
+    <button class="btn go" id="dy-go" type="button">${begun ? `Continue, ${plural(mins, 'minute')} left` : `Start, about ${plural(mins, 'minute')}`}</button>${u && !begun && !dr.short ? '<button class="plain" id="dy-leap" type="button">Too easy? Skip ahead</button>' : ''}
     <ol class="parts">${dayParts(dr).map((s, i) => { if (!partOf(dr, s).target) return ''; const [what, much] = partText(dr, s); return `<li class="${i < at ? 'done' : i === at && begun ? 'now' : ''}"><b>${PART_NAMES[s]}</b><span>${esc(what)}</span><small>${i < at ? 'done' : much}</small></li>`; }).join('')}</ol>
     <div class="row alts">${only ? `<button class="plain" id="dy-only" type="button">Only the reviews, ${plural(only, 'minute')}</button>` : ''}${u && dr.short ? '<button class="plain" id="dy-anyway" type="button">The chat anyway</button>' : ''}${u ? '<button class="plain" id="dy-kind" data-to="long" type="button">The long run instead</button>' : onRoad() && nextChat(S) ? '<button class="plain" id="dy-kind" data-to="chat" type="button">The chat instead</button>' : ''}${onRoad() ? `<button class="plain" id="dy-track" type="button">Switch level (${S.wordFloor})</button>` : ''}${pastChats().length ? '<button class="plain" id="dy-past" type="button">The story so far</button>' : ''}</div>
     <button class="btn alt only-phone" id="dy-more" type="button">More</button>
     ${u ? roadHtml(u) : ''}</div>`;
   const go = () => openDay(ensureDailyRun()), on = (id, f) => { if ($(id)) $(id).onclick = f; };
-  on('dy-go', go); on('dy-more', openModes); on('dy-only', () => anotherRun({ short: true })); on('dy-anyway', () => anotherRun({ force: true })); on('dy-track', openTrackSheet); on('dy-past', openPast);
+  on('dy-go', go); on('dy-leap', () => startLeap()); on('dy-more', openModes); on('dy-only', () => anotherRun({ short: true })); on('dy-anyway', () => anotherRun({ force: true })); on('dy-track', openTrackSheet); on('dy-past', openPast);
   on('dy-kind', () => { S.set.day = $('dy-kind').dataset.to; const now = ensureDailyRun(); if (untouched(now)) { makeRun(); save(); next(); } else anotherRun(); });
   cur = { root: $('card'), done: true, ok: false, next: go, start: true, timer: 0 }; hud();
 }
@@ -1911,12 +1920,51 @@ function openPast() {
   openSheet(`<h2 id="s-title">The story so far</h2><p class="lead">${l.length === 1 ? 'One chat' : `${l.length} chats`}, the latest first. Tap a word to see what it means.</p><div id="past"></div><div class="row"><button class="btn alt" id="s-close" type="button">Close</button></div>`);
   chatList($('past'), l, u => chatUi(u, { again: () => sayAgain(chatKey(u)) }));
 }
+/* Skipping ahead: one sentence from each chat to come, see js/daily.js. Not saved, because every chat you get past is behind you at once. */
+let leap = null; // { n: chats skipped, miss, asked: keys, all: skipped in the tests before this one, begun, over }
+function startLeap(all = 0) { leap = { n: 0, miss: 0, asked: [], all, begun: all > 0 }; queue = []; panels = []; talk = null; next(); }
+function endLeap(more) {
+  const dr = ensureDailyRun(), go = untouched(dr); leap = null; queue = []; if (!more) dr.enough = dr.stage === 'done';
+  if (go) { const plan = makeRun(); if (more) return openDay(plan); } else if (more) return anotherRun({ force: true, skip: true });
+  save(); next();
+}
+function leapNext() {
+  const u = nextChat(S), over = leap.begun && (!u || leap.miss >= LEAP_MISSES || leap.n >= LEAP_CHATS), c = !over && leap.begun && leapCard(S, u, leap.asked, opt()); $('rack').innerHTML = '';
+  if (c) { leap.asked.push(c.key); return showCard(c); }
+  leap.over = leap.begun; drawDailyBar(); if (leap.over) $('daily-bar').hidden = true; drawCheckupBanner(); freshCard();
+  const page = (head, text, main, go, alts) => {
+    headLine('Skip ahead', ''); $('card').innerHTML = `<div class="win"><h2>${esc(head)}</h2><p>${esc(text)}</p><button class="btn go" id="lp-go" type="button">${esc(main)}</button><div class="row">${alts.map(([id, name]) => `<button class="plain" id="${id}" type="button">${esc(name)}</button>`).join('')}</div></div>`;
+    $('lp-go').onclick = go; if ($('lp-chat')) $('lp-chat').onclick = () => endLeap(true); $('lp-stop').onclick = () => endLeap(false); cur = { root: $('card'), done: true, ok: true, next: go, timer: 0 };
+  };
+  if (!leap.begun) return page('Skip what you know', 'One new sentence from each chat ahead. Get it right and that chat is behind you. The second mistake ends it.', 'Start', () => { leap.begun = true; next(); }, [['lp-stop', 'Not now']]);
+  const all = leap.all + leap.n, soon = all ? ' Their words come back in the next days, to make sure.' : ''; save();
+  if (!u) return page('That was the last chat', `You skipped ${plural(all, 'chat')}.${soon}`, 'Go on', () => endLeap(true), [['lp-stop', 'Enough for today']]);
+  if (leap.miss < LEAP_MISSES && leap.n >= LEAP_CHATS) return page(`${plural(all, 'chat')} skipped`, `You are now at chat ${u.n}.${soon}`, 'Skip more', () => startLeap(all), [['lp-chat', 'Start this chat'], ['lp-stop', 'Enough for today']]);
+  page(all ? `${plural(all, 'chat')} skipped` : 'This is the right place', `${all ? 'Here it gets new for you' : 'There is something new for you here'}: “${u.title}”.${soon}`, 'Start this chat', () => endLeap(true), [['lp-stop', 'Enough for today']]);
+}
+function leapt(c, ok, me) {
+  const u = chatNo(SENT[c.src.id].unit), past = () => { leapOver(S, u, c.src.id, NOW()); leap.n++; }, good = ok && !me.hinted;
+  if (ok) { S.combo++; S.best = Math.max(S.best, S.combo); sfx.ok(S.combo - 1); } else sfx.no();
+  Object.assign(me, { gained: ok ? 20 : 2, ink: ok ? 1 : 0 }); reward(ok, me.gained, me.ink);
+  if (good) past(); else { leap.miss++; S.seen[c.src.id] = dayNo(NOW()); const at = leap; me.regrade = () => { if (leap !== at) return; leap.miss--; if (nextChat(S) === u) past(); save(); drawDailyBar(); }; } // the tutor says yours was right too
+  save(); hud(); meta(c, good ? 'right' : 'wrong'); drawDailyBar(); if (c.say) speak(c.say);
+  return '';
+}
+/* A good day goes on: the next chat, unless you have had enough */
+function showGoOn(dr) {
+  const plan = newRun(S, { now: NOW(), force: true, skip: true }), chat = () => anotherRun({ force: true, skip: true }), easy = leapReady(dr), go = easy ? () => startLeap() : chat, long = `about ${plural(runMinutes(plan), 'minute')}`;
+  headLine('That went well', `${dr.ok} of ${dr.n} right today.`);
+  $('card').innerHTML = `<div class="win"><h2>${easy ? 'Too easy?' : `Next: ${esc(chatNo(plan.unit).title)}`}</h2><p>${easy ? 'You got nearly everything right. Show what you know and skip the chats you don’t need.' : 'You are getting nearly everything right, so there is more for you today.'}</p>${easy ? '<button class="btn go" id="go-leap" type="button">Skip ahead</button>' : ''}<button class="btn ${easy ? 'alt' : 'go'}" id="go-on" type="button">${easy ? 'Next chat' : 'Go on'}, ${long}</button><div class="row"><button class="plain" id="go-stop" type="button">Enough for today</button></div></div>`;
+  if (easy) $('go-leap').onclick = go; $('go-on').onclick = chat; $('go-stop').onclick = () => { dr = todays(dr); dr.enough = true; save(); next(); };
+  cur = { root: $('card'), done: true, ok: true, next: go, timer: 0 };
+}
 /* ---------- The last page: what today was, what comes tomorrow, and then it is over ---------- */
 function showDailyResults(dr) {
   setPlayChrome(true); setRunning(false); drawDailyBar(); drawCheckupBanner(true); $('rack').innerHTML = '';
   if (isOpenRun(dr)) { openRun = ''; sfx.win(); } // the tune plays when you get here, not each time you look
   const u = dr.kind === 'chat' ? chatNo(dr.unit) : null, ut = u && trackOf(u.level), played = !!u && dr.dialogs.includes(chatKey(u)), fast = storyReady(S), days = streakDays(), later = NOW() + DAY_MS;
   const newW = dr.newWordIds.map(id => WORD[id]).filter(Boolean), cracked = dr.crackedIds.map(id => PAT[id]).filter(Boolean), reads = (dr.read || []).map(storyById).filter(s => s && S.stories[s.id]?.done), spoke = dr.dialogs.map(k => SENT[k]).filter(x => x && !x.path);
+  if (played && dayGoesOn(S, dr, NOW())) return showGoOn(dr);
   const month = knownInAMonth(S), more = nextChat(S), rest = dr.short && newRun(S, { now: NOW(), force: true, skip: true, due: 0 }), wait = [...Object.values(S.w).map(w => w[1]), ...Object.values(S.p).filter(p => p.c).map(p => p.due), ...Object.keys(S.s).filter(k => k[0] !== 'd').map(k => S.s[k][1])].filter(t => t <= later).length, plan = newRun(S, { now: later, due: wait });
   const coming = plan.kind !== 'chat' ? wait ? `Tomorrow ${plural(wait, 'card')} will be ready to review.` : 'Nothing is due tomorrow, so it will be all new ground.' : `Tomorrow, about ${plural(runMinutes(plan), 'minute')}: ${plan.late ? 'the words that are waiting' : `“${chatNo(plan.unit).title}”`}${plan.late || !dueIds(S, later).length ? '' : `, and ${plural(dueIds(S, later).length, 'word')} to remember`}.`;
   const native = NATIVE_AUDIO_LINKS.filter(x => LEVEL_IDX[x.level] <= Math.max(LEVEL_IDX[S.wordFloor] || 0, maxUnlockedLevelIdx(S))).at(-1) || NATIVE_AUDIO_LINKS[0], nums = l => `<div class="nums">${l.map(([n, text]) => `<div><b>${n}</b>${text}</div>`).join('')}</div>`;
@@ -1973,7 +2021,9 @@ function next() {
   if (!S.set.onboarded && S.ans === 0 && !Object.keys(S.p).length && !Object.keys(S.w).length && !S.focus) { setRunning(false); return showWelcome(); }
   setPlayChrome(true);
   const dr = todaysRun(); if (dr && dr.kind !== 'chat') skipEmpty(dr);
-  setRunning(isOpenRun(dr) && dr.stage !== 'done');
+  if (!dr) leap = null;
+  setRunning(!!leap || isOpenRun(dr) && dr.stage !== 'done');
+  if (leap) return leapNext();
   if (dr) {
     if (dr.stage === 'done') return showDailyResults(dr);
     if (!isOpenRun(dr)) return showStart(dr);
@@ -1990,21 +2040,28 @@ function next() {
 /* What comes next on a day with a chat. Which words, sentences and new words it is about is decided in js/daily.js. */
 function chatNext(dr) {
   const u = chatNo(dr.unit), l = DAY_STAGES.chat, leave = () => { dr.stage = l.slice(l.indexOf(dr.stage) + 1).find(s => s === 'done' || dr[s + 'Target'] > 0); queue = []; drained = newCards = 0; save(); next(); };
-  if (dr.stage === 'review' || dr.stage === 'new') { const i = queue.findIndex(q => q.at <= step), c = i >= 0 && queue.splice(i, 1)[0].make(); if (c) { c.extra = true; return showCard(c); } }
+  const drain = () => { if (!queue.length || drained++ >= 8) return false; queue[0].at = 0; chatNext(dr); return true; }; // what is to be asked again comes before you go on
+  if (dr.stage !== 'again') { const i = queue.findIndex(q => q.at <= step), c = i >= 0 && queue.splice(i, 1)[0].make(); if (c) { c.extra = true; return showCard(c); } }
   if (dr.stage === 'again') { const key = talkKey(dr) || dr.again.find(k => !dr.dialogs.includes(k)); return key ? showCard(talkCard(dr, key, cueSteps(key))) : leave(); }
   if (dr.stage === 'review') {
     const x = dr.reviewDone < dr.reviewTarget && nextReview(S, { now: NOW(), recent, pats: dr.pats, olds: dr.olds, ...opt() });
-    const c = x && (x.t === 'p' ? pcard(x.id) : x.t === 'w' ? wordNow(WORD[x.id], { exIdx: bestExample(S, WORD[x.id], NOW()) }) : scard(x.key, x.way ? { mode: x.way } : {}));
+    const c = x && (x.t === 'p' ? pcard(x.id) : x.t === 'w' ? x.again ? againCard(S, x.id) : wordNow(WORD[x.id], { exIdx: bestExample(S, WORD[x.id], NOW()) }) : scard(x.key, x.way ? { mode: x.way } : {}));
     if (c) return showCard(Object.assign(c, { part: x.t === 'p' ? 'pats' : x.t === 's' && !x.way ? 'olds' : '', due: x.due || [] }));
-    if (queue.length && drained++ < 8) { queue[0].at = 0; return chatNext(dr); } // nothing else is waiting: the ones to ask again come now
-    return leave();
+    return drain() || leave();
   }
   if (dr.stage === 'new') {
-    const x = nextNew(S, u, recent.filter(k => k.startsWith('w:')).map(k => k.slice(2)));
-    return x && newCards++ < 4 * u.words.length + 4 ? showCard(x.t === 'meet' ? meetCard(S, u, x.id) : recallCard(x.id, opt())) : leave(); // whoever keeps missing one meets it again tomorrow
+    const x = nextNew(S, u, recent.filter(k => k.startsWith('w:')).map(k => k.slice(2)), opt());
+    return x && newCards++ < 4 * u.words.length + 4 ? showCard(x.t === 'meet' ? meetCard(S, u, x.id) : x.t === 'guess' ? guessCard(S, u, x.id, opt()) : recallCard(x.id, opt(), S, u)) : leave(); // whoever keeps missing one meets it again tomorrow
   }
-  if (dr.stage === 'chat') return !dr.chatDone ? showChat(dr, u) : dr.chatDone < dr.chatTarget ? showCard(askCard(u, dr.chatDone - 1)) : leave();
-  const key = chatKey(u); return dr.dialogs.includes(key) && !talkKey(dr) ? leave() : showCard(talkCard(dr, key, cueSteps(key)));
+  if (dr.stage === 'chat') {
+    if (!dr.chatDone) return showChat(dr, u);
+    const x = dr.chatDone < dr.chatTarget && chatSteps(u)[dr.chatDone - 1];
+    return x ? showCard(x === 'rule' ? askCard(u, 0) : x[0] === 'q' ? askCard(u, +x.slice(1)) : drillCard(S, u, x, opt())) : drain() || leave();
+  }
+  const k = dr.playDone < dr.playTarget && nextOwn(S, u); if (k) return showCard(ownCard(S, k, opt()));
+  if (drain()) return;
+  const key = chatKey(u); if (!dr.dialogs.includes(key)) { dr.talk = null; dr.dialogs.push(key); dr.chats = (dr.chats || 0) + 1; finishChat(S, key, dr.playOk, dr.playDone, { now: NOW() }); }
+  leave();
 }
 function showCard(c) {
   if (scrollY) scrollTo(0, 0);
@@ -2020,12 +2077,17 @@ function met(c) {
   if (dr) { dr.newDone++; if (!dr.newWordIds.includes(id)) dr.newWordIds.push(id); }
   save(); hud(); drawDailyBar(); speak(c.sayAfter || c.say); return '';
 }
+/* The rule of a chat at work counts for its pattern. Once it is cracked, more of the same on that day proves nothing new. */
+function stepChatPat(id, ok, dr, recall = false) {
+  const s = pst(id); if (s.c && ok && NOW() - s.t < DAY_MS / 2 || !stepPattern(s, id, { ok, recall, now: NOW(), fit: S.fit })) return;
+  dr?.crackedIds.push(id); panels.push(() => rulePanel(PAT[id], true));
+}
 /* The questions about a chat: the rule in it, and what happened */
 function quizzed(c, ok, me) {
   const dr = todaysRun(), pat = c.key.endsWith(':q0') && chatNo(SENT[c.src.id].path).rule.pat;
   if (ok) { S.combo++; S.best = Math.max(S.best, S.combo); sfx.ok(S.combo - 1); } else sfx.no();
   Object.assign(me, { gained: ok ? 10 : 2, ink: ok ? 1 : 0 }); reward(ok, me.gained, me.ink);
-  if (pat && stepPattern(pst(pat), pat, { ok, now: NOW(), fit: S.fit })) { dr?.crackedIds.push(pat); panels.push(() => rulePanel(PAT[pat], true)); }
+  if (pat) stepChatPat(pat, ok, dr);
   if (dr) { dr.n++; if (ok) dr.ok++; dr.xp += me.gained; dr.chatDone++; }
   save(); hud(); meta(c, ok ? 'right' : 'wrong'); drawDailyBar(); if (c.say) speak(c.say);
   return '';
@@ -2034,6 +2096,7 @@ function answered(c, ok, me) {
   lastAnswer = NOW();
   if (c.kind === 'show') return met(c);
   if (c.quiz) return quizzed(c, ok, me);
+  if (c.leap) return leapt(c, ok, me);
   const pat = c.src.t === 'p', s = pat ? pst(c.src.id) : null, free = pat ? s.n < 2 && !s.c : c.src.t === 's' ? !S.s[c.src.id] && c.src.id[0] !== 'c' : !S.w[c.src.id], before = level(S.xp), k = dayKey(), first = !S.days[k];
   if (ok) { S.combo++; S.best = Math.max(S.best, S.combo); sfx.ok(S.combo - 1); } else { if (!free) S.combo = 0; sfx.no(); }
   const { isNewWord, cracked, xp: xpGain, finished } = learnFrom(c, ok, me, mult());
@@ -2051,7 +2114,9 @@ function answered(c, ok, me) {
     if (cracked && !dr.crackedIds.includes(c.src.id)) dr.crackedIds.push(c.src.id);
     if (dr.kind === 'chat') {
       if (dr.stage === 'review' && !c.extra) { dr.reviewDone++; if (c.part) dr[c.part]++; }
-      if (dr.stage === 'new' && c.chatNew && (c.mode === 'meet' || strengthOf(S.w[c.src.id]) > 0)) dr.newDone++;
+      if (dr.stage === 'new' && c.chatNew && (c.mode === 'meet' || strengthOf(S.w[c.src.id]) > 0)) dr.newDone += c.first ? 2 : 1;
+      if (c.drill && !c.extra) { dr.chatDone++; if (c.pat) stepChatPat(c.pat, ok, dr, true); }
+      if (c.own && !c.extra) { dr.playDone++; if (ok) dr.playOk++; }
     } else if (dr.stage === 'review') {
       dr.reviewDone++;
       if (dr.reviewDone >= dr.reviewTarget) dr.stage = 'new';
@@ -2068,6 +2133,7 @@ function answered(c, ok, me) {
   const src = c.src, qid = src.t === 's' ? c.key : src.id, later = (gap, make, id = qid) => queue.push({ at: step + gap + rnd(3), id, from: c.key, make });
   queue = queue.filter(q => q.id !== qid);
   if (c.dlg || c.chatNew) ; // these have their own order
+  else if (c.drill) { if (!ok) later(2, () => drillCard(S, chatNo(dr.unit), c.drill, opt())); } // it is about the rule, so the sentence itself comes back
   else if (src.t === 's' && src.id[0] === 'c') { // what was missing comes back word by word, not the whole sentence
     const back = ok || c.hear ? [] : me.words.blank && c.kind !== 'build' ? c.due || [] : me.words.missed;
     if (ok) ;
@@ -3125,7 +3191,7 @@ function drawProgress() {
       <div class="set"><span>Vocab level<small>Minimum level for new words in Mix</small></span><button type="button" data-wfloor>${S.wordFloor}</button></div>
       <div class="set"><span>Streak shields<small>${S.grace.shields} of 3 (earn 1 per finished print)</small></span><span class="badge">${S.grace.shields ? '🛡️'.repeat(S.grace.shields) : 'None'}</span></div>
       <div class="set"><span>Theme<small>Auto follows your device</small></span><button type="button" data-theme>${{ auto: 'Auto', light: 'Light', dark: 'Dark' }[S.set.theme]}</button></div>
-      <div class="set"><span>Daily goal<small>${isChatDay(S) ? 'For free practice. ' : ''}Cards a day. ${S.set.goal} a day, every day, is roughly ${{ 15: '800', 30: '1,300', 50: '2,000', 100: '4,000' }[S.set.goal]} words in a year</small></span><button type="button" data-goal>${S.set.goal}</button></div>
+      <div class="set"><span>Daily goal<small>${isChatDay(S) ? `When it goes well, up to ${plural(CHATS_A_DAY[S.set.goal], 'chat')} a day. In free practice: c` : 'C'}ards a day. ${S.set.goal} a day, every day, is roughly ${{ 15: '800', 30: '1,300', 50: '2,000', 100: '4,000' }[S.set.goal]} words in a year</small></span><button type="button" data-goal>${S.set.goal}</button></div>
       <div class="set"><span>Next card<small>After a right answer. By itself means once you have had time to read and the voice has finished. A wrong answer always waits</small></span><button type="button" data-auto>${S.set.auto ? 'By itself' : 'When I say'}</button></div>
     </div></div>
     <div class="prog-card" data-seg="set"><h2>Backup</h2>

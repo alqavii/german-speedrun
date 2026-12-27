@@ -1,7 +1,8 @@
 // Plays the app by itself. Paste into the browser console: await bot(60, .85) plays 60 cards and gets 85% right.
+// It does one chat a day; await bot(60, .85, false, 3) goes on for up to three when the app offers more.
 // test/page.mjs runs it in a hidden Chrome. Stops early at the end of the daily run when stopAtEnd is set.
-window.bot = async (n = 60, skill = .85, stopAtEnd = false) => {
-  const wait = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), out = { kinds: {}, panels: [], stories: [], chats: 0, starts: 0, problems: [], finished: false };
+window.bot = async (n = 60, skill = .85, stopAtEnd = false, most = 1) => {
+  const wait = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), out = { kinds: {}, panels: [], stories: [], chats: 0, starts: 0, offers: 0, problems: [], finished: false };
   const wide = what => { if (document.documentElement.scrollWidth > innerWidth) out.problems.push('too wide: ' + what); };
   if ($('w-new')) { $('w-new').click(); await wait(30); }
   for (let i = 0; i < n; i++) {
@@ -31,13 +32,14 @@ window.bot = async (n = 60, skill = .85, stopAtEnd = false) => {
         if ($('rm-stop')) { out.panels.push('one more story?'); $(out.stories.length < 2 ? 'rm-go' : 'rm-stop').click(); await wait(20); }
         continue;
       }
+      if ($('go-stop')) { out.offers++; wide('go on?'); if (/undefined|NaN/.test(me.root.textContent)) out.problems.push('broken text: go on?'); $(out.chats < most ? 'go-on' : 'go-stop').click(); await wait(20); continue; }
       if ($('ns-stop')) { $('ns-stop').click(); await wait(20); continue; }
       if ($('dr-mix')) { out.finished = true; wide('results'); if (stopAtEnd) break; $('dr-mix').click(); await wait(20); continue; }
       out.panels.push((me.root.querySelector('h2')?.textContent || 'panel') + ': ' + (me.root.querySelector('p')?.textContent || ''));
       if (!me.next) { out.problems.push('no way on from: ' + out.panels.at(-1)); break; }
       me.next(); await wait(20); continue;
     }
-    const c = me.card, good = Math.random() < skill, kind = c.dlg ? 'conversation ' + c.kind : c.kind; out.kinds[kind] = (out.kinds[kind] || 0) + 1;
+    const c = me.card, good = Math.random() < skill, kind = (c.dlg ? 'conversation ' : c.drill ? 'rule ' : c.own ? 'own ' : '') + c.kind; out.kinds[kind] = (out.kinds[kind] || 0) + 1;
     if (/undefined|\bnull\b|NaN|\[object/.test(me.root.textContent)) out.problems.push('broken text: ' + c.key);
     if (c.kind === 'pick' || c.kind === 'fix') me.choose(good ? c.opts.indexOf(c.a) : c.opts.findIndex(o => o !== c.a));
     if (c.kind === 'speak' && $('sp-type')) { $('sp-type').click(); await wait(15); }

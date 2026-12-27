@@ -11,7 +11,7 @@ for (const [t, l] of [['b', BENDS], ['e', REALS], ['a', REPLIES], ['d', DIALOGS]
 for (const u of PATH) SENT['d:' + u.id] = { key: 'd:' + u.id, t: 'd', level: u.level, x: u, path: u.n };
 {
   const had = new Set(), add = (u, l, key, chat) => { const n = sentToks(l.de).length, same = cleanText(l.de); if (n < 2 || had.has(same) || /\.\.\.|[“”]/.test(l.de)) return; had.add(same); SENT[key] = { key, t: 'c', level: u.level, x: l, unit: u.n, chat, n }; };
-  for (const u of PATH) { u.say.forEach((l, i) => add(u, l, `c:${u.id}.s${i}`, false)); u.lines.forEach((l, i) => add(u, l, `c:${u.id}.l${i}`, true)); }
+  for (const u of PATH) { u.say.forEach((l, i) => add(u, l, `c:${u.id}.s${i}`, false)); u.lines.forEach((l, i) => add(u, l, `c:${u.id}.l${i}`, true)); u.drills.forEach((l, i) => add(u, l, `c:${u.id}.t${i}`, false)); }
 }
 const SENT_OF = {}; for (const i of Object.values(SENT)) (SENT_OF[i.t] ??= []).push(i); // the same by kind
 const sentItem = (state, key) => SENT[key] || (key.startsWith('o:') && state.own?.[key.slice(2)]?.de ? { key, t: 'o', level: 'A1', x: state.own[key.slice(2)] } : null);
@@ -72,9 +72,9 @@ function markChange(from, to) {
 /* The first tile must not give itself away with its capital letter */
 const isNounTile = t => { const w = t.replace(/[^A-Za-zÄÖÜäöüß]/g, ''); return /^[A-ZÄÖÜ]/.test(w) && ['r', 'e', 's', 'p'].some(g => WORD[`${g} ${w}`]); };
 const lowerFirst = l => l.map((t, i) => i || isNounTile(t) || /^(Sie|Ihnen|Ihr\w*)$/.test(t) ? t : t[0].toLowerCase() + t.slice(1));
-function tiles(de, also = [], from = '') {
+function tiles(de, also = [], from = '', extra = null) {
   const cut = d => lowerFirst(sentToks(d)), toks = cut(de), low = toks.map(cleanText), sorted = l => [...l].map(cleanText).sort().join(' ');
-  const old = from ? cut(from).filter(t => !low.includes(cleanText(t))) : [], spare = old.length ? any(old) : SPARE[toks.find(t => SPARE[t] && !low.includes(SPARE[t]))] || '';
+  const old = from ? cut(from).filter(t => !low.includes(cleanText(t))) : [], spare = old.length ? any(old) : SPARE[toks.find(t => SPARE[t] && !low.includes(SPARE[t]))] || extra?.(low) || '';
   return { toks: shuffle(spare ? [...toks, spare] : toks), ...(spare ? { spare, need: toks.length } : {}), end: sentEnd(de), a: uniq([toks.join(' '), ...also.filter(d => sorted(cut(d)) === sorted(toks)).map(d => { const left = [...toks]; return cut(d).map(t => left.splice(left.findIndex(x => cleanText(x) === cleanText(t)), 1)[0]).join(' '); })]) }; // another order, spelled with the same tiles
 }
 const nothingNew = (from, de) => { const had = cleanText(from).split(' '); return cleanText(de).split(' ').every(w => had.includes(w)); };
@@ -106,18 +106,23 @@ function alsoGreet(de, also = []) {
   return out;
 }
 
+/* A tile too many for a sentence of the chats: a small word its chat has and the sentence has not, so nothing is solved by using up the tiles */
+const GREETS = ['hallo', 'hi', 'hey'];
+const chatSpare = u => low => { const l = uniq([...u.lines, ...u.say].flatMap(x => sentToks(x.de)).map(t => t.replace(/[^A-Za-zÄÖÜäöüß]/g, '')).filter(t => /^[a-zäöüß]{2,}$/.test(t) && !low.includes(t) && !GREETS.includes(t))); return l.length ? any(l) : ''; };
+
 /* key: which item. opt: {type, typeMore, audio, speak}, what the settings allow. step: which bend to ask, otherwise the next or a random one. */
 function sentCard(state, key, { type = false, typeMore = false, audio = false, speak = false, step = -1, mode = '' } = {}) {
   const it = sentItem(state, key); if (!it) return null;
   const { t, x } = it, ws = state.s?.[key], first = !ws, s = strengthOf(ws), c = { src: { t: 's', id: key }, level: it.level, sent: true, talk: true, note: true, g: '', sub: '' };
   /* the ways to ask for a whole German sentence when you have the English */
+  const strict = /^start with/.test(x.tip || ''); // the order is what is asked for
   const produce = (de, also, en, from, easy) => {
     also = [...also, ...alsoGreet(de, also)];
-    if (!from || !nothingNew(from, de)) also = [...also, ...[de, ...also].flatMap(alsoTurned)]; // "Heute hab ich" is as right as "Ich hab heute", unless the order is the exercise
+    if (!strict && (!from || !nothingNew(from, de))) also = [...also, ...[de, ...also].flatMap(alsoTurned)]; // "Heute hab ich" is as right as "Ich hab heute", unless the order is the exercise
     const n = sentToks(de).length, ways = [...(n <= 11 ? easy ? ['build', 'build'] : ['build'] : []), ...(type ? easy ? ['type'] : ['type', 'type', ...(typeMore ? ['type'] : [])] : []), ...(speak && !easy && de.length < 60 && !(from && nothingNew(from, de)) ? ['speak'] : [])]; // the microphone hears words, not their order
     const m = mode && mode !== 'hear' && mode !== 'dict' ? mode : any(ways.length ? ways : ['build']);
-    Object.assign(c, { mode: m, dir: 'en-de', q: en, sub: whichYou(de, en), a: uniq([de, ...also]), say: de, full: from ? markChange(from, de) : de, en, ev: `${de} = ${en}`, deq: false });
-    if (m === 'build') Object.assign(c, { kind: 'build', ask: from ? 'Change the sentence' : 'Build the sentence', lower: true }, tiles(de, also, from));
+    Object.assign(c, { mode: m, dir: 'en-de', q: en, sub: x.tip ? esc(x.tip) : whichYou(de, en), a: uniq([de, ...also]), say: de, full: from ? markChange(from, de) : de, en, ev: `${de} = ${en}`, deq: false });
+    if (m === 'build') Object.assign(c, { kind: 'build', ask: from ? 'Change the sentence' : 'Build the sentence', lower: true }, tiles(de, also, from, t === 'c' ? chatSpare(PATH[it.unit - 1]) : null));
     else Object.assign(c, { kind: m, ask: from ? 'Change the sentence' : m === 'type' ? 'Type it in German' : 'Say it in German' });
   };
   const listen = (de, en, wrong, m) => m === 'dict'

@@ -17,13 +17,17 @@ w stark | ~ | The same word as stark, once strong and stiff.
 > Geben Sie mir den Tisch. Ich bin stark! = Give me the table. I'm strong!
 < Gut. Und? = All right. And?
 > Oh! Er ist zu schwer für mich! = Oh! It's too heavy for me!
-< Ja, weil Bruno auf dem Tisch sitzt! = Yes, because Bruno is sitting on the table!
-> Bruno! Und wo tragen wir den Tisch hin? = Bruno! And where are we carrying the table?
+< Ja, weil Mia auf dem Tisch sitzt! = Yes, because Mia is sitting on the table!
+> Mia! Und wo tragen wir den Tisch hin? = Mia! And where are we carrying the table?
 + hin = to (wo ... hin: where to)
 < Das sage ich nicht. = I'm not telling.
 r c2 | Können Sie mir helfen? Geben Sie mir den Tisch. = Can you help me? Give me the table. ; Er ist zu schwer für mich. = It's too heavy for me. | Can you help me? = Kannst du mir helfen? / Kannst du mich helfen? / Kannst du ich helfen? | mir is “to me” | You give help to somebody and a table to somebody: that is mir, dir, Ihnen, all “to me, to you”. For the rest it is mich and dich: Er sieht mich.
+t Gib mir den Schlüssel! = Give me the key! | to a friend
+t Ist der Kaffee für mich? = Is the coffee for me?
+t Das ist für dich, nicht für mich. = That's for you, not for me.
+t Können Sie mir das Brot geben, Herr Krause? = Can you give me the bread, Herr Krause?
 q Wie ist der Tisch? = Sehr schwer / Sehr klein / Sehr alt
-q Wer sitzt auf dem Tisch? = Bruno / Herr Krause / Die Katze
+q Wer sitzt auf dem Tisch? = Mia / Herr Krause / Die Katze
 s Kannst du mir bitte helfen? = Can you help me, please?
 s Gib mir bitte das Brot! = Give me the bread, please!
 s Das Brötchen ist für mich. = The roll is for me.
@@ -52,13 +56,17 @@ w weiß | groß = great, heiß = hot |
 + der Weg = the path
 > Es ist schön, aber mir ist kalt! = It's beautiful, but I'm cold!
 < Dir ist immer kalt. Es ist Winter! = You're always cold. It's winter!
-> Und wo ist Bruno? Ist er draußen? = And where is Bruno? Is he outside?
-< Ja. Er sitzt unter dem Baum. = Yes. He's sitting under the tree.
+> Und wo ist Herr Krause? Ist er draußen? = And where is Herr Krause? Is he outside?
+< Ja. Er steht unter dem Baum. = Yes. He's standing under the tree.
 > Ist ihm nicht kalt? = Isn't he cold?
-< Nein! Er isst den Schnee! = No! He's eating the snow!
+< Nein! Er spielt mit Mia im Schnee! = No! He's playing in the snow with Mia!
 r c19 | Mir ist kalt. = I'm cold. ; Ist ihm nicht kalt? Dir ist immer kalt. = Isn't he cold? You're always cold. | I'm hot. = Mir ist heiß. / Ich bin heiß. / Mich ist heiß. | You are not cold, it is cold to you | Word for word: to-me is cold. The cold comes from outside, so it happens to you. Ich bin kalt would mean that you are a cold person.
-q Was ist weiß? = Alles / Nur Bruno / Nichts
-q Was isst Bruno? = Den Schnee / Das Brot / Die Suppe
+t Ist dir zu warm? = Are you too warm?
+t Ihm ist immer heiß. = He's always hot.
+t Mir ist heute sehr kalt. = I'm very cold today.
+t Mir ist nicht kalt, mir ist warm. = I'm not cold, I'm warm.
+q Was ist weiß? = Alles / Nur der Baum / Nichts
+q Wer spielt mit Mia? = Herr Krause / Anna / Tom
 s Im Winter ist es kalt. = In winter it's cold.
 s Der Schnee ist schön, aber kalt. = The snow is beautiful, but cold.
 s Das Kind spielt draußen im Schnee. = The child is playing outside in the snow.
@@ -92,11 +100,15 @@ w bis | | until, as far as. You know it from bis dann.
 < Gut, dann laufen wir bis zum Baum. Eins, zwei, drei! = Fine, then we'll run as far as the tree. One, two, three!
 > Ben! Wer läuft da? Er ist schneller als wir! = Ben! Who's running there? He's faster than us!
 < Das ist Herr Krause! Aber er ist alt! = That's Herr Krause! But he's old!
-> Ja, aber Bruno hat seinen Schlüssel! = Yes, but Bruno has his key!
+> Ja, aber er sieht seinen Bus! = Yes, but he can see his bus!
 + seinen = his (for der-words that something happens to)
 r x4 | schnell, schneller = fast, faster ; stark, stärker = strong, stronger ; jung, jünger = young, younger | old, older = alt, älter / alt, mehr alt / alt, alter | -er for more, as in English | fast, faster: schnell, schneller. Many short words change their vowel too, like English old and elder. There is never a “more” in front: not mehr klein, but kleiner.
+t Heute ist es wärmer. = It's warmer today.
+t Du bist lauter als Bruno! = You're louder than Bruno!
+t Das Auto ist kleiner als der Bus. = The car is smaller than the bus.
+t Meine Schwester ist älter als ich. = My sister is older than me.
 q Wer ist schneller? = Herr Krause / Ben / Tom
-q Was hat Bruno? = Den Schlüssel / Den Schnee / Das Geld
+q Was sieht Herr Krause? = Den Bus / Den Schnee / Das Geld
 s Der Hund ist kleiner als die Katze. = The dog is smaller than the cat.
 s Ich schlafe mehr als du. = I sleep more than you.
 s Mein Bruder ist jünger als ich. = My brother is younger than me.
@@ -126,6 +138,10 @@ w durch | du = thou, danke = thank |
 > Herr Krause? Kommt er durch den Wald? = Herr Krause? Does he come through the forest?
 < Ja! Mit einem Topf, und heute auch mit einem Tisch! = Yes! With a pot, and today with a table too!
 r c5 | durch den Wald = through the forest ; für mich = for me | for my brother = für meinen Bruder / für mein Bruder / für meinem Bruder | durch and für turn der into den | A few little words always do this: durch, für, ohne, gegen, um. mit does the other thing: mit dem Topf. You learn them in two small families.
+t Das ist für deinen Vater. = That's for your father.
+t Ich koche für meinen Freund. = I'm cooking for my friend.
+t Fährst du durch die Stadt? = Are you driving through the city?
+t Der Hund läuft allein durch den Wald. = The dog is running through the forest alone.
 q Wo wohnt Oma? = Im Wald / In der Stadt / Bei Anna
 + bei = at (somebody's home)
 q Wer kocht für Oma? = Herr Krause / Tom / Anna
@@ -161,6 +177,10 @@ w anfangen | an = on, fangen = catch | to catch on to something: to begin.
 < Sonntag? Oh! Es tut mir leid! Dann kannst du noch schlafen. = Sunday? Oh! I'm sorry! Then you can sleep some more.
 > Jetzt kann ich nicht mehr schlafen! = Now I can't sleep any more!
 r n3 | Es ist acht Uhr. = It's eight o'clock. ; Wir fangen um halb acht an. = We start at half past seven. | Halb vier is = 3:30 / 4:30 / 4:15 | halb looks ahead | halb acht is half of the eighth hour: seven are over, and the eighth is half done. So it is half past seven, never half past eight.
+t Es ist halb drei. = It's half past two.
+t Der Bus kommt um halb zwei. = The bus is coming at half past one.
+t Um drei Uhr essen wir. = We're eating at three o'clock.
+t Es ist halb acht. Fangen wir an? = It's half past seven. Shall we start?
 q Wie spät ist es? = Acht Uhr / Halb acht / Zwei Uhr
 q Muss Tom heute arbeiten? = Nein / Ja / Nur am Tag
 + am = in the, on the (an dem)
@@ -202,6 +222,10 @@ w verstehen | stehen = stand | You already say “ich verstehe nicht”.
 > Wer ist “sie”, Herr Krause? = Who is “she”, Herr Krause?
 < Guten Abend, Tom! = Good evening, Tom!
 r - | Lenas Suppe = Lena's soup ; Annas Freund = Anna's friend ; Omas Haus = Grandma's house | Bruno's bed = Brunos Bett / Bruno Bett / Brunoes Bett | Whose is it? Add an -s | It is the English 's without the apostrophe. It works for names and for family words you use as names: Mutters Auto, Omas Suppe.
+t Wo ist Omas Brief? = Where is Grandma's letter?
+t Das ist Toms Schlüssel. = That's Tom's key.
+t Ich verstehe Bens Brief nicht. = I don't understand Ben's letter.
+t Liest du Lenas Brief? = Are you reading Lena's letter?
 q Was versteht Herr Krause nicht? = Ein Wort / Den Hund / Alles
 q Was steht da? = Schlüsselsuppe / Guten Abend / Annas Freund
 s Ich lese den Brief noch einmal. = I'm reading the letter once more.
@@ -231,13 +255,17 @@ w brauchen | |
 > Dann bleiben wir hier, weil du nass wirst. = Then we stay here, because you'll get wet.
 < Ich will nass werden! = I want to get wet!
 > Und deine Schuhe? Du brauchst Schuhe! = And your shoes? You need shoes!
-< Nein! Bruno hat auch keine Schuhe! = No! Bruno has no shoes either!
+< Nein! Die Katze hat auch keine Schuhe! = No! The cat has no shoes either!
 > Mia, es regnet schon! = Mia, it's already raining!
-< Super! Komm, Bruno, wir werden nass! = Great! Come on, Bruno, we're getting wet!
+< Super! Komm, Tom, wir werden nass! = Great! Come on, Tom, we're getting wet!
 r w4 | Wenn es nicht regnet, gehen wir. = If it doesn't rain, we'll go. ; Wenn es regnet, bleiben wir hier. = If it rains, we'll stay here. | If you're hungry, we'll eat. = Wenn du Hunger hast, essen wir. / Wenn du Hunger hast, wir essen. / Wenn du hast Hunger, essen wir. | Verb, comma, verb | The whole wenn-part counts as the first thing in the sentence. So the main verb comes right after the comma, in second place as always. Two verbs meet at the comma.
+t Wenn du willst, kochen wir. = If you want, we'll cook. | start with wenn
+t Wenn es kalt ist, trinke ich Tee. = When it's cold, I drink tea. | start with wenn
+t Wenn der Bus kommt, fahren wir. = When the bus comes, we'll go. | start with wenn
+t Wenn ich Zeit habe, helfe ich dir. = If I have time, I'll help you. | start with wenn
 q Was will Mia? = Nass werden / Hier bleiben / Schuhe kaufen
 + kaufen = to buy
-q Wer hat keine Schuhe? = Bruno und Mia / Tom / Anna
+q Wer hat keine Schuhe? = Mia und die Katze / Tom / Anna
 s Wenn du müde bist, musst du schlafen. = If you're tired, you have to sleep.
 s Meine Schuhe sind nass. = My shoes are wet.
 s Morgen regnet es wieder. = It's going to rain again tomorrow.
@@ -255,7 +283,7 @@ s Wir brauchen Milch und Brot. = We need milk and bread.
 s Brauchst du heute das Auto? = Do you need the car today?
 s Mein Bruder will Arzt werden. = My brother wants to become a doctor.
 
-# 33 | The present | Anna | f | Paper and string everywhere, and a small dog in the middle.
+# 33 | The present | Anna | f | Paper and string everywhere, and Anna in the middle.
 w r Geburtstag | Geburt = birth, Tag = day |
 w s Jahr | ja = yes, jung = young | A German j sounds like an English y, and is often written y there.
 w s Geschenk | | It belongs to schenken, to give.
@@ -277,13 +305,17 @@ w jeder | | On its own it means everybody.
 > Er ist für meine Tür. Dann kann er jeden Tag kommen. = It's for my door. Then he can come every day.
 < Oh, Tom! Das ist ein schönes Geschenk! = Oh, Tom! That's a beautiful present!
 r a2 | ein schönes Geschenk (das) = a lovely present ; ein kleiner Hund (der) = a small dog ; eine alte Stadt (die) = an old town | a big house (das Haus) = ein großes Haus / ein großer Haus / ein große Haus | The last letter of der, die, das moves on | ein doesn't show whether a word is der or das. So the next word does it: der, kleiner. die, kleine. das, kleines. You know these letters already, from er, sie and es.
+t Das ist ein großer Hund. = That's a big dog.
+t Ist das ein neues Auto? = Is that a new car?
+t Das ist eine schöne Stadt. = That's a beautiful city.
+t Ein alter Hund schläft hier. = An old dog is sleeping here.
 q Wer hat Geburtstag? = Herr Krause / Anna / Oma
 q Was schenkt Tom? = Einen Schlüssel / Einen Topf / Ein Buch
 + Buch = book
 s Meine Oma hat morgen Geburtstag. = It's my grandma's birthday tomorrow.
 s Was schenkst du mir? = What are you giving me?
 s Magst du Suppe? = Do you like soup?
-s Jeder mag Bruno! = Everybody likes Bruno!
+s Jeder mag Oma! = Everybody likes Grandma!
 s Das Geschenk ist für meine Mutter. = The present is for my mother.
 s Das Kind ist drei Jahre alt. = The child is three years old.
 s Wenn es regnet, lese ich ein Buch. = When it rains, I read a book.
@@ -313,6 +345,10 @@ w r Kuchen | machen = make, Milch = milk |
 < Tom, das ist keine Frau. Das ist Bruno mit einem Hut! = Tom, that isn't a woman. That's Bruno in a hat!
 > Bruno! Der Kuchen ist für alle! = Bruno! The cake is for everybody!
 r x8 | Kennst du die Leute hier? = Do you know the people here? ; Weißt du, wie sie heißt? = Do you know what she's called? | I know Anna. = Ich kenne Anna. / Ich weiß Anna. / Ich kann Anna. | Two kinds of knowing | You kennst people, places and books: you have met them. You weißt facts: that something is so, or how, or why. And a language you can: Ich kann Deutsch.
+t Kennst du meine Schwester? = Do you know my sister?
+t Weißt du, wer das ist? = Do you know who that is?
+t Ich kenne die Stadt nicht. = I don't know the city.
+t Ich weiß, wie der Mann heißt. = I know what the man is called.
 q Wer ist die “Frau” mit dem Hut? = Bruno / Oma / Lena
 q Für wen ist der Kuchen? = Für alle / Für Bruno / Für die Katze
 + wen = whom
@@ -352,6 +388,10 @@ w zusammen | zu = to, -samm- = same | to the same place: together.
 > Anna, warte! Da im Schnee liegt sein Hut! = Anna, wait! His hat is lying there in the snow!
 < Ja! Und der Weg geht in den Wald! = Yes! And the path goes into the forest!
 r w12 | Niemand weiß, wo er ist. = Nobody knows where he is. ; Weißt du, wie sie heißt? = Do you know what she's called? | I know where the dog is. = Ich weiß, wo der Hund ist. / Ich weiß, wo ist der Hund. / Ich weiß, wo der ist Hund. | A question inside a sentence: verb last | Wo ist er? is a real question. After ich weiß it is only a part of the sentence, and like after weil the verb goes to the end: wo er ist. English does nearly the same: where he is.
+t Weißt du, wo mein Schuh ist? = Do you know where my shoe is?
+t Ich weiß nicht, wer da ruft. = I don't know who is calling there.
+t Niemand weiß, warum sie nicht kommt. = Nobody knows why she isn't coming.
+t Fragst du ihn, wie alt er ist? = Will you ask him how old he is?
 q Wer ist weg? = Bruno und Herr Krause / Nur die Katze / Anna und Tom
 q Was liegt im Schnee? = Ein Hut / Ein Schuh / Der Schlüssel
 s Mein Schlüssel ist weg! = My key is gone!
@@ -391,6 +431,10 @@ w etwas | was = what | some-what: something.
 + gibt = gives
 < Endlich! Aber warum ist Herr Krause hier? = At last! But why is Herr Krause here?
 r ghch | das Licht: light ; die Nacht: night | acht = eight / each / ache | English gh is German ch | The gh in light and night was once a real sound, the same one as in Licht. English stopped saying it and only kept the letters. German still says it.
+t In der Nacht habe ich Angst. = At night I'm afraid.
+t Siehst du das Licht im Wald? = Can you see the light in the forest?
+t Ich höre etwas hinter der Tür. = I can hear something behind the door.
+t Um acht Uhr ist es schon Nacht. = At eight o'clock it's already night.
 q Wo ist Bruno? = In Omas Haus / Hinter dem Baum / Auf der Straße
 q Was sieht Anna im Wald? = Ein Licht / Eine Katze / Einen Mann
 s Hörst du etwas? = Can you hear something?
@@ -430,6 +474,10 @@ w seit | | since, for: something that began then and still goes on.
 + Ihr = your (to a stranger)
 < Ja! Er war klein, und er hatte immer Hunger. Und jetzt ist es spät! = Yes! He was small, and he was always hungry. And now it's late!
 r t6 | Er war ein Junge. = He was a boy. ; Der Hund hatte immer Hunger. = The dog was always hungry. | I was tired. = Ich war müde. / Ich bin müde. / Ich hatte müde. | war and hatte: was and had | The two past words you need most. ich and er are twins again: ich war, er war, ich hatte, er hatte. In war you can hear the English were.
+t Warst du krank? = Were you ill?
+t Ich hatte keine Zeit. = I had no time.
+t Das Wasser war sehr kalt. = The water was very cold.
+t Der Junge hatte früher einen Hund. = The boy used to have a dog. | use früher
 q Wer war das Mädchen mit dem Hund? = Oma / Anna / Mia
 q Wie war Herr Krause früher? = Leise / Laut / Müde
 s Früher hatten wir eine Katze. = We used to have a cat.
@@ -466,11 +514,15 @@ w kaufen | | Its English relative is cheap, which once meant a good buy.
 > Er war bei Oma. Und Herr Krause hat getanzt! = He was at Grandma's. And Herr Krause danced!
 < Herr Krause? Getanzt? Mit Oma? = Herr Krause? Danced? With Grandma?
 > Ja! Die Musik war laut, und sie hat viel gelacht. = Yes! The music was loud, and she laughed a lot.
-< Und was hat Bruno gemacht? = And what did Bruno do?
-> Er hat auch getanzt, auf dem Tisch! = He danced too, on the table!
+< Und was hast du dann gemacht? = And what did you do then?
+> Ich habe auch getanzt, mit Anna! = I danced too, with Anna!
 r t1 | machen: Was hast du gemacht? = to do: What did you do? ; tanzen: Er hat getanzt. = to dance: He danced. | spielen: Ich habe ___. = gespielt / gespielen / spielgt | habe + ge-…-t: how you talk about yesterday | It looks like English I have danced, but it is also the normal way to say I danced. ge- goes in front, -t at the end, and the word waits at the end of the sentence.
+t Wir haben lange gewartet. = We waited for a long time.
+t Was hast du gestern gekocht? = What did you cook yesterday?
+t Ich habe meinen Hut gesucht. = I was looking for my hat.
+t Das Kind hat draußen gespielt. = The child was playing outside.
 q Wo war Bruno gestern? = Bei Oma / Bei Lena / In der Stadt
-q Wer hat gelacht? = Oma / Lena / Bruno
+q Wer hat gelacht? = Oma / Lena / Herr Krause
 s Gestern haben wir getanzt. = We danced yesterday.
 s Ich habe Brot und Milch gekauft. = I bought bread and milk.
 s Warum lachst du? = Why are you laughing?
@@ -503,15 +555,20 @@ w r Zug | | It comes from ziehen, to pull, and is the English tug.
 > Ich bin mit dem Zug in die Stadt gefahren. = I went into town by train.
 < Wann bist du nach Hause gekommen? = When did you come home?
 > Sehr spät. Ich bin durch den Wald gelaufen. = Very late. I walked through the forest.
-< Warum bist du nicht mit dem Zug gefahren? = Why didn't you take the train?
-> Weil Bruno mein Geld gegessen hat! = Because Bruno ate my money!
+< Durch den Wald? Warum? = Through the forest? Why?
+> Weil der Zug schon weg war. Und ich habe nichts gegessen! = Because the train had already gone. And I didn't eat anything!
+
 < Hm. Das ist eine gute Antwort. = Hm. That's a good answer.
 + gute = good (die-words)
 > Warum fragst du, Mia? = Why are you asking, Mia?
 < Ich bin jetzt bei der Polizei! = I'm with the police now!
-r t4 | Ich bin in die Stadt gefahren. = I went into town. ; Bruno hat mein Geld gegessen. = Bruno ate my money. | I came late. = Ich bin spät gekommen. / Ich habe spät gekommen. / Ich war spät gekommen. | Going somewhere takes bin, not habe | When the verb takes you from one place to another, the helper is sein: ich bin gefahren, gegangen, gekommen. Old English did it as well: “The Lord is come.”
+r t4 | Ich bin in die Stadt gefahren. = I went into town. ; Ich habe nichts gegessen. = I didn't eat anything. | I came late. = Ich bin spät gekommen. / Ich habe spät gekommen. / Ich war spät gekommen. | Going somewhere takes bin, not habe | When the verb takes you from one place to another, the helper is sein: ich bin gefahren, gegangen, gekommen. Old English did it as well: “The Lord is come.”
+t Wann bist du gekommen? = When did you come?
+t Wir sind mit dem Bus gefahren. = We went by bus.
+t Wir haben Kuchen gegessen. = We ate cake.
+t Er ist allein nach Hause gegangen. = He went home alone.
 q Wann ist Tom nach Hause gekommen? = Sehr spät / Sehr früh / Nie
-q Wer ist jetzt bei der Polizei? = Mia / Tom / Bruno
+q Wer ist jetzt bei der Polizei? = Mia / Tom / Anna
 + ruf! = call!
 s Ich habe eine Frage. = I have a question.
 s Wann kommt der Zug? = When is the train coming?
@@ -520,7 +577,7 @@ s Wir sind nach Hause gegangen. = We went home.
 s Ruf die Polizei! = Call the police!
 s Anna ist mit dem Zug gefahren. = Anna went by train.
 s Entschuldigung, wann kommt der Zug? = Excuse me, when is the train coming?
-s Bruno hat meinen Apfel gegessen! = Bruno has eaten my apple!
+s Wer hat meinen Apfel gegessen? = Who has eaten my apple?
 s Der Zug fährt sehr weit. = The train goes a very long way.
 s Um zwei Uhr gehe ich nach Hause. = I'm going home at two o'clock.
 s Wann fängt die Musik an? = When does the music start?
@@ -553,19 +610,23 @@ w braun | ~ |
 < Nein, aber ich habe ein Haar gefunden! = No, but I've found a hair!
 > Ist es lang oder kurz? = Is it long or short?
 < Es ist kurz und schwarz. = It's short and black.
-> Dann war es nicht Bruno. Er ist braun! = Then it wasn't Bruno. He's brown!
+> Dann war ich es nicht. Mein Haar ist braun! = Then it wasn't me. My hair is brown!
 < Schwarz ist nur die Katze! = Only the cat is black!
 r s3 | trinken: getrunken = drink: drunk ; finden: gefunden = find: found | singen: Ich habe ___. = gesungen / gesingt / gesangen | drink, drunk: trinken, getrunken | The oldest verbs change their vowel instead of adding -t, and they do it in both languages: sing, sang, sung is singen, sang, gesungen. They end in -en: gegessen, genommen, gesehen.
-q Wer hat den Käse gegessen? = Die Katze / Bruno / Tom
+t Wir haben den Zug genommen. = We took the train.
+t Ich habe Anna nicht gesehen. = I haven't seen Anna.
+t Hast du mein Geld gefunden? = Have you found my money?
+t Jemand hat meinen Kaffee getrunken! = Somebody has drunk my coffee!
+q Wer hat den Käse gegessen? = Die Katze / Oma / Tom
 q Wie ist das Haar? = Kurz und schwarz / Lang und braun / Lang und schwarz
 s Ist da jemand? = Is anybody there?
-s Mein Haar ist braun. = My hair is brown.
+s Ist dein Haar braun oder schwarz? = Is your hair brown or black?
 s Ich trinke den Kaffee schwarz. = I drink my coffee black.
 s Der Brief ist sehr kurz. = The letter is very short.
 s Ich habe den Schlüssel gefunden! = I've found the key!
 s Wer hat mein Wasser getrunken? = Who has drunk my water?
 s Käse ist besser als Kuchen. = Cheese is better than cake.
-s Bruno hat meinen Schuh gefunden. = Bruno has found my shoe.
+s Mia hat meinen Schuh gefunden. = Mia has found my shoe.
 s Magst du Käse? = Do you like cheese?
 s Niemand hat die Katze gesehen. = Nobody has seen the cat.
 s Hat jemand meinen Hut gesehen? = Has anybody seen my hat?
@@ -601,6 +662,10 @@ w ohne | |
 < Tom! Willst du das Märchen hören oder nicht? = Tom! Do you want to hear the tale or not?
 > Doch! Erzählen Sie! = I do! Tell it!
 r g1 | das Mädchen, das Märchen, das Brötchen = the girl, the fairy tale, the bread roll ; Es war einmal ein Mädchen. Es war arm. = Once upon a time there was a girl. She was poor. | little cat = das Kätzchen / die Kätzchen / der Kätzchen | -chen makes it small, and das | The ending decides, not the meaning. So a girl is das and es in German, simply because Mädchen is a “little maid”. Every word with -chen is das.
+t Das Kätzchen ist so süß! = The little cat is so sweet! | little cat: one word
+t Siehst du das Häuschen im Wald? = Can you see the little house in the forest? | little house: one word
+t Das Mädchen hat ein Brötchen. = The girl has a roll.
+t Ein Hündchen sitzt unter dem Baum. = A little dog is sitting under the tree. | little dog: one word
 q Wie war das Mädchen? = Arm und allein / Alt und müde / Klein und laut
 q Wo hat es geschlafen? = Im Wald / Bei Oma / Auf der Straße
 s Kennst du das Märchen? = Do you know the fairy tale?
@@ -631,7 +696,6 @@ w reich | ~ |
 + Sterne = stars
 + vom = from the (von dem)
 + gegeben = given
-+ such! = look for!
 < Da kam ein Mann. Er war alt und hatte Hunger. = Then a man came. He was old and hungry.
 > Hat das Mädchen ihm Brot gegeben? = Did the girl give him bread?
 < Ja, alles! Und dann kam ein Kind ohne Kleid. = Yes, all of it! And then came a child without a dress.
@@ -641,8 +705,12 @@ w reich | ~ |
 < Plötzlich fielen die Sterne vom Himmel! = Suddenly the stars fell from the sky!
 > Die Sterne? Auf den Kopf? = The stars? On her head?
 < Ja, und jeder Stern war aus Geld! = Yes, and every star was made of money!
-> Dann war das Mädchen reich! Bruno, such die Sterne! = Then the girl was rich! Bruno, look for the stars!
+> Dann war das Mädchen reich! Und wann fallen die Sterne wieder? = Then the girl was rich! And when are the stars falling again?
 r t9 | kommen: Da kam ein Mann. = come: Then a man came. ; geben: Das Mädchen gab ihm das Kleid. = give: The girl gave him the dress. | Then a dog came. = Dann kam ein Hund. / Dann kommte ein Hund. / Dann gekommen ein Hund. | Stories use one short word | When you chat, you say ist gekommen. A story says kam, just like English came. Your old friends war and hatte are such words too, and so are gab (gave) and fielen (fell).
+t Plötzlich kam der Bus. = Suddenly the bus came. | tell it as a story
+t Er gab mir einen Brief. = He gave me a letter. | tell it as a story
+t Ein Stern fiel vom Himmel. = A star fell from the sky. | tell it as a story
+t Dann kam meine Mutter nach Hause. = Then my mother came home. | tell it as a story
 q Was gab das Mädchen dem Kind? = Das Kleid / Das Brot / Den Stern
 q Was war am Himmel? = Die Sterne / Das Kleid / Der Hund
 s Der Himmel ist dunkel. = The sky is dark.
@@ -685,6 +753,10 @@ w genau | |
 > Und wer steht da vor der Tür? = And who's that standing at the door?
 < Oma! Tom, machen Sie die Musik an! = Grandma! Tom, turn the music on!
 r v4 | Man darf hier nicht laut sein. = You mustn't be loud here. ; Man soll die Tür zumachen. = You're supposed to shut the door. | You're not allowed to sleep here. = Hier darf man nicht schlafen. / Hier darft man nicht schlafen. / Hier man darf nicht schlafen. | man means everybody and nobody | man is the “one” in “one doesn't do that”, but in German it is quite normal. It takes the er-form: man darf, man soll, man sagt.
+t Man muss leise sein. = You have to be quiet. | use man
+t Darf man hier spielen? = Are you allowed to play here? | use man
+t Was kann man da machen? = What can you do there? | use man
+t Du darfst heute lange lesen. = You may read for a long time today.
 q Was darf man hier nicht? = Laut sein / Lesen / Warten
 q Wer tanzt jeden Tag? = Herr Krause und Oma / Tom und Bruno / Niemand
 s Darf ich das Fenster aufmachen? = May I open the window?
@@ -731,6 +803,10 @@ w fest | | It is the English fast in “hold fast”: firm.
 < Nie ganz! = Never completely!
 + ganz = completely
 r w10 | Man kann sie nicht tragen, denn sie sind fest. = You can't carry them, because they're fixed firmly. ; Man kann sie nicht tragen, weil sie fest sind. = The same, said with weil. | because he's hungry = denn er hat Hunger / denn er Hunger hat / denn hat er Hunger | denn leaves the verb in peace | weil and denn both mean because. weil sends the verb to the end, denn changes nothing. und, aber and oder are just as easy-going. You meet denn more in books.
+t Wir warten, denn es regnet. = We're waiting because it's raining. | use denn
+t Ich bleibe hier, denn ich bin müde. = I'm staying here because I'm tired. | use denn
+t Sie kauft nichts, denn sie hat kein Geld. = She isn't buying anything because she has no money. | use denn
+t Sie kauft nichts, weil sie kein Geld hat. = She isn't buying anything because she has no money. | use weil
 q Was liest Herr Krause? = Ein Buch / Einen Brief / Nichts
 q Wo liegen die Bäume? = Im Schnee / Auf dem Tisch / Im Bett
 s Das Buch liegt auf dem Boden. = The book is lying on the floor.
@@ -770,15 +846,19 @@ w schlecht | | It is the English slight, and once meant simple. Today: bad.
 < Ich war sehr traurig. Es war ein schlechter Tag. = I was very sad. It was a bad day.
 > Ich wollte kommen, aber ich konnte nicht. = I wanted to come, but I couldn't.
 < Und warum nicht? = And why not?
-> Ich musste dein Geschenk suchen. Bruno hatte es! = I had to look for your present. Bruno had it!
+> Ich musste noch dein Geschenk machen. Es war nicht fertig! = I still had to make your present. It wasn't ready!
 < Ein Geschenk? Für mich? Was ist es? = A present? For me? What is it?
 > Eine Geschichte. Ich habe sie auf Deutsch geschrieben. = A story. I wrote it in German.
 + auf Deutsch geschrieben = written in German
 < Oh, Tom! Und jedes Wort ist richtig! = Oh, Tom! And every word is right!
 + jedes = every (das-words)
 r t6 | ich will: Ich wollte kommen. = I want: I wanted to come. ; ich kann: Ich konnte nicht. = I can: I couldn't. | I had to wait. = Ich musste warten. / Ich muss warten. / Ich musst warten. | -te is the English -ed | wollte, konnte, musste, durfte, sollte: add -te and take the dots away. These short words are used in everyday talk too, not only in stories.
+t Er musste gestern arbeiten. = He had to work yesterday.
+t Sie wollte nach Hause gehen. = She wanted to go home.
+t Ich konnte dich nicht hören. = I couldn't hear you.
+t Wir mussten lange warten. = We had to wait for a long time.
 q Was hat Tom vergessen? = Den Geburtstag / Den Schlüssel / Das Geld
-q Wer hatte das Geschenk? = Bruno / Anna / Niemand
+q Was schenkt Tom? = Eine Geschichte / Ein Kleid / Einen Kuchen
 s Ich habe mein Geld vergessen! = I've forgotten my money!
 s Warum bist du traurig? = Why are you sad?
 s Ist das richtig oder falsch? = Is that right or wrong?
@@ -820,6 +900,10 @@ w glücklich | Glück = luck, -lich = -ly | Glück is both luck and happiness.
 > Sie sagt ja! Sie hat schon ein Kleid gekauft! = She'll say yes! She has already bought a dress!
 < Ein Kleid? Dann bin ich glücklich, mein Leben lang! = A dress? Then I'm happy, all my life long!
 r w12 | Ich will sie fragen, ob sie mich heiraten will. = I want to ask her if she wants to marry me. ; Ich weiß nicht, ob sie kommt. = I don't know if she's coming. | I don't know if she's here. = Ich weiß nicht, ob sie hier ist. / Ich weiß nicht, wenn sie hier ist. / Ich weiß nicht, ob sie ist hier. | Two words for “if” | If you could also say whether, it is ob. If it is a condition, it is wenn: Wenn es regnet, bleibe ich hier. Both send the verb to the end.
+t Ich frage Anna, ob sie Zeit hat. = I'll ask Anna if she has time.
+t Weißt du, ob er Kinder hat? = Do you know if he has children?
+t Ich weiß nicht, ob das richtig ist. = I don't know if that's right.
+t Wenn du willst, heiraten wir. = If you want, we'll get married. | start with wenn
 q Wer will heiraten? = Herr Krause / Tom / Ben
 q Was hat Oma gekauft? = Ein Kleid / Einen Hut / Ein Haus
 s Gib mir deine Hand! = Give me your hand!
@@ -868,6 +952,10 @@ w genug | sagen = say, Tag = day | English wrote gh here: enough.
 > Dann hatten sie immer genug und waren satt! = Then they always had enough and were full!
 < Ja. Bis die Mutter ein Wort vergessen hat! = Yes. Until the mother forgot one word!
 r t6 | sagen: Man sagte: Topf, koche! = say: You said: Pot, cook! ; kochen: Dann kochte er. = cook: Then it cooked. | kaufen: She bought bread. = Sie kaufte Brot. / Sie kauft Brot. / Sie gekauft Brot. | In tales: -te for the ordinary verbs | kochte is cooked, lebte is lived: the -te is the English -ed. Only the old, much used verbs have their own short form instead: kam, gab, ging.
+t Sie lachte und tanzte. = She laughed and danced. | tell it as a story
+t Er suchte seinen Hut. = He looked for his hat. | tell it as a story
+t Der Junge fragte seine Mutter. = The boy asked his mother. | tell it as a story
+t Das Mädchen wohnte allein im Wald. / Das Mädchen lebte allein im Wald. = The girl lived alone in the forest. | tell it as a story
 q Was kochte der Topf? = Brei / Suppe / Kuchen
 q Wer gab dem Mädchen den Topf? = Eine alte Frau / Die Mutter / Ein Mann
 s Danke, ich bin satt. = Thank you, I'm full.
@@ -880,7 +968,7 @@ s Haben wir genug Stühle? = Do we have enough chairs?
 s Früher waren wir arm. = We used to be poor.
 s Alle waren glücklich. = Everybody was happy.
 s Meine Oma lebt noch. = My grandma is still alive.
-s Bruno ist nie satt. = Bruno is never full.
+s Mein Bruder ist nie satt. = My brother is never full.
 s Bist du schon satt? = Are you full already?
 s Ich bringe den Kuchen. = I'm bringing the cake.
 s Der Zug bringt uns in die Stadt. = The train takes us into town.
@@ -907,6 +995,10 @@ w zurück | zu = to, Rücken = back | to the back: back.
 > Und dann kam das Mädchen zurück! = And then the girl came back!
 < Ja! Es sagte nur: Topf, steh! Und wer in die Stadt wollte, musste viel essen! = Yes! All she said was: pot, stop! And anyone who wanted to get into town had to eat a lot!
 r - | Die Küche war voll. Das Haus war voll. Die ganze Straße war voll. = The kitchen was full. The house was full. The whole street was full. ; Topf, koche! Topf, steh! = Pot, cook! Pot, stop! | Which tale have you just read in German? = The Sweet Porridge, by the Brothers Grimm / Little Red Riding Hood / The Star Money | You can read Grimm now | The tale is number 103 in the collection of the Brothers Grimm. The original is only a little longer than Oma's. You will find it under Read: Der süße Brei.
+t Plötzlich ging sie zurück. = Suddenly she went back. | tell it as a story
+t Niemand wusste die Antwort. = Nobody knew the answer. | tell it as a story
+t Die ganze Küche war nass. = The whole kitchen was wet.
+t Der Topf war leer, und alle waren satt. = The pot was empty and everyone was full.
 q Was hat die Mutter vergessen? = Das Wort / Den Topf / Das Kind
 q Was war noch leer? = Nur ein Haus / Die Küche / Die ganze Stadt
 s Der Topf ist voll. = The pot is full.
@@ -947,6 +1039,10 @@ w schauen | |
 > Er hat etwas gelernt! = He's learnt something!
 < Und du auch, Tom. Du sprichst Deutsch! = And so have you, Tom. You speak German!
 r c6 | Er sitzt neben Oma. Der Ring lag auf dem Tisch. = He's sitting next to Grandma. The ring was on the table. ; Wir fahren in die Stadt. = We're going into town. | der Stuhl: Sit down next to the chair! It moves. = neben den Stuhl / neben dem Stuhl / neben der Stuhl | Rest is dem, movement is den | in, auf, unter, neben, hinter, vor: the same words do both. Where is it? dem. Where to? den. Bruno liegt auf dem Bett, but he jumps auf das Bett.
+t Ich bin in der Küche. = I'm in the kitchen.
+t Ich gehe in die Küche. = I'm going into the kitchen.
+t Der Hund sitzt neben dem Stuhl. = The dog is sitting next to the chair.
+t Der Hund läuft unter den Tisch. = The dog runs under the table. | it wasn't there before
 q Wo hat Bruno den Ring? = Im Mund / Unter dem Tisch / Im Topf
 q Was macht Bruno zum ersten Mal? = Er bringt etwas zurück / Er schläft / Er tanzt
 s Ich sitze neben meiner Schwester. = I'm sitting next to my sister.
@@ -986,6 +1082,10 @@ w selbst | halb = half, lieben = love | self: yourself.
 < Und wenn sie nicht gestorben sind, dann leben sie noch heute! = And if they haven't died, they are still alive today!
 > Genau. Gute Nacht, Mia. Schlaf gut! = Exactly. Good night, Mia. Sleep well!
 r - | Und wenn sie nicht gestorben sind, dann leben sie noch heute. = And if they haven't died, they are still alive today. ; Es war einmal ein Mädchen. = Once upon a time there was a girl. | Which rule sends “sind” to the comma and “leben” right behind it? = wenn: verb, comma, verb / -chen is always das / mit takes dem | The last sentence of every German tale | Word for word: and if they not died are, then live they still today. English says “happily ever after”. German is more careful: only if they haven't died. You know every single word and every rule in it.
+t Ich weiß, warum du traurig bist. = I know why you're sad.
+t Am Ende waren alle glücklich. = In the end everyone was happy.
+t Jetzt kann ich selbst ein Märchen erzählen. = Now I can tell a fairy tale myself.
+t Wenn ich nicht zu müde bin, lese ich noch ein Buch. = If I'm not too tired, I'll read another book. | start with wenn
 q Wer erzählt das Märchen? = Tom / Oma / Mia
 q Wie fängt ein Märchen an? = Es war einmal / Gute Nacht / Topf, steh
 s Das ist das Ende der Geschichte. = That's the end of the story.

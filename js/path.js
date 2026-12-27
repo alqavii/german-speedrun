@@ -8,6 +8,7 @@
    < what they say = English
    > what you say / another way to say it = English
    r pattern id or - | what you just read ; what you just read | a question = right / wrong / wrong | the rule | why it is so
+   t a sentence that needs the rule, never seen before / another way to say it = English | what to watch, such as: start with heute (then no other order counts)
    q a question in German = right / wrong / wrong        Q the same in English
    s a sentence to practise from the next day on / another way to say it = English */
 const PATH_TEXT_1 = `
@@ -30,6 +31,10 @@ w hi | ~ |
 > Danke! = Thank you!
 < Bitte! = You're welcome!
 r - | Kaffee, bitte. = Coffee, please. ; Bitte! = Here you are! ; Danke! Bitte! = Thank you! You're welcome! | Lisa hands you a cup and says “Bitte!” What does she mean? = Here you are! / Please! / Thank you! | One word, three jobs | bitte comes from the old word for asking, a relative of “bid”. You say it when you ask (please), when you give (here you are) and when you are thanked (you're welcome).
+t Tee mit Milch, bitte. = Tea with milk, please.
+t Kaffee oder Milch? = Coffee or milk?
+t Nein, danke. Tee, bitte. = No, thank you. Tea, please.
+t Hallo, Lisa! Tee mit Zucker, bitte. = Hello, Lisa! Tea with sugar, please.
 Q What do you order? = Coffee with milk, no sugar / Tea with sugar / Coffee with milk and sugar
 s Hallo! Kaffee, bitte. / Hi! Kaffee, bitte. = Hello! Coffee, please.
 s Hi! Tee, bitte. / Hallo! Tee, bitte. = Hi! Tea, please.
@@ -53,6 +58,10 @@ w ein bisschen | Biss = bite, -chen = little | A little bite.
 < Bitte! = Here you are!
 > Danke, Anna! = Thank you, Anna!
 r pron | Ich heiße Anna. = My name is Anna. ; Nein, nicht Tim. = No, not Tim. | How do you say “ein”? = like “line” without the l / like “seen” without the s / like “rain” without the r | ei sounds like “eye” | heiße, nein, ein: the two letters ei always sound like the English word eye. Turn them round, as in Sie, and you get ee.
+t Ich heiße nicht Anna. = My name isn't Anna.
+t Kaffee mit ein bisschen Milch, bitte. = Coffee with a little milk, please.
+t Hallo, ich heiße Lisa. Und du? = Hello, my name is Lisa. And you?
+t Nein, nicht Kaffee. Tee! = No, not coffee. Tea!
 Q What is his name? = Tom / Tim / Anna
 s Ich heiße Anna, und du? = My name is Anna, and you?
 s Nein, ich heiße nicht Tim. = No, my name isn't Tim.
@@ -77,6 +86,10 @@ w mal | | Short for einmal, one time. It makes a request small and friendly.
 < Er auch? Danke, Tom! = He does too? Thank you, Tom!
 > Bitte, Lena! = You're welcome, Lena!
 r v2 | Bist du Tom? Ja, ich bin Tom. = Are you Tom? Yes, I am Tom. ; Hast du Kaffee? Sie hat Kaffee. = Do you have coffee? She has coffee. | He has coffee. = Er hat Kaffee. / Er habe Kaffee. / Er hast Kaffee. | ich, du, er: three forms | English does it too: I am, you are, he is. du likes an -st at the end: bist, hast. er and sie like a -t: ist, hat.
+t Ist er Tim? = Is he Tim?
+t Hat Anna auch Tee? = Does Anna have tea too?
+t Er ist Tim, und sie ist Lisa. = He is Tim and she is Lisa.
+t Du hast Milch, und ich habe Zucker. = You have milk and I have sugar.
 Q Who has coffee? = Anna and Tim / Lena / Tom
 s Ich bin Tom, und du bist Anna. = I'm Tom and you're Anna.
 s Hast du auch Kaffee? = Do you have coffee too?
@@ -102,6 +115,10 @@ w hey | ~ |
 > Ja, sie auch! Ihr seid super! = Yes, she does too! You're great!
 < Ja, wir sind super! = Yes, we're great!
 r v2 | Was habt ihr? = What have you two got? ; Ihr seid super! Wir sind super! = You two are great! We are great! | Do you two have coffee? = Habt ihr Kaffee? / Haben ihr Kaffee? / Hast ihr Kaffee? | ihr: you, when there are several of you | English says you to one friend and to ten. German counts: du is one, ihr is more than one. The ihr form ends in -t or -d: habt, seid, geht.
+t Habt ihr Milch und Zucker? = Do you two have milk and sugar?
+t Wir haben Tee, und ihr habt Kaffee. = We have tea and you two have coffee.
+t Seid ihr nicht Anna und Tim? = Aren't you two Anna and Tim?
+t Was hat er? Ist es Tee? = What does he have? Is it tea?
 Q What do Lena and Ben have? = Pizza / Coffee / Nothing
 s Wir sind Anna und Tom. = We are Anna and Tom.
 s Seid ihr Lena und Ben? = Are you Lena and Ben?
@@ -130,6 +147,10 @@ w r Kaffee | ~ |
 < Bis dann, Tom! = See you then, Tom!
 > Bis dann, ihr! = See you then, you two!
 r w5 | Wer bist du? Das ist Bruno. = Who are you? That is Bruno. ; Wo ist mein Kaffee? = Where is my coffee? | Who is that? = Wer ist das? / Wo ist das? / Was ist das? | wer is who, wo is where | German question words start with w where English has wh: was is what, wie is how. Only these two seem to have swapped places.
+t Wo seid ihr? = Where are you two?
+t Wer ist er? = Who is he?
+t Wo bist du, und wer ist das? = Where are you, and who is that?
+t Das ist gut, aber was ist es? = That's good, but what is it?
 Q Who has the coffee now? = Bruno / Anna / Tom
 s Ihr seid gut, aber wir sind auch gut. = You're good, but we're good too.
 s Wo ist Lena? Ist sie auch gut? = Where is Lena? Is she good too?
@@ -157,6 +178,10 @@ w kalt | alt = old, halten = hold |
 < Sie ist gut! = It's good!
 > Gut, ich trinke Milch. Anna! Sie ist nicht gut! = Good, I'll drink milk. Anna! It's not good!
 r - | Ist der Tee warm? Nein, er ist kalt. = Is the tea warm? No, it is cold. ; Ist das Wasser kalt? Nein, es ist warm. = Is the water cold? No, it is warm. | Wie ist die Milch? = Sie ist gut. / Er ist gut. / Es ist gut. | Three words for “it” | A thing is he, she or it, like its article. Look at the last letters: der and er, die and sie, das and es.
+t Das Wasser? Es ist kalt! = The water? It's cold!
+t Wo ist der Tee? Ist er warm? = Where is the tea? Is it warm?
+t Die Milch ist kalt. Ist sie gut? = The milk is cold. Is it good?
+t Trinkst du Kaffee? Er ist gut! = Do you drink coffee? It's good!
 q Wie ist der Tee? = Kalt / Warm / Gut
 q Was trinkt Tom? = Milch / Tee / Wasser
 s Das Wasser ist kalt, aber der Tee ist warm. = The water is cold, but the tea is warm.
@@ -184,6 +209,10 @@ w alt | kalt = cold |
 > Hey! Wer trinkt mein Wasser? = Hey! Who is drinking my water?
 < Das ist die Katze! = That's the cat!
 r - | Das Haus ist alt. = The house is old. ; Bruno ist klein. Die Katze ist groß. = Bruno is small. The cat is big. | The house is big. = Das Haus ist groß. / Das Haus ist große. / Das Haus ist großes. | After “ist” the word stays as it is | der, die or das: behind ist, words like groß, alt and klein never change. It is just like English here.
+t Die Milch ist alt. = The milk is old.
+t Ist das Haus groß oder klein? = Is the house big or small?
+t Wo ist mein Hund? Er ist klein. = Where is my dog? He's small.
+t Der Hund ist alt, aber nicht groß. = The dog is old, but not big.
 q Wer ist groß? = Die Katze / Bruno / Anna
 q Wer trinkt das Wasser? = Die Katze / Der Hund / Tom
 s Mein Haus ist alt und klein. = My house is old and small.
@@ -193,7 +222,7 @@ s Wie alt ist das Haus? = How old is the house?
 s Der Hund ist klein, aber die Katze ist groß. = The dog is small, but the cat is big.
 s Hallo, ich bin Bruno, und wer bist du? = Hello, I'm Bruno, and who are you?
 
-# 8 | Where are you? | Anna | f | On the phone, in a street you don't know.
+# 8 | Where are you? | Anna | f | On the phone. You want to meet Anna, and you're already out in the street.
 w können | | Learn it as a pair: ich kann, du kannst.
 w hier | ~ |
 w da | du = thou, danke = thank |
@@ -208,14 +237,20 @@ w jetzt | | Say yetst.
 < Ich bin hier! = I'm here!
 > Und wo ist hier? = And where is here?
 < Hier ist ein Haus. Es ist groß und alt. Kannst du kommen? = There's a house here. It's big and old. Can you come?
-> Ja, ich komme! Hey! Da ist ein Hund! = Yes, I'm coming! Hey! There's a dog!
-< Ist er klein? = Is he small?
-> Ja, er ist klein, und er kommt! = Yes, he's small, and he's coming!
-< Das ist Bruno! = That's Bruno!
-> Wer kommt da? Das bist du, Anna! = Who's coming there? That's you, Anna!
-r v1 | Ich gehe jetzt. Ja, ich komme! = I'm leaving now. Yes, I'm coming! ; Wer kommt da? Er kommt! = Who's coming there? He's coming! | she goes = sie geht / sie gehe / sie gehst | -e, -st, -t: the ending says who | ich komme, du kommst, er kommt, wir kommen, ihr kommt, sie kommen. English kept only one of these endings: he comes. Nearly every German verb works like this.
-q Wer ist klein? = Der Hund / Das Haus / Anna
-q Wer kommt? = Anna und Bruno / Tom und Bruno / Die Katze
+> Ja, ich komme! Ist die Katze auch da? = Yes, I'm coming! Is the cat there too?
+< Ja, sie ist da. Und jetzt kommt sie! = Yes, she's there. And now she's coming!
+> Ist sie groß? = Is she big?
+< Ja, sie ist groß und alt! = Yes, she's big and old!
+> Anna! Das ist mein Haus! = Anna! That's my house!
+
+r v1 | Ich gehe jetzt. Ja, ich komme! = I'm leaving now. Yes, I'm coming! ; Und jetzt kommt sie! = And now she's coming! | she goes = sie geht / sie gehe / sie gehst | -e, -st, -t: the ending says who | ich komme, du kommst, er kommt, wir kommen, ihr kommt, sie kommen. English kept only one of these endings: he comes. Nearly every German verb works like this.
+t Kommst du auch? = Are you coming too?
+t Geht ihr jetzt? = Are you two going now?
+t Ich komme, aber Tom kommt nicht. = I'm coming, but Tom isn't coming.
+t Wir gehen jetzt, und Anna geht auch. = We're going now, and Anna is going too.
+Q Where is Anna waiting? = In front of Tom's house / At the café / In a street Tom doesn't know
+q Wer kommt jetzt? = Die Katze / Der Hund / Das Haus
+
 s Kannst du jetzt kommen? = Can you come now?
 s Ich gehe jetzt. Bis dann! = I'm going now. See you then!
 s Hier ist dein Kaffee. = Here is your coffee.
@@ -237,13 +272,17 @@ w dein | mein = mine, du = thou | It is the old English thine.
 < Wir essen Brot. Hier ist dein Brot. = We're having bread. Here is your bread.
 > Danke! Und wo ist dein Brot? = Thank you! And where is your bread?
 < Mein Brot? Es ist nicht da. Ich habe kein Brot! = My bread? It isn't there. I have no bread!
-> Isst Bruno dein Brot? = Is Bruno eating your bread?
-< Nein, Bruno ist nicht hier. = No, Bruno isn't here.
-> Und die Katze? Was isst sie da? = And the cat? What is she eating there?
-< Mein Brot! = My bread!
-r w7 | Ich habe kein Brot. = I have no bread. ; Bruno ist nicht hier. = Bruno isn't here. | I have no water. = Ich habe kein Wasser. / Ich habe nicht Wasser. / Ich bin kein Wasser. | kein for things, nicht for the rest | kein is “not a” in one word. It stands before a thing: kein Brot, kein Hund. For everything else you use nicht: nicht hier, nicht gut.
+> Isst die Katze dein Brot? = Is the cat eating your bread?
+< Nein, die Katze ist nicht hier. Aber was isst du da, Tom? = No, the cat isn't here. But what are you eating there, Tom?
+> Ich esse ... Oh! Das ist nicht mein Brot! = I'm eating … Oh! That's not my bread!
+
+r w7 | Ich habe kein Brot. = I have no bread. ; Die Katze ist nicht hier. = The cat isn't here. | I have no water. = Ich habe kein Wasser. / Ich habe nicht Wasser. / Ich bin kein Wasser. | kein for things, nicht for the rest | kein is “not a” in one word. It stands before a thing: kein Brot, kein Hund. For everything else you use nicht: nicht hier, nicht gut.
+t Das ist kein Haus. = That isn't a house.
+t Der Tee ist nicht warm. = The tea isn't warm.
+t Du trinkst kein Wasser. = You don't drink water.
+t Anna ist nicht hier, und ich habe kein Brot. = Anna isn't here, and I have no bread.
 q Was essen Anna und Tom? = Brot / Pizza / Kein Brot
-q Wer isst Annas Brot? = Die Katze / Bruno / Tom
+q Wer isst Annas Brot? = Tom / Die Katze / Anna
 + Annas = Anna's
 s Hast du auch Hunger? = Are you hungry too?
 s Die Katze isst kein Brot. = The cat doesn't eat bread.
@@ -271,8 +310,12 @@ w noch einmal, bitte | noch = still, einmal = one time | Still one time, please.
 < Ich habe kein Brot. Verstehst du jetzt? = I have no bread. Do you understand now?
 > Ja, jetzt verstehe ich! Du hast Hunger! = Yes, now I understand! You're hungry!
 < Ja! Hast du Brot? = Yes! Do you have bread?
-> Nein. Heute isst Bruno mein Brot. = No. Today Bruno is eating my bread.
-r w1 | Jetzt verstehe ich! = Now I understand! ; Heute isst Bruno mein Brot. = Today Bruno is eating my bread. | Today I'm learning German. = Heute lerne ich Deutsch. / Heute ich lerne Deutsch. / Heute Deutsch ich lerne. | The verb is always second | Whatever comes first, place number two belongs to the verb, and the rest has to wait. English still does it in “Here comes the bus”.
+> Nein. Heute habe ich kein Brot. Aber ich habe Pizza! = No. Today I have no bread. But I have pizza!
+r w1 | Jetzt verstehe ich! = Now I understand! ; Heute habe ich kein Brot. = Today I have no bread. | Today I'm learning German. = Heute lerne ich Deutsch. / Heute ich lerne Deutsch. / Heute Deutsch ich lerne. | The verb is always second | Whatever comes first, place number two belongs to the verb, and the rest has to wait. English still does it in “Here comes the bus”.
+t Heute trinke ich Tee. = Today I'm drinking tea. | start with heute
+t Jetzt sprechen wir Deutsch. = Now we're speaking German. | start with jetzt
+t Heute isst Lena Pizza. = Today Lena is eating pizza. | start with heute
+t Jetzt kommt der Hund auch. = Now the dog is coming too. | start with jetzt
 q Was lernt Tom? = Deutsch / Wasser / Kaffee
 q Wer hat Hunger? = Ben / Tom / Anna
 s Was machst du da? = What are you doing there?
@@ -307,6 +350,10 @@ w guten Morgen | gut = good | You wish somebody a good morning. The -en is there
 < Ist er müde? = Is he tired?
 > Ja, er ist müde, aber ich bin nicht müde! = Yes, he's tired, but I'm not tired!
 r v4 | Ich will schlafen. = I want to sleep. ; Bruno muss raus. = Bruno has to go out. | He can sleep here. = Er kann hier schlafen. / Er kannt hier schlafen. / Er kannst hier schlafen. | can, want, must: ich and er are twins | Normally er adds a -t: er kommt. These few verbs don't: ich kann, er kann, ich will, er will, ich muss, er muss. English has the same family: he comes, but he can and he must.
+t Er will nicht schlafen. = He doesn't want to sleep.
+t Muss Anna heute kommen? = Does Anna have to come today?
+t Anna muss noch essen. = Anna still has to eat.
+t Sie kann gut Deutsch sprechen. / Sie kann gut Deutsch. = She can speak German well.
 q Wer muss raus? = Bruno / Anna / Tom
 q Wer schläft jetzt? = Bruno / Tom / Anna
 s Ich will jetzt essen. = I want to eat now.
@@ -325,18 +372,23 @@ w neu | ~ |
 w Entschuldigung | ent- = away, Schuld = guilt, -ung = -ing | You ask to have the guilt taken away.
 w es tut mir leid | | Word for word: it does me sorrow.
 + Herr = Mr
-< Guten Abend. Ich bin Herr Krause. Sind Sie neu hier? = Good evening. I'm Mr Krause. Are you new here?
+< Guten Abend. Ich bin Herr Krause. Sind Sie neu hier? = Good evening. I'm Herr Krause. Are you new here?
 > Guten Abend! Ja, ich bin neu hier. Ich heiße Tom. = Good evening! Yes, I'm new here. My name is Tom.
 < Sie sind zu laut! = You are too loud!
-> Entschuldigung! Aber das bin ich nicht. = Sorry! But that isn't me.
-< Nein? Wer ist es? = No? Who is it?
-> Das ist Bruno. Er will raus. Es tut mir leid! = That's Bruno. He wants to go out. I'm sorry!
-< Ein Hund! Er ist klein, aber laut. Hat er Hunger? = A dog! He's small, but loud. Is he hungry?
-> Ja, er hat Hunger. Und ich auch! = Yes, he's hungry. And so am I!
-< Gut. Ich habe Brot. Kommen Sie! = Good. I have bread. Come along!
+> Entschuldigung! Ich lerne Deutsch. = Sorry! I'm learning German.
+< Jetzt? Ich will schlafen! = Now? I want to sleep!
+> Es tut mir leid! Ich spreche noch nicht gut. = I'm sorry! I don't speak well yet.
+< Nein. Aber Sie sprechen laut! = No. But you speak loudly!
+> Muss ich jetzt schlafen? = Do I have to go to sleep now?
+< Nein. Ich habe Tee, und ich spreche gut Deutsch. Kommen Sie! = No. I have tea, and I speak good German. Come along!
+
 r - | Sind Sie neu hier? Kommen Sie! = Are you new here? Come along! (Herr Krause to Tom) ; Bist du müde? Komm, Bruno! = Are you tired? Come, Bruno! (to a friend) | You ask Herr Krause: Can you come? = Können Sie kommen? / Kannst du kommen? / Kann Sie kommen? | du for friends, Sie for strangers | du is for friends, family, children and animals. Sie is for grown-ups you don't know well. It is really the word for they, so the verb ends in -en: Sie kommen, Sie haben. Only sein is special: Sie sind.
-q Wer ist zu laut? = Bruno / Herr Krause / Anna
-q Was hat Herr Krause? = Brot / Hunger / Kaffee
+t Sprechen Sie Deutsch? = Do you speak German? | to a stranger
+t Haben Sie Hunger, Herr Krause? = Are you hungry, Herr Krause?
+t Bist du neu hier, Lena? = Are you new here, Lena?
+t Müssen Sie jetzt gehen, Herr Krause? = Do you have to go now, Herr Krause?
+q Wer ist zu laut? = Tom / Herr Krause / Anna
+q Was hat Herr Krause? = Tee / Hunger / Kaffee
 s Guten Abend! Trinken Sie Tee? = Good evening! Do you drink tea?
 s Das Haus ist neu, aber klein. = The house is new, but small.
 s Der Kaffee ist zu kalt! = The coffee is too cold!
@@ -346,7 +398,7 @@ s Der Hund ist zu laut, ich kann nicht schlafen. = The dog is too loud, I can't 
 s Entschuldigung, ich verstehe nicht. Noch einmal, bitte! = Sorry, I don't understand. Once more, please!
 s Entschuldigung, sind Sie Herr Krause? = Excuse me, are you Herr Krause?
 
-# 13 | Three euros | The baker | f | The bakery on the corner. Bruno waits next to you, very politely.
+# 13 | Three euros | The baker | f | The bakery on the corner. It smells wonderful, and there is a queue behind you.
 w nehmen | | English numb comes from the same verb: taken by the cold.
 w zwei | zu = to, zehn = ten | A German z is often an English t.
 w drei | du = thou, danke = thank |
@@ -362,12 +414,18 @@ w was kostet das? | was = what, kostet = costs, das = that | What costs that?
 < Drei Euro, bitte. = Three euros, please.
 > Drei Euro. Wo ist mein Geld? = Three euros. Where is my money?
 < Haben Sie kein Geld? = Don't you have any money?
-> Nein! Bruno, hast du mein Geld? = No! Bruno, do you have my money?
-< Isst der Hund Geld? = Does the dog eat money?
-> Er isst Brot, er trinkt Kaffee, und jetzt isst er Geld! = He eats bread, he drinks coffee, and now he's eating money!
+> Nein! Es tut mir leid! Kann ich noch einmal kommen? = No! I'm sorry! Can I come back again?
+< Sie sind neu hier, und Sie haben Hunger. Nehmen Sie das Brot! = You're new here, and you're hungry. Take the bread!
+> Danke! Sie sind super! = Thank you! You're great!
+< Bitte! Aber das Geld will ich auch noch! = You're welcome! But I still want the money too!
+
 r v3 | ich esse, er isst = I eat, he eats ; ich spreche, du sprichst = I speak, you speak ; ich schlafe, er schläft = I sleep, he sleeps | ich nehme, er ___ = nimmt / nehmt / nehmet | Some verbs change their vowel for du and er | Only after du and er, sie, es: e turns into i, and a turns into ä. The other forms stay calm: ich esse, wir essen. It is an old habit of the most used verbs.
+t Er nimmt zwei Brötchen. = He's taking two rolls.
+t Was isst Anna heute? = What is Anna eating today?
+t Schläfst du noch, Bruno? = Are you still asleep, Bruno?
+t Du sprichst zu laut! = You're speaking too loudly!
 q Was kostet das? = Drei Euro / Zwei Euro / Kein Geld
-q Wer hat das Geld? = Bruno / Tom / Anna
+Q What does the baker do? = She lets Tom take the bread and pay later / She keeps the bread / She gives Tom money
 s Ich nehme zwei Kaffee, bitte. = I'll take two coffees, please.
 s Nimmst du Milch? = Do you take milk?
 s Wir haben kein Geld. = We have no money.
@@ -396,6 +454,10 @@ w vielleicht | viel = much, leicht = easily | Very easily so: maybe.
 > Und wo ist mein Schlüssel? = And where is my key?
 < Vielleicht hat ihn die Katze. = Maybe the cat has it.
 r c1 | Der Schlüssel ist hier. Ich suche den Schlüssel. = The key is here. I'm looking for the key. ; Da ist er! Ich sehe ihn! = There it is! I can see it! | I can see the dog. = Ich sehe den Hund. / Ich sehe der Hund. / Ich sehe das Hund. | der turns into den | When something is done to a der-word, its r becomes an n: der, den, and mein, meinen, and er, ihn. die and das never change here. English has kept it in he and him.
+t Ich nehme den Kaffee. = I'll take the coffee.
+t Ich finde meinen Hund nicht. = I can't find my dog.
+t Siehst du die Katze und den Hund? = Can you see the cat and the dog?
+t Wo ist Bruno? Ich sehe ihn nicht. = Where is Bruno? I can't see him.
 q Was sucht Tom? = Den Schlüssel / Den Hund / Das Geld
 q Wer hat den Schlüssel? = Bruno / Die Katze / Anna
 s Siehst du den Hund? = Can you see the dog?
@@ -420,13 +482,17 @@ w aus | Haus = house, Maus = mouse | out of, and so: from.
 > Ich komme aus England. = I come from England.
 < Warum bist du groß? = Why are you big?
 > Ich esse viel Brot. = I eat a lot of bread.
-< Bruno isst immer Brot. Warum ist er klein? = Bruno is always eating bread. Why is he small?
+< Ich esse auch immer viel Brot. Warum bin ich klein? = I always eat a lot of bread too. Why am I small?
 > Das weiß ich nicht. Willst du spielen? = I don't know. Do you want to play?
 < Ja! Du bist der Hund, und ich bin die Katze! = Yes! You're the dog and I'm the cat!
 > Warum bin ich der Hund? = Why am I the dog?
-< Du isst viel Brot! = You eat a lot of bread!
+< Du bist groß, und du hast immer Hunger! = You're big, and you're always hungry!
 + willst = want (du)
-r w5 | Warum ist er klein? = Why is he small? ; Willst du spielen? = Do you want to play? | Do you drink tea? = Trinkst du Tee? / Tust du trinken Tee? / Du trinkst Tee? | A question needs no “do” | English builds questions with do. German just puts the verb in front of the person: Trinkst du Tee? Kommt er? Shakespeare still asked that way: “Came he not home tonight?”
+r w5 | Warum bin ich klein? = Why am I small? ; Willst du spielen? = Do you want to play? | Do you drink tea? = Trinkst du Tee? / Tust du trinken Tee? / Du trinkst Tee? | A question needs no “do” | English builds questions with do. German just puts the verb in front of the person: Trinkst du Tee? Kommt er? Shakespeare still asked that way: “Came he not home tonight?”
+t Weiß Anna das? = Does Anna know that?
+t Warum kommt er nicht? = Why isn't he coming?
+t Suchst du den Schlüssel? = Are you looking for the key?
+t Warum trinkst du immer Kaffee? = Why do you always drink coffee?
 q Wer ist Mia? = Ein Kind / Ein Hund / Eine Katze
 + eine = a (die-words)
 q Was will Tom? = Spielen / Schlafen / Trinken
@@ -457,6 +523,10 @@ w sehr | | It is the old sore, as in “they were sore afraid”.
 > Und warum ist Herr Krause da? = And why is Herr Krause there?
 < Herr Krause? Wo? Das weiß ich nicht! = Herr Krause? Where? I don't know!
 r c9 | mein Vater, mein Bruder, mein Kind = my father, my brother, my child ; meine Mutter, meine Schwester = my mother, my sister | my grandma = meine Oma / mein Oma / meinen Oma | mein for der and das, meine for die | mein, dein and kein all behave like ein. A die-word pulls an -e onto them: eine Katze, meine Katze, keine Katze.
+t Wo ist deine Oma? = Where is your grandma?
+t Ist das dein Haus? = Is that your house?
+t Meine Katze ist sehr klein. = My cat is very small.
+t Mein Vater und meine Schwester sind hier. = My father and my sister are here.
 q Wer spricht viel? = Oma / Herr Krause / Annas Vater
 q Wie ist das Foto? = Alt / Neu / Groß
 s Meine Mutter ist sehr müde. = My mother is very tired.
@@ -490,16 +560,20 @@ w schon | |
 + dann = then
 < Ein bisschen. = A little.
 r v5 | Ich mache es wieder auf. = I'm opening it again. ; Machen Sie das Fenster zu! = Shut the window! | I'm shutting the door. = Ich mache die Tür zu. / Ich zumache die Tür. / Ich mache zu die Tür. | The small word jumps to the end | aufmachen is two words that only touch in the dictionary. In a sentence the verb takes its second place, and auf waits at the very end. English does it too: turn the light off.
+t Ich mache das Fenster auf. = I'm opening the window.
+t Warum machst du die Tür zu? = Why are you shutting the door?
+t Er macht das Fenster wieder zu. = He's shutting the window again.
+t Machen Sie bitte die Tür auf! = Please open the door! | to a stranger
 q Wie ist der Tee? = Heiß / Kalt / Gut
-q Wer macht das Fenster zu? = Herr Krause / Tom / Bruno
+q Wer macht das Fenster zu? = Herr Krause / Tom / Anna
 s Kannst du das Fenster aufmachen? = Can you open the window?
 s Mach bitte die Tür zu! = Please shut the door!
 s Der Kaffee ist noch zu heiß. = The coffee is still too hot.
-s Bruno ist schon wieder müde. = Bruno is tired yet again.
+s Mein Bruder ist schon wieder müde. = My brother is tired yet again.
 s Ich mache die Tür nicht auf. = I'm not opening the door.
 s Schläft das Kind schon? = Is the child asleep already?
 s Mach das Fenster zu, mir ist kalt! = Shut the window, I'm cold!
-s Ist Bruno wieder da? = Is Bruno back?
+s Ist Anna wieder da? = Is Anna back?
 
 # 18 | No time | Lena | f | Lena wants to cook for everybody. She only needs a day.
 w morgen | | The same word as Morgen, morning, just as English has the morrow.
@@ -515,14 +589,19 @@ w oder | |
 < Musst du heute auch arbeiten? = Do you have to work today too?
 > Nein, heute muss ich nicht arbeiten. = No, I don't have to work today.
 < Gut, dann kommst du heute! = Good, then you're coming today!
-> Kann Bruno auch kommen? = Can Bruno come too?
-< Ja. Isst er Brot oder Brötchen? = Yes. Does he eat bread or rolls?
-> Er isst Brot, Geld oder einen Schlüssel! = He eats bread, money or a key!
-< Dann hat er heute leider keine Zeit! = Then sadly he has no time today!
+> Ja! Und was essen wir? = Yes! And what are we eating?
+< Das weiß ich noch nicht. Was hast du, Brot oder Pizza? = I don't know yet. What have you got, bread or pizza?
+> Ich habe einen Kaffee und zwei Brötchen. Und keine Pizza! = I have one coffee and two rolls. And no pizza!
 + keine = no, not a (die-words)
+< Gut! Dann kommen zwei Brötchen, und du kommst auch! = Good! Then two rolls are coming, and you're coming too!
+
 r w2 | Ich muss morgen arbeiten. = I have to work tomorrow. ; Kannst du das Fenster aufmachen? = Can you open the window? | I want to sleep now. = Ich will jetzt schlafen. / Ich will schlafen jetzt. / Ich jetzt will schlafen. | Two verbs hold the sentence like brackets | The first verb is second, as always. The other one goes to the very end, and everything else sits in between. So in German you wait for the last word.
-q Wer muss morgen arbeiten? = Tom / Lena / Bruno
-q Wer kommt heute? = Tom / Bruno / Herr Krause
+t Kannst du morgen kommen? = Can you come tomorrow?
+t Ich will den Hund sehen. = I want to see the dog.
+t Er muss heute nicht arbeiten. = He doesn't have to work today.
+t Leider muss ich jetzt gehen. / Ich muss jetzt leider gehen. / Ich muss leider jetzt gehen. = Unfortunately I have to go now.
+q Wer muss morgen arbeiten? = Tom / Lena / Anna
+q Was hat Tom? = Zwei Brötchen / Eine Pizza / Zwei Kaffee
 s Ich habe heute leider keine Zeit. = I'm afraid I have no time today.
 s Kommst du morgen, oder musst du arbeiten? = Are you coming tomorrow, or do you have to work?
 s Wir essen, und dann spielen wir. = We eat, and then we play.
@@ -551,9 +630,13 @@ w fertig | | It comes from Fahrt, a journey: ready to set off. So: ready, finish
 < Nein, noch nicht. Sie ist noch kalt. = No, not yet. It's still cold.
 > Lena! Was macht mein Schlüssel im Topf? = Lena! What is my key doing in the pot?
 < Dein Schlüssel? In der Suppe? = Your key? In the soup?
-> Ja! Das macht Bruno immer! = Yes! Bruno always does that!
+> Ja! Ich suche ihn, und du kochst ihn! = Yes! I'm looking for it, and you're cooking it!
 < Gut, dann essen wir heute Schlüsselsuppe! = Fine, then we're having key soup today!
 r b1 | der Schlüssel + die Suppe = die Schlüsselsuppe ; das Haus + die Tür = die Haustür | What is eine Küchentür? = a kitchen door / a door key / a cooking pot | Read long words from the back | The last part says what it is: a Schlüsselsuppe is a soup, a Suppenschlüssel would be a key. The last part also brings the article. The parts before it only say which kind.
+t Wo ist der Hausschlüssel? = Where is the house key?
+t Das ist mein Suppentopf. = That's my soup pot.
+t Die Küchentür ist wieder auf. = The kitchen door is open again.
+t Das Küchenfenster ist zu klein. = The kitchen window is too small.
 q Wo ist der Schlüssel? = Im Topf / In der Tür / Im Haus
 q Wie ist die Suppe? = Noch kalt / Schon fertig / Sehr heiß
 s Was kocht Oma heute? = What is Grandma cooking today?
@@ -573,7 +656,7 @@ w nur | |
 w r Apfel | Topf = pot, Pfund = pound | pf is often an English p.
 w süß | groß = great, Wasser = water | A sweet dog is süß too.
 > Hi, Anna! Was gibt es heute? = Hi, Anna! What is there to eat today?
-< Heute gibt es nichts. Bruno isst alles. = There's nothing today. Bruno eats everything.
+< Heute gibt es nichts. Mein Bruder ist da, und er isst alles. = There's nothing today. My brother is here, and he eats everything.
 > Gibt es auch kein Brot? = Isn't there any bread either?
 < Nein. Es gibt nur einen Apfel. = No. There's only one apple.
 > Ist er süß? = Is it sweet?
@@ -582,6 +665,10 @@ w süß | groß = great, Wasser = water | A sweet dog is süß too.
 < Ich gehe jetzt. Herr Krause kocht heute Suppe! = I'm going now. Herr Krause is making soup today!
 > Suppe? Dann komme ich auch! = Soup? Then I'm coming too!
 r v11 | Es gibt nur einen Apfel. = There's only one apple. ; Heute gibt es nichts. = There's nothing today. | There is a dog here. = Hier gibt es einen Hund. / Hier gibt es ein Hund. / Hier gibt es eine Hund. | es gibt: it gives | German says “it gives” where English says there is or there are, one form for both. What is given gets something done to it, so der turns into den and ein into einen.
+t Es gibt nur einen Schlüssel. = There's only one key.
+t Hier gibt es keinen Kaffee. = There's no coffee here. | use es gibt
+t Heute gibt es Suppe und Brot. = Today there's soup and bread. | use es gibt
+t Gibt es in der Küche noch Tee? = Is there any tea left in the kitchen? | use es gibt
 q Was gibt es heute? = Nur einen Apfel / Viel Brot / Pizza
 q Wer kocht Suppe? = Herr Krause / Anna / Tom
 s Gibt es noch Kaffee? = Is there any coffee left?
@@ -611,6 +698,10 @@ w so | ~ |
 > Er steht, er läuft! Wie machen Sie das? = He's standing, he's running! How do you do that?
 < Ich habe Brot. = I have bread.
 r v6 | du kommst: Komm! = you come: Come! ; du wartest: Warte! = you wait: Wait! | Go! (to a friend) = Geh! / Gehst! / Gehen! | Cut off -st, and it is an order | Take the du-form, drop du and the -st: du machst, Mach! du trinkst, Trink! To a stranger you say Kommen Sie! Warten Sie! It sounds friendlier with mal or bitte.
+t Trink das Wasser! = Drink the water! | to a friend
+t Such den Schlüssel, Bruno! = Look for the key, Bruno!
+t Koch bitte Suppe, Lena! = Please cook some soup, Lena!
+t Spiel nicht in der Küche! = Don't play in the kitchen! | to a friend
 q Wer läuft zu schnell? = Bruno / Herr Krause / Tom
 q Was hat Herr Krause? = Brot / Geld / Den Schlüssel
 s Warte, ich komme auch! = Wait, I'm coming too!
@@ -647,6 +738,10 @@ w s Auto | ~ |
 < Ja! Ich sage doch: Es ist sehr groß! = Yes! Just as I said: it's very big!
 + ich sage doch = as I said
 r c4 | der Bus: mit dem Bus = the bus: by bus ; das Auto: mit dem Auto = the car: by car ; die Katze: mit der Katze = the cat: with the cat | with the dog = mit dem Hund / mit den Hund / mit der Hund | After mit: dem, der, dem | mit always wants the with-form. der and das become dem, die becomes der. That -m is the same one as in him and whom.
+t Ich fahre mit dem Auto. = I'm going by car.
+t Anna kommt mit der Katze. = Anna is coming with the cat.
+t Das Kind spielt mit dem Hund. = The child is playing with the dog.
+t Ich trinke Kaffee mit einem Freund. = I'm drinking coffee with a friend.
 q Wer fährt den Bus? = Bens Freund / Ben / Tom
 + Bens = Ben's
 q Wie ist das Auto? = Sehr groß / Sehr klein / Sehr alt
@@ -669,16 +764,20 @@ w liegen | sagen = say, Weg = way | A German g often went soft in English and be
 w r Stuhl | | It is the English stool: chair.
 < Tom, wo ist die Katze? Ich finde sie nicht! = Tom, where is the cat? I can't find her!
 > Vielleicht liegt sie im Bett? = Maybe she's lying in bed?
-< Nein, im Bett liegt Bruno. = No, Bruno is lying in the bed.
+< Nein, im Bett liegt mein Vater. Er schläft noch. = No, my father is lying in the bed. He's still asleep.
 > Ist sie unter dem Tisch? = Is she under the table?
-< Nein, unter dem Tisch liegt ein Schlüssel. = No, there's a key under the table.
-> Mein Schlüssel! Und auf dem Stuhl? = My key! And on the chair?
+< Nein, unter dem Tisch liegt nur ein Apfel. = No, there's only an apple under the table.
+> Und auf dem Stuhl? = And on the chair?
 < Da steht ein Topf. = There's a pot there.
 > Und was ist im Topf? = And what's in the pot?
 < Die Katze! = The cat!
 r c6 | der Tisch: Sie liegt unter dem Tisch. = the table: She is lying under the table. ; der Stuhl: Der Topf steht auf dem Stuhl. = the chair: The pot is on the chair. | das Bett: The dog is on the bed. = Der Hund ist auf dem Bett. / Der Hund ist auf das Bett. / Der Hund ist auf den Bett. | Where is it? Then it is dem or der. | in, auf and unter take the with-form when nothing moves: im Bett, auf dem Tisch, in der Küche. When something moves there, they don't: in die Stadt.
+t Die Katze schläft auf dem Bett. = The cat is sleeping on the bed.
+t Der Hund sitzt unter dem Stuhl. = The dog is sitting under the chair.
+t Das Brot liegt auf dem Tisch. / Das Brot ist auf dem Tisch. = The bread is on the table.
+t Mein Schlüssel ist nicht in der Suppe. = My key isn't in the soup.
 q Wo ist die Katze? = Im Topf / Im Bett / Unter dem Tisch
-q Was liegt unter dem Tisch? = Ein Schlüssel / Bruno / Ein Brötchen
+q Was liegt unter dem Tisch? = Ein Apfel / Ein Schlüssel / Ein Brötchen
 s Der Schlüssel liegt auf dem Tisch. = The key is on the table.
 s Der Hund schläft unter dem Bett. = The dog is sleeping under the bed.
 s Wer sitzt da auf dem Stuhl? = Who is sitting there on the chair?
@@ -704,8 +803,12 @@ w wehtun | weh = woe, tun = do | to do woe: to hurt.
 > Nein, ich bleibe im Bett, weil ich müde bin. = No, I'm staying in bed because I'm tired.
 < Gut. Dann koche ich Suppe. = All right. Then I'll make soup.
 > Danke! Aber bitte keine Schlüsselsuppe! = Thank you! But no key soup, please!
-< Nein! Bruno bleibt hier, weil ich koche! = No! Bruno is staying here, because I'm cooking!
+< Nein! Heute koche ich, nicht Lena! = No! I'm cooking today, not Lena!
 r w3 | Ich komme nicht, weil ich krank bin. = I'm not coming because I'm ill. ; Ich bleibe im Bett, weil ich müde bin. = I'm staying in bed because I'm tired. | because I'm hungry = weil ich Hunger habe / weil ich habe Hunger / weil habe ich Hunger | weil sends the verb to the end | After weil you hear everything first and the verb last. It is a signal: this part belongs to the other one. Think of it as “because I ill am”.
+t Ich trinke Wasser, weil es heiß ist. = I'm drinking water because it's hot.
+t Er kommt nicht, weil er arbeiten muss. = He isn't coming because he has to work.
+t Wir bleiben hier, weil der Bus nicht kommt. = We're staying here because the bus isn't coming.
+t Sie ist müde, weil das Kind nicht schläft. = She's tired because the child isn't sleeping.
 q Warum kommt Tom nicht? = Weil er krank ist / Weil er arbeitet / Weil er kocht
 q Was tut weh? = Der Kopf / Der Arzt / Das Bett
 s Ich bleibe hier, weil ich müde bin. = I'm staying here because I'm tired.
@@ -738,6 +841,10 @@ w von | |
 > Und was sagt Herr Krause? = And what does Herr Krause say?
 < Er sagt, dass das Foto alt ist. Und dann macht er das Fenster auf! = He says that the photo is old. And then he opens the window!
 r - | Das glaube ich nicht. Doch! = I don't believe that. It's true! ; Das Foto ist nicht alt. Doch, es ist sehr alt! = The photo isn't old. Yes it is, it's very old! | “Bruno ist nicht süß.” You disagree: = Doch! / Ja! / Nein! | doch: the yes that wins an argument | After a sentence with not, a plain ja would be unclear. So German has a third answer: doch, yes, it is so! English would need “oh yes it is”.
+t Doch, ich habe Zeit! = Yes, I do have time! | somebody said you don't
+t Doch, sie ist hier! = Yes, she is here! | somebody said she isn't
+t Kommst du nicht? Doch, ich komme! = Aren't you coming? Yes, I'm coming!
+t Ich glaube, dass du müde bist. / Ich glaube, du bist müde. = I think you're tired.
 q Wo ist das Foto? = Unter dem Bett / In der Küche / Auf dem Tisch
 q Was sagt Mia? = Herr Krause liebt Oma / Oma liebt Bruno / Das Foto ist neu
 s Ich glaube, dass er schläft. = I think he's asleep.

@@ -51,7 +51,16 @@ Learn German from A1 to C1 by spotting patterns, then by using whole sentences. 
 
 ## The daily run
 
-**A day with a chat** (`js/daily.js`, the 110 chats in `js/path.js`–`js/path-4.js`: 50 A1, 30 A2, 30 B1) is the usual one: **again** (yesterday's chat, your side of it), **review** (due words, several to a sentence), **new** words, today's **chat** (hear it, read it, find the rule or spoken-vs-standard note in it), and **play** (say your side). A1 chats use only words taught so far; A2 and B1 chats blend natural spoken and formal German with tap-to-gloss dictionary lookups. With more than 45 words waiting there is no new chat that day. You can switch straight to A1, A2, or B1 from the daily start screen.
+**A day with a chat** (`js/daily.js`, the 110 chats in `js/path.js`–`js/path-4.js`: 50 A1, 30 A2, 30 B1) is the usual one: **again** (an earlier chat, your side of it from memory), **review** (due words, several to a sentence), **new** words, today's **chat** (hear it, read it, one question about it, find the rule, then use the rule in four new sentences), and **play** (up to five new sentences on your own, typed or said). A1 chats use only words taught so far; A2 and B1 chats blend natural spoken and formal German with tap-to-gloss dictionary lookups. A day has up to 40 reviews at the goal of 30 minutes (`REVIEWS_MAX`), so a pile is worked off beside the chat. Only with more than twice that waiting is there no new chat that day, and never two days in a row (`rested` in the record of the day), so that everybody gets on. A word missed three times that still doesn't hold (`sticky`) is taught again in its line instead of asked for once more, and sentences with it come as tiles.
+
+What keeps a chat day from being too easy (each point is tested in `test/check.js`):
+- **Help comes when you ask for it.** Clues, examples and the solved lines sit behind the hint button and show up after the answer. A word that looks like its English twin (`canGuess`) isn't shown at all: you guess it first.
+- **You build sentences you haven't seen.** A new word comes back in another sentence than the one you met it in where there is one, and the sentences of `t` and `s` lines are kept out of the chat page. Tiles always hold one word too many.
+- **The pace follows you.** With nine of ten right the day offers another chat, up to `CHATS_A_DAY` for the daily goal (30 cards: three chats). With eight of ten it's half as many. Below that, or with more than 25 words waiting, one chat is enough. A chat that went well comes back after a few days, one that didn't comes back tomorrow (`finishChat`).
+
+ You can switch straight to A1, A2, or B1 from the daily start screen.
+
+**Skipping ahead** (`leapCard`, `leapOver` in `js/daily.js`, `leapNext()` in `js/app.js`) is for whoever knows more than the course thinks. It asks one new sentence from each chat ahead, without help. Right, and the chat counts as done. After a mistake the same chat asks once more, and the second mistake ends the test. Ten chats at a time, then you can go straight on. Words you did not use are taken on trust and come back within ten days. The start page offers it, and after a chat with 95% right it is the main button.
 
 **What a beginner sees**: until the short stories open (`storyReady`), the bar in Play shows only Today, Mix and **More**, which opens the other modes (`drawModeBar()` in `js/app.js`). Blitz puts the three easiest decks first, and Read and Check-up say where to start. A page never tells anyone to come back later.
 

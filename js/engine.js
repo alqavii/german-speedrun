@@ -563,6 +563,8 @@ function explainMiss(card, chosen, pattern) {
 /* ---------- Progressive Hints (non-spoiler clue + decoy elimination) ---------- */
 function getHint(card, pattern) {
   const elim = [];
+  if (card.examples) return { text: `You’ve just read: ${card.examples.join(' · ')}`, elim };
+  if (card.hint) return { text: card.hint, elim };
   if (card.src?.t === 's' && card.kind !== 'pick') {
     const n = card.a[0].split(' ').length, first = card.a[0].split(' ')[0].replace(/[.,!?]/g, '');
     return { text: `${card.why ? card.why + ' ' : ''}Starts with “${first}”, ${n} words.`, elim };
